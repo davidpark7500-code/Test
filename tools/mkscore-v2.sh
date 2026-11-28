@@ -19,7 +19,7 @@ CUES=(
 "cues/c11p2.wav 20 36    234.26 -6  3   0"    # final score: the title-screen lullaby returns, on the finale's beat
 )
 # dips (film time): start end dB ramp
-DUCKS="43.9 45.0 -6 0.3;76.6 80.7 -10 0.6"
+DUCKS="76.6 80.7 -10 0.6"
 IN=(); F=""; L=""; i=0
 for c in "${CUES[@]}"; do set -- $c
   IN+=(-i "$1"); d=$(echo "$3-$2"|bc); fo=$(echo "$d-$7"|bc); ms=$(echo "$4*1000/1"|bc)

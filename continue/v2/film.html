@@ -15,7 +15,7 @@ function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t
 
 /* ---------- EDIT DECISION LIST (anchored to the score: coin goes in at 170.0s, where the music swells) ---------- */
 const SHOTS=[['01',8],['02',5],['03',3,{in:2.2}],['04',5.2],['05',7],['06',6],
- ['07',5],['08',5],['09',5],['10',6],['11',5],['12',6],['13',5],
+ ['07',5],['08',5],['09',5],['10',6],['11i',2.5],['11',2.5,{in:2.3}],['12',6],['13',5],
  ['14',6],['15',5],['16',6],['17',5],
  ['18',6],['19',5],['BLACK',4],['20',8],['21',8],['22',8],['BLACK',5.5],
  ['23',6],['24',7.3],['06',6,{grade:'memory'}],['25',13],
@@ -64,7 +64,7 @@ function overlay(t){
   let k=0;for(const [a,head,text,col] of ACH){const b=a+4.6;if(t<a||t>b)continue;const sl=Math.min(ease((t-a)/.25),ease((b-t)/.25));const w=Math.max(tw(head),tw(text))+22,x=Math.round(LW-(w+6)*sl);box(x,15+k*25,w,22,'rgba(8,8,16,.9)',col);txt('*',x+5,22+k*25,col,1,'l',false);txt(head,x+16,18+k*25,col,1,'l',false);txt(text,x+16,27+k*25,'#fff',1,'l',false);k++}
   for(const d of DLG)dialog(t,...d);
   // shot-specific
-  if(t>44.2&&t<48.8){const ph=Math.round(Math.sin(t*60)*(t<44.9?1:0));box(316+ph,16,58,22,'rgba(8,8,16,.9)','#9be07a');txt(t<44.9?'INCOMING':'ON CALL',345+ph,19,'#aaa',1,'c',false);txt('DAD',345+ph,28,'#9be07a',1,'c',false)}
+  if(t>44.2&&t<48.8){box(316,16,58,22,'rgba(8,8,16,.9)','#9be07a');txt('ON CALL',345,19,'#aaa',1,'c',false);txt('DAD',345,28,'#9be07a',1,'c',false)} // already talking: no ringing, no shake
   if(t>49.2&&t<60.2){box(4,15,106,12,'rgba(0,0,0,.7)','#c0392b');txt('REJECTIONS: '+Math.min(47,Math.floor((t-49.2)*5)),8,18,'#ff6b6b',1,'l',false)}
   if(t>60.4&&t<64.6&&(Math.floor(t*6)%2===0||t>61.6)){box(62,74,260,32,'rgba(8,8,16,.85)','#ff9fd0');txt('PLAYER 2 HAS JOINED',LW/2,79,'#ff9fd0',2,'c');txt('MAYA - 7 LBS 2 OZ',LW/2,96,'#fff',1,'c',false)}
   if(t>66.2&&t<71.2){box(4,15,130,12,'rgba(0,0,0,.7)','#7ed957');txt('NEW CUSTOMERS: '+Math.min(1000,Math.floor((t-66.2)*260)),8,18,'#7ed957',1,'l',false)}
@@ -116,7 +116,7 @@ async function renderAudio(){
    const FOLEY=[ // [file, start, offset, duration, gain, fadeIn, fadeOut, dest]
      ['coin-hand',16.8,.95,.7,2.4,0,.2],['coin-hand',209.5,.95,.7,2.4,0,.2],
      ['typing-laptop',39.3,0,2.5,.3,.05,.4],
-     ['phone-vibrate',44.2,0,.7,1.0,0,.1],
+     // (no buzz at 44.2: he answers Dad's first call happily, the phone isn't ringing on screen)
      ['notification',66.9,0,.8,1.1,0,.2],['notification',68.3,0,.8,1.0,0,.2],['notification',69.6,0,.8,.9,0,.2],
      ['notification',77.5,0,.8,1.1,0,.2],['phone-vibrate',77.3,0,3.3,1.1,0,.2],
      ['applause-hall',176.4,2,10.4,4.2,1.2,2.0],['cheer-outdoor',192.4,3,4.6,3.4,.6,1.2],
