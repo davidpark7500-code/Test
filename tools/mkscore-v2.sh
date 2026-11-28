@@ -10,7 +10,7 @@ CUES=(
 "cues/c21.mp3   0  47.8  33.02  -4  0.6 2.92" # 2014-19: driving synth, first beat on the lullaby's beat; fades out to end exactly on its own beat at 80.82
 "cues/c12.mp3   0  14    80.34  -8  1.5 3"    # recital: lullaby (D) enters on that beat
 "cues/c32.mp3   9  25    92.0   1   2.5 2"    # collapse (Dm): clock + organ, settles on its own over GAME OVER
-"cues/c41m2.wav 0  34    104.3  -1  2   0"    # couch / voicemail: organ (A) swells back up as the scene opens
+"cues/c41m2.wav 0  34    104.3  1   2   0"    # couch / voicemail: organ (A) swells back up as the scene opens
 "cues/c51.mp3   0  24    136.0  -5  3   0"    # grave: lone reverb guitar (A)
 "cues/c42p1.wav 2  18.5  155.0  -6  3   2.5"    # countdown: faint organ bed (A), waiting to resolve
 "cues/c61.mp3   0  37    170.0  0   0.3 0"    # CONTINUE: post-rock (D), the resolution
