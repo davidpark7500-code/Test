@@ -3,17 +3,20 @@
 # cue: file  src_in  src_out  film_at  gain_dB  fade_in  fade_out
 cd "$(dirname "$0")/../continue/v2/audio"
 CUES=(
-"cues/c11.mp3 0  36   0     -3  0.5 0"    # 1994: soft synth lullaby
-"cues/c21.mp3 0  49   33.0  -4  2   3.7"  # 2014-19 (leads the cut by a beat): driving synth; dips under the phone, fades out over the declined call
-"cues/c12.mp3 0  14   80.2  -8  3   3"    # recital: the lullaby again, quiet, growing out of the synth's fade
-"cues/c32.mp3 9  25   92.0  1   2.5 2"    # collapse: clock + organ build, settles on its own over GAME OVER
-"cues/c41.mp3 0  34   104.5 -4  2   0"    # couch / voicemail: organ swells back up as the scene opens
-"cues/c51.mp3 0  24   136.8 -5  2   0"    # grave: lone reverb guitar
-"cues/c42.mp3 2  16   157.0 -20 3   2"    # countdown: faint organ bed under the heartbeat
-"cues/c61.mp3 0  37   170.0 0   0.3 0"    # CONTINUE: post-rock rebuild
-"cues/c72.mp3 0  17   202.0 -2  2.5 0"    # 2052: the 1994 synth, older
-"cues/c81.mp3 0  19.5 217.5 2.5 3   4"    # finale: swells in under 'Kiddo', guitars + organ + synth
-"cues/c11.mp3 20 36   234.0 -6  3   0"    # final score: the title-screen lullaby returns
+# Key plan: D (1994) -> Dm/G (startup) -> D (recital) -> Dm (collapse) -> A (couch, voicemail, grave, countdown: the unresolved dominant) -> D (CONTINUE resolves) -> D (2052, finale, reprise).
+# c11p2 = c11 +2 semitones (C->D), c41m2 = c41 -2 (B->A), c42p1 = c42 +1 (Ab->A); rubberband, timing unchanged.
+# Entrances are placed on the outgoing cue's beat grid (librosa beat tracking), so handovers land on the beat.
+"cues/c11p2.wav 0  36    0      -3  0.5 0"    # 1994: soft synth lullaby (D)
+"cues/c21.mp3   0  47.8  33.02  -4  0.6 2.92" # 2014-19: driving synth, first beat on the lullaby's beat; fades out to end exactly on its own beat at 80.82
+"cues/c12.mp3   0  14    80.34  -8  1.5 3"    # recital: lullaby (D) enters on that beat
+"cues/c32.mp3   9  25    92.0   1   2.5 2"    # collapse (Dm): clock + organ, settles on its own over GAME OVER
+"cues/c41m2.wav 0  34    104.3  -1  2   0"    # couch / voicemail: organ (A) swells back up as the scene opens
+"cues/c51.mp3   0  24    136.0  -5  3   0"    # grave: lone reverb guitar (A)
+"cues/c42p1.wav 2  18.5  155.0  -6  3   2.5"    # countdown: faint organ bed (A), waiting to resolve
+"cues/c61.mp3   0  37    170.0  0   0.3 0"    # CONTINUE: post-rock (D), the resolution
+"cues/c72.mp3   0  17    201.96 -2  2.5 0"    # 2052: the synth again, first beat on the post-rock's beat
+"cues/c81.mp3   0  19.5  217.41 2.5 3   4"    # finale: swells in under 'Kiddo', on the 2052 cue's beat
+"cues/c11p2.wav 20 36    234.26 -6  3   0"    # final score: the title-screen lullaby returns, on the finale's beat
 )
 # dips (film time): start end dB ramp
 DUCKS="43.9 45.0 -6 0.3;76.6 80.7 -10 0.6"
