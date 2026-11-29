@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>8-Bit Story: edit, game-text layer and audio mix</title>
+<style>html,body{margin:0;background:#000}#c{width:1152px;image-rendering:pixelated;background:repeating-conic-gradient(#333 0 25%,#222 0 50%) 0 0/16px 16px}</style></head><body>
+<canvas id="c" width="384" height="216"></canvas>
+<script src="font.js"></script>
+<script>
+'use strict';
+/* One file per film: the edit (SHOTS), the game-text layer (overlay) and the sound mix (renderAudio).
+   tools/assemble-v2.js --project <this folder> cuts clips/<id>-*.mp4 per SHOTS (falls back to plates/<id>-*.png
+   with a slow push-in), draws __overlay(t) on top (384x216, scaled nearest-neighbour) and muxes __renderAudio().
+   Open this page in a browser to scrub: it plays on its own; append ?t=12.5 to freeze a frame.
+   EVERYTHING BELOW MARKED "STORY" IS EXAMPLE DATA: replace it for a new film. */
+const LW=384,LH=216;
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lerp=(a,b,k)=>a+(b-a)*k,ease=k=>{k=clamp(k);return k*k*(3-2*k)},sm=(a,b,x)=>ease((x-a)/(b-a));
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ===== STORY: the edit. [id, seconds, {in: source in-point, grade:'memory'}]. 'BLACK' = black card.
+   Use whole frames at 25 fps (multiples of 0.04 s) so the overlay never drifts. ===== */
+const SHOTS=[['01',8],['02',6],['BLACK',10]];
+const TITLE=['YOUR TITLE?','AN 8-BIT STORY'];            // title card over shot 01
+const NOHUD_IDS=['01','BLACK'];                           // shots without the top bar
+const NAMECOL={YOU:'#4fc3ff',DAD:'#9be07a',MAYA:'#ff9fd0',JUNE:'#ffd23f'};
+// dialogue: [start, end, speaker, text]  (types at 20 chars/s; leave >= 3 s after the last character)
+const DLG=[[9.5,13.6,'YOU',"I'LL MAKE YOU PROUD, DAD."]];
+// achievements: [time, heading, text, colour]  (grey #9a9a9a + 'MISSED' in the heading = sad jingle)
+const ACH=[[12.6,'ACHIEVEMENT UNLOCKED','FIRST CUSTOMER!  +$0.25','#ffd23f']];
+// stage cards: [time, number, 'YEAR - TITLE']
+const STAGES=[[8.3,1,'1994 - THE LEMONADE STAND']];
+// top bar keyframes: hearts 0..1, cash, year
+const MOR=[[0,.6],[12.6,.8]];
+const CASH=[[12.5,0],[12.6,.25]];
+const YEARS=[[0,1994]];
+// final score card (shown on the last BLACK shot): [label, value, colour]
+const SCORE=[['MONEY MADE','$0.25','#fff'],['MOMENTS THAT MATTERED','1','#7ed957']];
+const SCORE_LINES=['CALL SOMEONE WHO BELIEVED IN YOU FIRST.','THANKS FOR PLAYING'];
+// sound: score file (optional) + effects [file in audio/sfx, start, offset (0 = auto-trim silence), duration, gain, fadeIn, fadeOut, 'dry' for rain]
+const SCORE_FILE='audio/score.mp3';
+const FOLEY=[['coin-hand',12.5,.95,.7,2.4,0,.2]];
+/* ===== end of STORY data ===== */
+
+const EDL=[];{let t=0;for(const [id,d,o] of SHOTS){EDL.push(Object.assign({id,t0:+t.toFixed(3),d},o||{}));t+=d}}
+const TOTAL=EDL.reduce((a,s)=>a+s.d,0);
+window.__EDL=EDL;window.__TOTAL=TOTAL;
+const shotAt=t=>EDL.find(s=>t>=s.t0&&t<s.t0+s.d)||EDL[EDL.length-1];
+const LAST=EDL[EDL.length-1];
+
+/* ---------- HUD components ---------- */
+const c=document.getElementById('c'),L=c.getContext('2d');
+function txt(s,x,y,col,sc=1,al='l',sh=true){if(al==='c')x=Math.round(x-tw(s,sc)/2);else if(al==='r')x=Math.round(x-tw(s,sc));if(sh)drawText(L,s,x+sc,y+sc,'rgba(0,0,0,.85)',sc);drawText(L,s,x,y,col,sc)}
+function box(x,y,w,h,fill,border){L.fillStyle=fill;L.fillRect(x,y,w,h);if(border){L.fillStyle=border;L.fillRect(x,y,w,1);L.fillRect(x,y+h-1,w,1);L.fillRect(x,y,1,h);L.fillRect(x+w-1,y,1,h)}}
+const fmt=n=>{if(n>0&&n<1)return n.toFixed(2);return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')};
+const kf=(t,k)=>{if(t<=k[0][0])return k[0][1];for(let i=0;i<k.length-1;i++){const a=k[i],b=k[i+1];if(t<=b[0])return lerp(a[1],b[1],clamp((t-a[0])/(b[0]-a[0])))}return k[k.length-1][1]};
+const yearAt=t=>{let y=YEARS[0][1];for(const [a,v] of YEARS)if(t>=a)y=v;return y};
+function dialog(t,t0,t1,who,text){if(t<t0||t>t1)return;const n=Math.floor((t-t0)*20),lines=wrap(text,56),a=Math.min(1,(t-t0)*6,(t1-t)*6);L.save();L.globalAlpha=a;
+  box(10,168,364,40,'rgba(8,8,16,.84)','#e8e0d0');box(14,160,tw(who)+8,11,'rgba(8,8,16,.95)',NAMECOL[who]||'#fff');txt(who,18,162,NAMECOL[who]||'#fff',1,'l',false);
+  let k=0;lines.forEach((l,i)=>{txt(l.slice(0,Math.max(0,n-k)),20,178+i*11,'#fff8e8');k+=l.length+1});L.restore()}
+function stageCard(t,a,n,sub){if(t<a||t>a+4)return;const al=Math.min(1,(t-a)*4,(a+4-t)*3);L.save();L.globalAlpha=al;const w=Math.max(tw(sub)+20,130);box(Math.round(LW/2-w/2),22,w,36,'rgba(8,8,16,.82)','#ffd23f');txt('STAGE '+n,LW/2,27,'#ffd23f',2,'c');txt(sub,LW/2,46,'#fff',1,'c');L.restore()}
+function caption(t,a,b,text,border='#ff9fd0'){if(t<a||t>b)return;const al=Math.min(1,(t-a)*4,(b-t)*4);L.save();L.globalAlpha=al;box(Math.round(LW/2-tw(text)/2-6),186,tw(text)+12,14,'rgba(8,8,16,.82)',border);txt(text,LW/2,190,'#fff',1,'c',false);L.restore()}
+
+function overlay(t){
+  L.clearRect(0,0,LW,LH);const s=shotAt(t),lt=t-s.t0;
+  if(t<EDL[0].d){const a=sm(1.2,2.4,t)*(1-sm(EDL[0].d-.8,EDL[0].d,t));L.save();L.globalAlpha=a;txt(TITLE[0],LW/2,62,'#ffd23f',4,'c');txt(TITLE[1],LW/2,100,'#ffffff',1,'c');L.restore();
+    if(t>3.6&&t<EDL[0].d-.8&&Math.floor(t*2.5)%2===0)txt('PRESS START',LW/2,150,'#ffffff',1,'c')}
+  if(!NOHUD_IDS.includes(s.id)&&t>EDL[0].d+.2){box(0,0,LW,11,'rgba(0,0,0,.5)');txt('P1',3,2,'#ffd23f');const h=Math.round(kf(t,MOR)*10)/2;for(let i=0;i<5;i++){const f=h-i;txt('@',20+i*7,2,f>=1?'#ff3b5c':f>=.5?'#ff9aa8':'#555',1,'l',false)}
+    txt('$'+fmt(kf(t,CASH)),LW/2,2,'#ffe14d',1,'c');txt('YEAR '+yearAt(t),LW-3,2,'#fff',1,'r')}
+  for(const st of STAGES)stageCard(t,...st);
+  let k=0;for(const [a,head,text,col] of ACH){const b=a+4.6;if(t<a||t>b)continue;const sl=Math.min(ease((t-a)/.25),ease((b-t)/.25));const w=Math.max(tw(head),tw(text))+22,x=Math.round(LW-(w+6)*sl);box(x,15+k*25,w,22,'rgba(8,8,16,.9)',col);txt('*',x+5,22+k*25,col,1,'l',false);txt(head,x+16,18+k*25,col,1,'l',false);txt(text,x+16,27+k*25,'#fff',1,'l',false);k++}
+  for(const d of DLG)dialog(t,...d);
+  /* ===== STORY: shot-specific game text goes here (counters, phone tags, captions...), e.g.
+     caption(t, 60.4, 64.6, 'PLAYER 2 HAS JOINED'); ===== */
+  if(s===LAST&&s.id==='BLACK'){L.fillStyle='#000';L.fillRect(0,0,LW,LH);txt('FINAL SCORE',LW/2,16,'#ffd23f',2,'c');
+    SCORE.forEach(([kk,v,col],i)=>{if(lt<1.2+i*1.3)return;const y=46+i*13;txt(kk,64,y,col,1,'l',false);txt(v,320,y,col,1,'r',false);L.fillStyle='#555';for(let x=64+tw(kk)+4;x<320-tw(v)-4;x+=4)L.fillRect(x,y+6,1,1)});
+    const t1=1.2+SCORE.length*1.3+1.5;if(lt>t1){L.save();L.globalAlpha=sm(t1,t1+1,lt);txt(SCORE_LINES[0],LW/2,140,'#fff',1,'c');L.restore()}
+    if(lt>t1+2.4){L.save();L.globalAlpha=sm(t1+2.4,t1+3.4,lt);txt(SCORE_LINES[1],LW/2,162,'#ffd23f',2,'c');L.restore()}}
+  const f=Math.max(1-t/1.2,sm(TOTAL-1.2,TOTAL,t));if(f>0){L.fillStyle=`rgba(0,0,0,${clamp(f)})`;L.fillRect(0,0,LW,LH)}
+}
+window.__overlay=t=>{overlay(t);return c.toDataURL('image/png')};
+
+/* ---------- AUDIO ---------- */
+async function renderAudio(){
+  const ac=new OfflineAudioContext(2,Math.ceil(44100*TOTAL),44100),m=ac.createGain();m.connect(ac.destination);
+  const tone=(t,d,f,type,v,slide)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g).connect(m);o.start(t);o.stop(t+d+.02)};
+  try{const sb=await ac.decodeAudioData(await (await fetch(SCORE_FILE)).arrayBuffer());const ss=ac.createBufferSource();ss.buffer=sb;const sg=ac.createGain();sg.gain.value=.9;ss.connect(sg).connect(m);ss.start(0)}catch(e){console.log('no score yet')}
+  // effects: everything but rain goes through a quiet 'room' bus so it sits inside the picture
+  const ir=ac.createBuffer(2,Math.floor(ac.sampleRate*1.2),ac.sampleRate);{const r=rng(5);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<d.length;i++)d[i]=(r()*2-1)*Math.pow(1-i/d.length,3)}}
+  const bus=ac.createGain();bus.gain.value=.38;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6500;const verb=ac.createConvolver();verb.buffer=ir;const wet=ac.createGain();wet.gain.value=.22;
+  bus.connect(lp);lp.connect(m);lp.connect(verb);verb.connect(wet).connect(m);
+  const cache={};for(const [f,at,off,dur,gain,fi,fo,dest] of FOLEY){try{const buf=cache[f]=cache[f]||await ac.decodeAudioData(await (await fetch('audio/sfx/'+f+'.mp3')).arrayBuffer());
+    let o=off;if(!off){const d=buf.getChannelData(0);let mx=0;for(let i=0;i<d.length;i++)mx=Math.max(mx,Math.abs(d[i]));const th=mx*.08;let i=0;while(i<d.length&&Math.abs(d[i])<th)i++;o=Math.max(0,i/buf.sampleRate-.01)}
+    const src=ac.createBufferSource();src.buffer=buf;const g=ac.createGain();g.gain.setValueAtTime(fi?0:gain,at);if(fi)g.gain.linearRampToValueAtTime(gain,at+fi);g.gain.setValueAtTime(gain,at+dur-fo);g.gain.linearRampToValueAtTime(0,at+dur);
+    src.connect(g).connect(dest==='dry'?m:bus);src.start(at,o,dur+.05)}catch(e){console.log('missing sfx',f)}}
+  // 8-bit game sounds (keep these synthesized: they are the game's voice)
+  const jingle=t=>[1047,1319,1568,2093].forEach((f,i)=>tone(t+i*.06,.1,f,'square',.018));
+  for(const [a,h] of ACH)if(h.includes('MISSED'))[659,523,392].forEach((f,i)=>tone(a+i*.18,.25,f,'triangle',.06));else jingle(a);
+  for(const [a] of STAGES)[523,784,1047].forEach((f,i)=>tone(a+i*.07,.12,f,'square',.015));
+  if(LAST.id==='BLACK')SCORE.forEach((_,i)=>tone(LAST.t0+1.2+i*1.3,.05,2093,'square',.02));
+  /* game-over jingle: [[67,.18],[66,.18],[65,.18],[64,.5]].reduce((t,[n,d])=>{tone(t,d,440*Math.pow(2,(n-69)/12),'square',.04);return t+d}, AT);
+     continue coin:   tone(AT,.08,987.8,'square',.045);tone(AT+.08,.5,1318.5,'square',.045); */
+  return ac.startRendering()}
+function wavB64(buf){const nc=buf.numberOfChannels,len=buf.length,sr=buf.sampleRate,dv=new DataView(new ArrayBuffer(44+len*nc*2));let p=0;const ws=s=>{for(const ch of s)dv.setUint8(p++,ch.charCodeAt(0))};
+  ws('RIFF');dv.setUint32(p,36+len*nc*2,true);p+=4;ws('WAVEfmt ');dv.setUint32(p,16,true);p+=4;dv.setUint16(p,1,true);p+=2;dv.setUint16(p,nc,true);p+=2;dv.setUint32(p,sr,true);p+=4;dv.setUint32(p,sr*nc*2,true);p+=4;dv.setUint16(p,nc*2,true);p+=2;dv.setUint16(p,16,true);p+=2;ws('data');dv.setUint32(p,len*nc*2,true);p+=4;
+  const ch=[];for(let i=0;i<nc;i++)ch.push(buf.getChannelData(i));for(let i=0;i<len;i++)for(let j=0;j<nc;j++){dv.setInt16(p,Math.max(-1,Math.min(1,ch[j][i]))*32767,true);p+=2}
+  const by=new Uint8Array(dv.buffer);let s='';for(let i=0;i<by.length;i+=32768)s+=String.fromCharCode.apply(null,by.subarray(i,i+32768));return btoa(s)}
+window.__renderAudio=async()=>wavB64(await renderAudio());
+
+/* browser preview: plays the overlay on its own (?t=12.5 freezes a frame) */
+{const q=new URLSearchParams(location.search).get('t');if(q!==null)overlay(+q);else{const t0=performance.now();const loop=()=>{if(window.__manual)return;overlay(((performance.now()-t0)/1000)%TOTAL);requestAnimationFrame(loop)};requestAnimationFrame(loop)}}
+window.__manual=false;window.__ready=true;
+</script></body></html>

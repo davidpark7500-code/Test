@@ -1,21 +1,23 @@
-// Assembles CONTINUE? v2: cuts the AI clips per the EDL in continue/v2/film.html, re-pixelates them
-// (clips are used at native 1080p; the game-UI layer is drawn at 384x216 and scaled nearest-neighbour), overlays the game-UI layer, and muxes the audio mix.
+// Assembles an 8-bit story film from <project>/film.html: cuts the AI clips per its EDL (used at native resolution, never re-pixelated),
+// overlays the game-text layer (drawn at 384x216, scaled nearest-neighbour) and muxes the audio mix.
 // Shots without a rendered clip yet fall back to their start image (slow push-in), so rough cuts work.
-// Usage: node tools/assemble-v2.js <out.mp4> [--from S --to E]
+// Usage: node tools/assemble-v2.js <out.mp4> [--project <folder with film.html>] [--4k] [--from S --to E]
 const { chromium } = require('playwright'); const { spawn, spawnSync } = require('child_process');
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
-const ROOT = path.resolve(__dirname, '..'), V2 = path.join(ROOT, 'continue/v2'), OUT = path.resolve(process.argv[2] || path.join(V2, 'continue-v2.mp4'));
+const ROOT = path.resolve(__dirname, '..');
+const PI = process.argv.indexOf('--project'), PROJ = PI > 0 ? process.argv[PI + 1].replace(/\/$/, '') : 'continue/v2'; // any folder holding film.html, clips/, plates/
+const V2 = path.resolve(ROOT, PROJ), OUT = path.resolve(process.argv[2] || path.join(V2, PROJ === 'continue/v2' ? 'continue-v2.mp4' : 'film.mp4'));
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? +process.argv[i + 1] : null; };
 const FPS = 25, K4 = process.argv.includes('--4k'), OW = K4 ? 3840 : 1920, OH = K4 ? 2160 : 1080;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.mp3': 'audio/mpeg' };
-const find = (dir, id, ext) => { const f = fs.readdirSync(path.join(V2, dir)).find(n => n.startsWith(id + '-') && n.endsWith(ext)); return f && path.join(V2, dir, f); };
+const find = (dir, id, ext) => { if (!fs.existsSync(path.join(V2, dir))) return null; const f = fs.readdirSync(path.join(V2, dir)).find(n => n.startsWith(id + '-') && n.endsWith(ext)); return f && path.join(V2, dir, f); };
 const ff = (args) => { const r = spawnSync('ffmpeg', ['-loglevel', 'error', '-y', ...args]); if (r.status) throw new Error(r.stderr.toString()); };
 const dur = f => +spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).stdout.toString();
 const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
 srv.listen(0, async () => {
   const b = await chromium.launch(), p = await b.newPage();
   p.on('pageerror', e => console.error('PAGE', e.message));
-  await p.goto(`http://127.0.0.1:${srv.address().port}/continue/v2/film.html`); await p.waitForFunction(() => window.__ready);
+  await p.goto(`http://127.0.0.1:${srv.address().port}/${path.relative(ROOT, V2).split(path.sep).join('/')}/film.html`); await p.waitForFunction(() => window.__ready);
   const EDL = await p.evaluate(() => window.__EDL), TOTAL = await p.evaluate(() => window.__TOTAL);
   const FROM = arg('--from') ?? 0, TO = arg('--to') ?? TOTAL;
   const SP = fs.mkdtempSync(path.join(os.tmpdir(), 'asm-')), list = [];
