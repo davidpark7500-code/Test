@@ -2,86 +2,214 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Heir — prototype</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heir</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07080f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Heir">
 <style>
-  html,body{margin:0;height:100%;background:#07080c;overflow:hidden}
-  body{display:flex;align-items:center;justify-content:center}
-  canvas{display:block;cursor:crosshair}
+  html,body{margin:0;height:100%;background:#05060c;overflow:hidden;overscroll-behavior:none;
+    touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  body{display:flex;align-items:center;justify-content:center;height:100dvh}
+  canvas{display:block;touch-action:none}
+  #safe{position:fixed;inset:0;pointer-events:none;visibility:hidden;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="safe"></div>
 <script>
 'use strict';
 // ============================================================
 // HEIR — when something kills you, you become it.
 // Get killed by your own kind and the run is over.
+// Phone: drag anywhere to move, hold the button to use your ability (auto-aims).
+// Desktop: WASD/arrows to move, mouse to aim, Space/click for ability.
 // ============================================================
 
 const cv = document.getElementById('c');
 const ctx = cv.getContext('2d');
-const W = 960, H = 640;
-let scale = 1;
-function resize() {
-  const dpr = window.devicePixelRatio || 1;
-  scale = Math.min(innerWidth / W, innerHeight / H);
-  cv.style.width = W * scale + 'px';
-  cv.style.height = H * scale + 'px';
-  cv.width = Math.round(W * scale * dpr);
-  cv.height = Math.round(H * scale * dpr);
-  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
-}
-addEventListener('resize', resize);
-resize();
+const probe = document.getElementById('safe');
 
-// ---------- Tuning (all the numbers worth playing with) ----------
+// ---------- Palette & tuning ----------
+const UI = {
+  text: '#f2f0ff', dim: '#9097b8', faint: '#5b6183', danger: '#ff5a7a', gold: '#ffd166',
+  panel: 'rgba(22,25,48,0.72)', panelEdge: 'rgba(160,170,255,0.16)',
+};
+const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 const TYPES = {
-  wisp:    { name: 'Wisp',    color: '#e9e6ff', r: 11, speed: 210, cd: 0.50, base: 120, desc: 'Pulse — blast everything close to you' },
-  swarmer: { name: 'Swarmer', color: '#ffd23f', r: 8,  speed: 255, cd: 1.50, base: 150, desc: 'Frenzy — burst of speed, kill on touch' },
-  charger: { name: 'Charger', color: '#ff4d5e', r: 15, speed: 170, cd: 1.00, base: 70,  desc: 'Dash — ram straight through enemies' },
-  shooter: { name: 'Shooter', color: '#3fa7ff', r: 12, speed: 190, cd: 0.30, base: 50,  desc: 'Fire — aimed shots' },
-  bomber:  { name: 'Bomber',  color: '#ff9a3c', r: 14, speed: 165, cd: 0.90, base: 90,  desc: 'Bomb — delayed blast where you stand' },
+  wisp:    { name: 'Wisp',    verb: 'PULSE',  color: '#e9e4ff', r: 11, speed: 210, cd: 0.50, base: 120, desc: 'Blast everything close to you' },
+  swarmer: { name: 'Swarmer', verb: 'FRENZY', color: '#b8f34a', r: 8,  speed: 255, cd: 1.50, base: 150, desc: 'Burst of speed, kill on touch' },
+  charger: { name: 'Charger', verb: 'DASH',   color: '#ff4d6d', r: 15, speed: 170, cd: 1.00, base: 70,  desc: 'Ram straight through enemies' },
+  shooter: { name: 'Shooter', verb: 'FIRE',   color: '#4cc9f0', r: 12, speed: 190, cd: 0.30, base: 50,  desc: 'Rapid shots at the nearest enemy' },
+  bomber:  { name: 'Bomber',  verb: 'BOMB',   color: '#ffa62b', r: 14, speed: 165, cd: 0.90, base: 90,  desc: 'Delayed blast where you stand' },
 };
 const ENEMY_TYPES = ['swarmer', 'charger', 'shooter', 'bomber'];
 const ALL_FORMS = ['wisp', 'swarmer', 'charger', 'shooter', 'bomber'];
 const MULT_CAP = 10;
 const NEW_FORM_BONUS = 250;
 const SWAP_INVULN = 1.6;
+const AUTO_AIM_RANGE = 460;
+const STICK_R = 58;
+
+// ---------- Helpers ----------
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function rgba(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
+function loadBest() { try { return +localStorage.getItem('heir_best') || 0; } catch (e) { return 0; } }
+function saveBest(v) { try { localStorage.setItem('heir_best', String(v)); } catch (e) {} }
+function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+function rrect(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+
+// ---------- Layout (portrait-first, adapts to any screen) ----------
+let W = 540, H = 960, scale = 1, dpr = 1;
+const safe = { t: 0, r: 0, b: 0, l: 0 };
+let bgCanvas = null;
+let state = null;
+
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const vw = innerWidth, vh = innerHeight, short = 540;
+  if (vh >= vw) { W = short; H = clamp(short * vh / vw, short * 1.3, short * 2.3); }
+  else { H = short; W = clamp(short * vw / vh, short * 1.3, short * 2.3); }
+  scale = Math.min(vw / W, vh / H);
+  cv.style.width = W * scale + 'px';
+  cv.style.height = H * scale + 'px';
+  cv.width = Math.round(W * scale * dpr);
+  cv.height = Math.round(H * scale * dpr);
+  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+  const cs = getComputedStyle(probe);
+  const padX = (vw - W * scale) / 2, padY = (vh - H * scale) / 2;
+  safe.t = Math.max(0, parseFloat(cs.paddingTop) - padY) / scale;
+  safe.b = Math.max(0, parseFloat(cs.paddingBottom) - padY) / scale;
+  safe.l = Math.max(0, parseFloat(cs.paddingLeft) - padX) / scale;
+  safe.r = Math.max(0, parseFloat(cs.paddingRight) - padX) / scale;
+  buildBackground();
+  if (state && state.player) {
+    const p = state.player;
+    p.x = clamp(p.x, 20, W - 20); p.y = clamp(p.y, 20, H - 20);
+    for (const e of state.enemies) { e.x = clamp(e.x, 20, W - 20); e.y = clamp(e.y, 20, H - 20); }
+  }
+}
+
+function buildBackground() {
+  bgCanvas = document.createElement('canvas');
+  bgCanvas.width = cv.width; bgCanvas.height = cv.height;
+  const b = bgCanvas.getContext('2d');
+  b.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+  const g = b.createRadialGradient(W / 2, H * 0.45, 0, W / 2, H * 0.45, Math.max(W, H) * 0.75);
+  g.addColorStop(0, '#191c3a'); g.addColorStop(0.55, '#0d0f22'); g.addColorStop(1, '#05060c');
+  b.fillStyle = g; b.fillRect(0, 0, W, H);
+  b.fillStyle = 'rgba(170,180,255,0.075)';
+  for (let x = 15; x < W; x += 30) for (let y = 15; y < H; y += 30) { b.beginPath(); b.arc(x, y, 1.1, 0, Math.PI * 2); b.fill(); }
+  b.strokeStyle = 'rgba(150,160,255,0.16)'; b.lineWidth = 2;
+  rrect(b, 4, 4, W - 8, H - 8, 22); b.stroke();
+}
+
+// ---------- Glow sprites (cheaper than shadowBlur on phones) ----------
+const glowCache = new Map();
+function glowSprite(color) {
+  if (glowCache.has(color)) return glowCache.get(color);
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, rgba(color, 0.6)); gr.addColorStop(0.3, rgba(color, 0.2)); gr.addColorStop(1, rgba(color, 0));
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  glowCache.set(color, c);
+  return c;
+}
+function drawGlow(x, y, r, color, alpha = 1) {
+  ctx.globalAlpha = alpha; ctx.globalCompositeOperation = 'lighter';
+  ctx.drawImage(glowSprite(color), x - r, y - r, r * 2, r * 2);
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+}
 
 // ---------- Input ----------
 const keys = new Set();
-const mouse = { x: W / 2, y: H / 2, t: -99, down: false };
+const mouse = { x: 0, y: 0, t: -99, down: false };
+const touch = { stick: null, btn: null };
+let inputMode = matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse';
 let now = 0;
+
+function toLogical(e) {
+  const r = cv.getBoundingClientRect();
+  return { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale };
+}
+function buttonPos() { return { x: W - safe.r - 88, y: H - safe.b - 100, r: 54 }; }
+function inButton(x, y) { const b = buttonPos(); return Math.hypot(x - b.x, y - b.y) < b.r + 26; }
+function tryStart() { if (state.mode !== 'play' && state.overDelay <= 0) startGame(); }
+
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   keys.add(k);
   if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
   ensureAudio();
-  if (state.mode !== 'play' && (k === ' ' || k === 'enter') && state.overDelay <= 0) startGame();
+  if (k === 'p' || k === 'escape') { if (state.mode === 'play') state.paused = !state.paused; return; }
+  if (state.paused) { state.paused = false; return; }
+  if (k === ' ' || k === 'enter') tryStart();
 });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
-addEventListener('blur', () => { keys.clear(); mouse.down = false; });
-cv.addEventListener('mousemove', e => {
-  const r = cv.getBoundingClientRect();
-  mouse.x = (e.clientX - r.left) / scale;
-  mouse.y = (e.clientY - r.top) / scale;
-  mouse.t = now;
-});
-cv.addEventListener('mousedown', () => {
-  mouse.down = true;
+
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault();
   ensureAudio();
-  if (state.mode !== 'play' && state.overDelay <= 0) startGame();
+  const { x, y } = toLogical(e);
+  if (e.pointerType === 'mouse') {
+    inputMode = 'mouse';
+    mouse.down = true; mouse.x = x; mouse.y = y; mouse.t = now;
+    if (state.paused) { state.paused = false; return; }
+    tryStart();
+    return;
+  }
+  inputMode = 'touch';
+  if (state.paused) { state.paused = false; return; }
+  if (state.mode !== 'play') { tryStart(); return; }
+  try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  if (touch.btn === null && inButton(x, y)) { touch.btn = e.pointerId; return; }
+  if (!touch.stick) touch.stick = { id: e.pointerId, ox: x, oy: y, x, y };
+}, { passive: false });
+
+cv.addEventListener('pointermove', e => {
+  const { x, y } = toLogical(e);
+  if (e.pointerType === 'mouse') { mouse.x = x; mouse.y = y; mouse.t = now; return; }
+  const s = touch.stick;
+  if (s && s.id === e.pointerId) {
+    s.x = x; s.y = y;
+    // floating stick: base follows the thumb if it drags too far
+    const dx = x - s.ox, dy = y - s.oy, d = Math.hypot(dx, dy);
+    if (d > STICK_R) { s.ox = x - dx / d * STICK_R; s.oy = y - dy / d * STICK_R; }
+  }
 });
-addEventListener('mouseup', () => { mouse.down = false; });
+function endPointer(e) {
+  if (e.pointerType === 'mouse') { mouse.down = false; return; }
+  if (touch.stick && touch.stick.id === e.pointerId) touch.stick = null;
+  if (touch.btn === e.pointerId) touch.btn = null;
+}
+cv.addEventListener('pointerup', endPointer);
+cv.addEventListener('pointercancel', endPointer);
+addEventListener('blur', () => { keys.clear(); mouse.down = false; touch.stick = null; touch.btn = null; });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && state.mode === 'play') state.paused = true;
+  touch.stick = null; touch.btn = null;
+});
+cv.addEventListener('contextmenu', e => e.preventDefault());
 
 // ---------- Audio ----------
 let ac = null;
 function ensureAudio() {
   if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; } }
+  if (ac && ac.state === 'suspended') ac.resume();
 }
 function beep(f, d = 0.08, type = 'square', vol = 0.04, slide = 0) {
-  if (!ac) return;
+  if (!ac || ac.state !== 'running') return;
   const t = ac.currentTime;
   const o = ac.createOscillator(), g = ac.createGain();
   o.type = type;
@@ -93,31 +221,27 @@ function beep(f, d = 0.08, type = 'square', vol = 0.04, slide = 0) {
   o.start(t); o.stop(t + d + 0.02);
 }
 
-// ---------- Helpers ----------
-const rand = (a, b) => a + Math.random() * (b - a);
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-function loadBest() { try { return +localStorage.getItem('heir_best') || 0; } catch (e) { return 0; } }
-function saveBest(v) { try { localStorage.setItem('heir_best', String(v)); } catch (e) {} }
-
 // ---------- State ----------
-let state = newState('title');
 function newState(mode) {
   return {
-    mode, overDelay: 0, score: 0, mult: 1, elapsed: 0,
+    mode, paused: false, overDelay: 0, score: 0, mult: 1, elapsed: 0,
     player: null, enemies: [], bullets: [], bombs: [],
     parts: [], rings: [], texts: [], spawns: [],
     spawnT: 1.2, forms: new Set(['wisp']), swaps: 0,
-    shake: 0, hitstop: 0, banner: null, deathMsg: '', killer: null,
+    shake: 0, hitstop: 0, banner: null, killer: null, flash: 0, flashColor: '#fff',
     best: loadBest(), newBest: false,
   };
 }
+state = newState('title');
+resize();
+addEventListener('resize', resize);
+if (window.visualViewport) visualViewport.addEventListener('resize', resize);
 
 function startGame() {
   state = newState('play');
   state.player = {
-    x: W / 2, y: H / 2, type: 'wisp', cd: 0, invuln: 1.0,
-    dash: 0, dashDx: 1, dashDy: 0, frenzy: 0, fx: 1, fy: 0, timeInForm: 0, ax: 1, ay: 0,
+    x: W / 2, y: H * 0.55, type: 'wisp', cd: 0, invuln: 1.0,
+    dash: 0, dashDx: 1, dashDy: 0, frenzy: 0, fx: 0, fy: -1, timeInForm: 0, ax: 0, ay: -1,
   };
   for (let i = 0; i < 3; i++) queueSpawn(0.6 + i * 0.4);
   beep(330, 0.12, 'triangle', 0.05, 330);
@@ -125,7 +249,7 @@ function startGame() {
 
 function makeEnemy(type, x, y) {
   return {
-    type, x, y, vx: 0, vy: 0, r: TYPES[type].r, t: 0,
+    type, x, y, vx: 0, vy: 0, r: TYPES[type].r, t: 0, born: now,
     cd: rand(0.8, 1.8), state: 'approach', side: Math.random() < 0.5 ? 1 : -1,
     dx: 0, dy: 0, dead: false,
   };
@@ -145,24 +269,30 @@ function queueSpawn(delay = 1.0) {
   const type = pickSpawnType();
   let x = 0, y = 0;
   for (let i = 0; i < 25; i++) {
-    x = rand(50, W - 50); y = rand(50, H - 50);
-    if (Math.hypot(x - p.x, y - p.y) > 260) break;
+    x = rand(50, W - 50); y = rand(50 + safe.t, H - 50 - safe.b);
+    if (Math.hypot(x - p.x, y - p.y) > 250) break;
   }
   const count = type === 'swarmer' ? 3 : 1;
   for (let i = 0; i < count; i++) {
-    s.spawns.push({ type, x: clamp(x + rand(-28, 28) * (count > 1), 30, W - 30), y: clamp(y + rand(-28, 28) * (count > 1), 30, H - 30), t: delay, max: delay });
+    const jx = count > 1 ? rand(-28, 28) : 0, jy = count > 1 ? rand(-28, 28) : 0;
+    s.spawns.push({ type, x: clamp(x + jx, 30, W - 30), y: clamp(y + jy, 30, H - 30), t: delay, max: delay });
   }
 }
 
 // ---------- Effects ----------
 function burst(x, y, color, n = 14, sp = 220, life = 0.5) {
+  if (state.parts.length > 420) n = Math.ceil(n / 3);
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2, v = rand(sp * 0.3, sp);
     state.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rand(life * 0.5, life), max: life, color, r: rand(1.5, 3.5) });
   }
 }
 function ring(x, y, r, color, life = 0.35, width = 3) { state.rings.push({ x, y, r, color, life, max: life, width }); }
-function floatText(x, y, text, color = '#fff', size = 16) { state.texts.push({ x, y, text, color, size, life: 0.9, max: 0.9 }); }
+function floatText(x, y, str, color = '#fff', size = 16) {
+  ctx.font = `800 ${size}px ${FONT}`;
+  const hw = ctx.measureText(str).width / 2 + 10;
+  state.texts.push({ x: clamp(x, hw, W - hw), y: clamp(y, safe.t + 140, H - 20), text: str, color, size, life: 0.9, max: 0.9 });
+}
 
 // ---------- Combat ----------
 function killEnemy(e) {
@@ -171,11 +301,13 @@ function killEnemy(e) {
   e.dead = true;
   const pts = Math.round(TYPES[p.type].base * s.mult);
   s.score += pts;
-  floatText(e.x, e.y - 10, '+' + pts, TYPES[e.type].color, 14 + Math.min(s.mult, 10));
+  floatText(e.x, e.y - 12, '+' + pts, TYPES[e.type].color, 15 + Math.min(s.mult, 10));
   s.mult = Math.min(s.mult + 1, MULT_CAP);
   burst(e.x, e.y, TYPES[e.type].color, 16, 260, 0.55);
+  ring(e.x, e.y, e.r * 3, TYPES[e.type].color, 0.25, 2);
   s.shake = Math.max(s.shake, 4);
   beep(220 + s.mult * 45, 0.06, 'square', 0.035);
+  buzz(8);
 }
 
 function hurtPlayer(type, src) {
@@ -190,22 +322,22 @@ function hurtPlayer(type, src) {
   s.swaps++;
   const lost = s.mult;
   s.mult = 1;
-  if (isNew) { s.score += NEW_FORM_BONUS; floatText(p.x, p.y + 44, `+${NEW_FORM_BONUS} new form`, '#fff', 15); }
+  if (isNew) { s.score += NEW_FORM_BONUS; floatText(p.x, p.y + 46, `+${NEW_FORM_BONUS} new form`, '#fff', 16); }
   if (src && !src.dead) { src.dead = true; burst(src.x, src.y, TYPES[src.type].color, 18, 200, 0.6); }
 
   p.type = type; p.invuln = SWAP_INVULN; p.timeInForm = 0; p.dash = 0; p.frenzy = 0; p.cd = 0.3;
-  // Breathing room: clear nearby enemy threats
   s.bullets = s.bullets.filter(b => b.owner === 'player' || Math.hypot(b.x - p.x, b.y - p.y) > 200);
   s.bombs = s.bombs.filter(b => b.owner === 'player' || Math.hypot(b.x - p.x, b.y - p.y) > 140);
   for (const e of s.enemies) {
     const d = dist(e, p);
     if (d < 140 && d > 0) { e.x += (e.x - p.x) / d * (140 - d); e.y += (e.y - p.y) / d * (140 - d); }
   }
-  ring(p.x, p.y, 160, TYPES[type].color, 0.6, 5);
-  s.hitstop = 0.14; s.shake = 14;
-  s.banner = { text: 'YOU ARE NOW A ' + TYPES[type].name.toUpperCase(), sub: lost > 1 ? `multiplier x${lost} lost` : TYPES[type].desc, color: TYPES[type].color, t: 1.8, max: 1.8 };
+  ring(p.x, p.y, 170, TYPES[type].color, 0.6, 5);
+  s.hitstop = 0.14; s.shake = 14; s.flash = 0.35; s.flashColor = TYPES[type].color;
+  s.banner = { name: TYPES[type].name.toUpperCase(), sub: lost > 1 ? `x${lost} multiplier lost` : TYPES[type].desc, color: TYPES[type].color, t: 1.8, max: 1.8 };
   beep(140, 0.25, 'sawtooth', 0.05, -80);
   setTimeout(() => beep(520, 0.18, 'triangle', 0.05, 260), 120);
+  buzz([30, 40, 50]);
 }
 
 function gameOver(type) {
@@ -213,16 +345,24 @@ function gameOver(type) {
   s.mode = 'over';
   s.overDelay = 0.9;
   s.killer = type;
-  s.shake = 20; s.hitstop = 0.25;
+  s.shake = 20; s.hitstop = 0.25; s.flash = 0.5; s.flashColor = UI.danger;
+  touch.stick = null; touch.btn = null;
   if (s.score > s.best) { s.best = s.score; s.newBest = true; saveBest(s.score); }
   beep(200, 0.6, 'sawtooth', 0.06, -170);
+  buzz(220);
+}
+
+function nearestEnemy(p, range) {
+  let best = null, bd = range;
+  for (const e of state.enemies) { if (e.dead) continue; const d = dist(e, p); if (d < bd) { bd = d; best = e; } }
+  return best;
 }
 
 function useAbility(p, ax, ay) {
   const s = state, T = TYPES[p.type];
   switch (p.type) {
     case 'wisp': {
-      const R = 78;
+      const R = 80;
       ring(p.x, p.y, R, T.color, 0.3, 4);
       for (const e of s.enemies) if (!e.dead && dist(e, p) < R + e.r) killEnemy(e);
       beep(600, 0.08, 'triangle', 0.04, -300);
@@ -258,6 +398,20 @@ function updateFx(dt) {
   s.texts = s.texts.filter(t => t.life > 0);
   if (s.banner) { s.banner.t -= dt; if (s.banner.t <= 0) s.banner = null; }
   s.shake = Math.max(0, s.shake - 40 * dt);
+  s.flash = Math.max(0, s.flash - dt);
+}
+
+function readMove() {
+  let mx = (keys.has('d') || keys.has('arrowright')) - (keys.has('a') || keys.has('arrowleft'));
+  let my = (keys.has('s') || keys.has('arrowdown')) - (keys.has('w') || keys.has('arrowup'));
+  let mag = Math.hypot(mx, my) ? 1 : 0;
+  if (touch.stick) {
+    const dx = touch.stick.x - touch.stick.ox, dy = touch.stick.y - touch.stick.oy, d = Math.hypot(dx, dy);
+    if (d > 6) { mx = dx / d; my = dy / d; mag = clamp((d - 6) / (STICK_R * 0.55), 0, 1); }
+  }
+  const l = Math.hypot(mx, my);
+  if (l) { mx /= l; my /= l; }
+  return { mx, my, mag };
 }
 
 function update(dt) {
@@ -269,31 +423,36 @@ function update(dt) {
   let T = TYPES[p.type];
   p.timeInForm += dt; p.invuln -= dt; p.cd -= dt; p.frenzy -= dt;
 
-  // Movement
-  let mx = (keys.has('d') || keys.has('arrowright')) - (keys.has('a') || keys.has('arrowleft'));
-  let my = (keys.has('s') || keys.has('arrowdown')) - (keys.has('w') || keys.has('arrowup'));
-  const ml = Math.hypot(mx, my);
-  if (ml) { mx /= ml; my /= ml; p.fx = mx; p.fy = my; }
-  // Aim: mouse if recently used, otherwise facing direction
+  const { mx, my, mag } = readMove();
+  if (mag > 0) { p.fx = mx; p.fy = my; }
+
+  // Aim: mouse on desktop; on touch, auto-aim at the nearest enemy
   let ax = p.fx, ay = p.fy;
-  if (now - mouse.t < 3) {
+  if (inputMode === 'mouse' && now - mouse.t < 3) {
     const dx = mouse.x - p.x, dy = mouse.y - p.y, d = Math.hypot(dx, dy);
     if (d > 4) { ax = dx / d; ay = dy / d; }
+  } else if (inputMode === 'touch') {
+    const steering = touch.stick && mag > 0.2;
+    if (!(p.type === 'charger' && steering)) {   // chargers dash where you steer, if you steer
+      const t = nearestEnemy(p, AUTO_AIM_RANGE);
+      if (t) { const dx = t.x - p.x, dy = t.y - p.y, d = Math.hypot(dx, dy) || 1; ax = dx / d; ay = dy / d; }
+    }
   }
   p.ax = ax; p.ay = ay;
 
   if (p.dash > 0) {
     p.dash -= dt;
     p.x += p.dashDx * 760 * dt; p.y += p.dashDy * 760 * dt;
-    if (Math.random() < 0.8) s.parts.push({ x: p.x, y: p.y, vx: 0, vy: 0, life: 0.25, max: 0.25, color: T.color, r: T.r * 0.7 });
+    s.parts.push({ x: p.x, y: p.y, vx: 0, vy: 0, life: 0.25, max: 0.25, color: T.color, r: T.r * 0.7 });
   } else {
-    const sp = T.speed * (p.frenzy > 0 ? 1.8 : 1);
+    const sp = T.speed * (p.frenzy > 0 ? 1.8 : 1) * mag;
     p.x += mx * sp * dt; p.y += my * sp * dt;
     if (p.frenzy > 0 && Math.random() < 0.6) s.parts.push({ x: p.x, y: p.y, vx: 0, vy: 0, life: 0.2, max: 0.2, color: T.color, r: 3 });
   }
-  p.x = clamp(p.x, T.r, W - T.r); p.y = clamp(p.y, T.r, H - T.r);
+  p.x = clamp(p.x, T.r + 6, W - T.r - 6); p.y = clamp(p.y, T.r + 6, H - T.r - 6);
 
-  if ((keys.has(' ') || mouse.down) && p.cd <= 0) { useAbility(p, ax, ay); p.cd = T.cd; }
+  const wantsAbility = keys.has(' ') || mouse.down || touch.btn !== null;
+  if (wantsAbility && p.cd <= 0) { useAbility(p, ax, ay); p.cd = T.cd; }
 
   // Spawning
   s.spawnT -= dt;
@@ -361,10 +520,9 @@ function update(dt) {
         }
         break;
     }
-    e.x = clamp(e.x + e.vx * dt, e.r, W - e.r);
-    e.y = clamp(e.y + e.vy * dt, e.r, H - e.r);
+    e.x = clamp(e.x + e.vx * dt, e.r + 6, W - e.r - 6);
+    e.y = clamp(e.y + e.vy * dt, e.r + 6, H - e.r - 6);
   }
-  // Keep enemies from stacking
   for (let i = 0; i < s.enemies.length; i++) for (let j = i + 1; j < s.enemies.length; j++) {
     const a = s.enemies[i], b = s.enemies[j];
     const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), m = a.r + b.r;
@@ -418,31 +576,40 @@ function update(dt) {
 }
 
 // ---------- Render ----------
-function shapePath(type, x, y, r, ang) {
-  ctx.beginPath();
+function shapePath(type, x, y, r, ang, c = ctx) {
+  c.beginPath();
   switch (type) {
     case 'swarmer':
       for (let i = 0; i < 3; i++) {
-        const a = ang + i * Math.PI * 2 / 3, rr = i === 0 ? r * 1.4 : r;
-        ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+        const a = ang + i * Math.PI * 2 / 3, rr = i === 0 ? r * 1.45 : r;
+        c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
       }
       break;
     case 'charger':
-      for (let i = 0; i < 4; i++) { const a = ang + i * Math.PI / 2; ctx.lineTo(x + Math.cos(a) * r * 1.15, y + Math.sin(a) * r * 1.15); }
+      for (let i = 0; i < 4; i++) { const a = ang + i * Math.PI / 2; c.lineTo(x + Math.cos(a) * r * 1.18, y + Math.sin(a) * r * 1.18); }
       break;
     case 'bomber':
-      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + Math.PI / 6; ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); }
+      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + Math.PI / 6; c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); }
       break;
     case 'wisp':
       for (let i = 0; i < 10; i++) {
         const a = now * 1.5 + i * Math.PI / 5, rr = i % 2 ? r * 0.55 : r * 1.15;
-        ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+        c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
       }
       break;
     default:
-      ctx.arc(x, y, r, 0, Math.PI * 2);
+      c.arc(x, y, r, 0, Math.PI * 2);
   }
-  ctx.closePath();
+  c.closePath();
+}
+
+function drawBody(type, x, y, r, ang, color, core = true) {
+  ctx.fillStyle = color;
+  shapePath(type, x, y, r, ang); ctx.fill();
+  if (core) {
+    ctx.fillStyle = 'rgba(255,255,255,0.38)';
+    shapePath(type, x, y, r * 0.45, ang); ctx.fill();
+  }
 }
 
 function drawEnemy(e, p) {
@@ -450,29 +617,30 @@ function drawEnemy(e, p) {
   let ang = Math.atan2(e.vy, e.vx);
   if (e.type === 'charger' && (e.state === 'windup' || e.state === 'dash')) ang = Math.atan2(e.dy, e.dx);
   const flashing = e.type === 'charger' && e.state === 'windup' && Math.floor(e.t * 14) % 2 === 0;
+  const pop = clamp((now - e.born) / 0.18, 0, 1);
+  const r = e.r * (0.4 + 0.6 * pop);
 
-  // Telegraph for charger dash
   if (e.type === 'charger' && e.state === 'windup') {
-    ctx.strokeStyle = 'rgba(255,77,94,0.35)';
-    ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
-    ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + e.dx * 240, e.y + e.dy * 240); ctx.stroke();
-    ctx.setLineDash([]);
+    const k = clamp(e.t / 0.7, 0, 1);
+    const g = ctx.createLinearGradient(e.x, e.y, e.x + e.dx * 250, e.y + e.dy * 250);
+    g.addColorStop(0, rgba(T.color, 0.55 * k)); g.addColorStop(1, rgba(T.color, 0));
+    ctx.strokeStyle = g; ctx.lineWidth = e.r * 1.6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + e.dx * 250, e.y + e.dy * 250); ctx.stroke();
+    ctx.lineCap = 'butt';
   }
-  ctx.shadowColor = T.color; ctx.shadowBlur = 12;
-  ctx.fillStyle = flashing ? '#fff' : T.color;
-  shapePath(e.type, e.x, e.y, e.r, ang);
-  ctx.fill();
-  ctx.shadowBlur = 0;
+  drawGlow(e.x, e.y, e.r * 3.2, T.color, 0.8);
+  drawBody(e.type, e.x, e.y, r, ang, flashing ? '#fff' : T.color);
   if (e.type === 'shooter') {
     const a = Math.atan2(p.y - e.y, p.x - e.x);
-    ctx.strokeStyle = e.aiming ? '#fff' : '#cfe8ff'; ctx.lineWidth = e.aiming ? 5 : 3;
-    ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + Math.cos(a) * (e.r + 8), e.y + Math.sin(a) * (e.r + 8)); ctx.stroke();
+    ctx.strokeStyle = e.aiming ? '#fff' : rgba('#d6f3ff', 0.85); ctx.lineWidth = e.aiming ? 5 : 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(e.x + Math.cos(a) * e.r * 0.6, e.y + Math.sin(a) * e.r * 0.6); ctx.lineTo(e.x + Math.cos(a) * (e.r + 8), e.y + Math.sin(a) * (e.r + 8)); ctx.stroke();
+    ctx.lineCap = 'butt';
   }
-  // Same type as you = lethal: mark it clearly
-  if (e.type === p.type) {
-    ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2;
-    ctx.setLineDash([4, 4]); ctx.lineDashOffset = -now * 20;
-    ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 7, 0, Math.PI * 2); ctx.stroke();
+  // Same type as you = lethal: rotating white ring
+  if (e.type === p.type && state.mode === 'play') {
+    ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 2;
+    ctx.setLineDash([5, 5]); ctx.lineDashOffset = -now * 24;
+    ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 8, 0, Math.PI * 2); ctx.stroke();
     ctx.setLineDash([]); ctx.lineDashOffset = 0;
   }
 }
@@ -481,121 +649,188 @@ function drawPlayer(p) {
   const T = TYPES[p.type];
   if (p.invuln > 0 && Math.floor(now * 16) % 2 === 0) return;
   const ang = Math.atan2(p.ay, p.ax);
-  // aim indicator
-  ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(p.x + p.ax * (T.r + 6), p.y + p.ay * (T.r + 6)); ctx.lineTo(p.x + p.ax * (T.r + 18), p.y + p.ay * (T.r + 18)); ctx.stroke();
-  ctx.shadowColor = T.color; ctx.shadowBlur = 24;
-  ctx.fillStyle = T.color;
-  shapePath(p.type, p.x, p.y, T.r * 1.1, ang);
-  ctx.fill();
-  ctx.shadowBlur = 0;
+  drawGlow(p.x, p.y, T.r * 5 + Math.sin(now * 5) * 3, T.color, 1);
+  // aim chevron
+  const ar = T.r + 14;
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  ctx.beginPath();
+  ctx.moveTo(p.x + Math.cos(ang) * (ar + 7), p.y + Math.sin(ang) * (ar + 7));
+  ctx.lineTo(p.x + Math.cos(ang + 0.3) * ar, p.y + Math.sin(ang + 0.3) * ar);
+  ctx.lineTo(p.x + Math.cos(ang - 0.3) * ar, p.y + Math.sin(ang - 0.3) * ar);
+  ctx.closePath(); ctx.fill();
+  drawBody(p.type, p.x, p.y, T.r * 1.1, ang, T.color);
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;
-  shapePath(p.type, p.x, p.y, T.r * 1.1, ang);
-  ctx.stroke();
+  shapePath(p.type, p.x, p.y, T.r * 1.1, ang); ctx.stroke();
   if (p.frenzy > 0 || p.dash > 0) {
     ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(p.x, p.y, T.r + 8, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(p.x, p.y, T.r + 9, 0, Math.PI * 2); ctx.stroke();
   }
 }
 
-function text(str, x, y, size, color = '#fff', align = 'left', weight = 600) {
-  ctx.font = `${weight} ${size}px system-ui, -apple-system, Segoe UI, sans-serif`;
-  ctx.textAlign = align; ctx.fillStyle = color; ctx.fillText(str, x, y);
+function text(str, x, y, size, color = UI.text, align = 'left', weight = 600, spacing = 0) {
+  ctx.font = `${weight} ${size}px ${FONT}`;
+  ctx.textAlign = align; ctx.fillStyle = color;
+  if (spacing && 'letterSpacing' in ctx) ctx.letterSpacing = spacing + 'px';
+  ctx.fillText(str, x, y);
+  if (spacing && 'letterSpacing' in ctx) ctx.letterSpacing = '0px';
+}
+function panel(x, y, w, h, r = 16) {
+  ctx.fillStyle = UI.panel; rrect(ctx, x, y, w, h, r); ctx.fill();
+  ctx.strokeStyle = UI.panelEdge; ctx.lineWidth = 1; ctx.stroke();
 }
 
 function drawHUD() {
   const s = state, p = s.player, T = TYPES[p.type];
-  ctx.textBaseline = 'top';
-  text(String(s.score), 20, 16, 30, '#fff', 'left', 800);
-  text(`x${s.mult}  ·  ${T.base} pts/kill`, 22, 52, 14, s.mult >= 5 ? '#ffd23f' : '#9aa3b5');
+  const L = safe.l + 14, R = W - safe.r - 14, Tp = safe.t + 14;
+  ctx.textBaseline = 'middle';
 
-  text(T.name, W - 20, 16, 24, T.color, 'right', 800);
-  text(T.desc, W - 20, 46, 13, '#9aa3b5', 'right', 500);
-  // cooldown bar
-  const ready = clamp(1 - p.cd / T.cd, 0, 1);
-  ctx.fillStyle = 'rgba(255,255,255,0.1)'; ctx.fillRect(W - 180, 68, 160, 6);
-  ctx.fillStyle = ready >= 1 ? T.color : 'rgba(255,255,255,0.5)'; ctx.fillRect(W - 180, 68, 160 * ready, 6);
+  // Score + multiplier
+  ctx.font = `800 28px ${FONT}`;
+  const sw = Math.max(92, ctx.measureText(String(s.score)).width + 24);
+  panel(L, Tp, sw + 58, 50);
+  text(String(s.score), L + 14, Tp + 26, 28, UI.text, 'left', 800);
+  const multCol = s.mult >= 7 ? UI.danger : s.mult >= 4 ? UI.gold : UI.dim;
+  ctx.fillStyle = rgba(s.mult >= 4 ? multCol : '#ffffff', s.mult >= 4 ? 0.18 : 0.08);
+  rrect(ctx, L + sw + 4, Tp + 12, 44, 26, 13); ctx.fill();
+  text('x' + s.mult, L + sw + 26, Tp + 25.5, 15, multCol, 'center', 800);
+
+  // Forms collected
+  ALL_FORMS.forEach((f, i) => {
+    const x = L + 12 + i * 24, y = Tp + 68, has = s.forms.has(f);
+    ctx.globalAlpha = has ? 1 : 0.2;
+    drawBody(f, x, y, 7, -Math.PI / 2, TYPES[f].color, false);
+    ctx.globalAlpha = 1;
+    if (f === p.type) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 11.5, 0, Math.PI * 2); ctx.stroke(); }
+  });
+
+  // Current form
+  ctx.font = `800 18px ${FONT}`;
+  let nw = ctx.measureText(T.name).width;
+  ctx.font = `600 11px ${FONT}`;
+  nw = Math.max(nw, ctx.measureText(`${T.base} pts/kill`).width);
+  const fw = nw + 58;
+  panel(R - fw, Tp, fw, 50);
+  drawGlow(R - fw + 26, Tp + 25, 22, T.color, 0.8);
+  drawBody(p.type, R - fw + 26, Tp + 25, 9, -Math.PI / 2, T.color);
+  text(T.name, R - 16, Tp + 19, 18, T.color, 'right', 800);
+  text(`${T.base} pts/kill`, R - 16, Tp + 37, 11, UI.dim, 'right', 600);
 
   // Own-kind warning
   const own = s.enemies.filter(e => e.type === p.type).length;
   if (own > 0) {
-    const pulse = 0.65 + 0.35 * Math.sin(now * 8);
-    text(`⚠ ${own} of your own kind — they are lethal`, W / 2, 18, 15, `rgba(255,110,120,${pulse})`, 'center', 700);
+    const pulse = 0.6 + 0.4 * Math.sin(now * 8);
+    const msg = `${own} of your own kind nearby`;
+    ctx.font = `700 14px ${FONT}`;
+    const mw = ctx.measureText(msg).width + 40;
+    ctx.fillStyle = rgba(UI.danger, 0.14 * pulse + 0.06);
+    rrect(ctx, W / 2 - mw / 2, Tp + 92, mw, 30, 15); ctx.fill();
+    ctx.strokeStyle = rgba(UI.danger, 0.5 * pulse); ctx.lineWidth = 1; ctx.stroke();
+    text('⚠ ' + msg, W / 2, Tp + 107, 14, rgba(UI.danger, 0.55 + 0.45 * pulse), 'center', 700);
   }
 
-  // Forms collected
-  text('FORMS', 20, H - 52, 11, '#6b7385', 'left', 700);
-  ALL_FORMS.forEach((f, i) => {
-    const x = 30 + i * 30, y = H - 24, has = s.forms.has(f);
-    ctx.globalAlpha = has ? 1 : 0.18;
-    ctx.fillStyle = TYPES[f].color;
-    shapePath(f, x, y, 8, -Math.PI / 2); ctx.fill();
-    if (f === p.type) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI * 2); ctx.stroke(); }
-    ctx.globalAlpha = 1;
-  });
-  text(`${Math.floor(s.elapsed)}s`, W - 20, H - 30, 14, '#6b7385', 'right', 600);
+  if (inputMode === 'touch') drawTouchControls(p, T);
 }
 
-function drawLegend(x, y) {
+function drawTouchControls(p, T) {
+  // Joystick
+  const st = touch.stick;
+  if (st) {
+    ctx.fillStyle = 'rgba(255,255,255,0.05)';
+    ctx.beginPath(); ctx.arc(st.ox, st.oy, STICK_R, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 2; ctx.stroke();
+    const dx = st.x - st.ox, dy = st.y - st.oy, d = Math.hypot(dx, dy), k = d > STICK_R ? STICK_R / d : 1;
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    ctx.beginPath(); ctx.arc(st.ox + dx * k, st.oy + dy * k, 24, 0, Math.PI * 2); ctx.fill();
+  } else if (state.elapsed < 6) {
+    const a = clamp(1 - (state.elapsed - 4) / 2, 0, 1) * (0.5 + 0.3 * Math.sin(now * 3));
+    text('Drag anywhere to move', W * 0.36, H - safe.b - 100, 15, rgba('#ffffff', a), 'center', 600);
+  }
+  // Ability button
+  const b = buttonPos();
+  const ready = clamp(1 - p.cd / T.cd, 0, 1), held = touch.btn !== null;
+  // If you're standing under the button, fade it so you can see yourself
+  const under = Math.hypot(p.x - b.x, p.y - b.y) < b.r + 40;
+  ctx.globalAlpha = under ? 0.3 : 1;
+  drawGlow(b.x, b.y, b.r * 2, T.color, ready >= 1 ? 0.55 : 0.2);
+  ctx.fillStyle = held ? rgba(T.color, 0.35) : 'rgba(20,23,45,0.78)';
+  ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(b.x, b.y, b.r - 3, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = ready >= 1 ? T.color : rgba(T.color, 0.6); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(b.x, b.y, b.r - 3, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ready); ctx.stroke();
+  ctx.lineCap = 'butt';
+  drawBody(p.type, b.x, b.y - 8, 11, -Math.PI / 2, T.color);
+  text(T.verb, b.x, b.y + 18, 12, UI.text, 'center', 800, 1.5);
+  ctx.globalAlpha = 1;
+}
+
+function drawLegend(cx, y) {
   const rows = [
     ['swarmer', 'Swarmer', 'kills on touch'],
     ['charger', 'Charger', 'winds up, then dashes'],
     ['shooter', 'Shooter', 'fires at you'],
     ['bomber', 'Bomber', 'drops bombs nearby'],
   ];
+  const w = 320, h = rows.length * 38 + 18, x = cx - w / 2;
+  panel(x, y, w, h, 18);
   rows.forEach(([t, n, d], i) => {
-    const yy = y + i * 30;
-    ctx.fillStyle = TYPES[t].color; shapePath(t, x, yy + 8, 9, 0); ctx.fill();
-    text(n, x + 20, yy, 15, TYPES[t].color, 'left', 700);
-    text(d, x + 100, yy, 15, '#9aa3b5', 'left', 500);
+    const yy = y + 28 + i * 38;
+    drawGlow(x + 30, yy, 18, TYPES[t].color, 0.7);
+    drawBody(t, x + 30, yy, 9, 0, TYPES[t].color);
+    text(n, x + 54, yy, 16, TYPES[t].color, 'left', 800);
+    text(d, x + 140, yy, 14, UI.dim, 'left', 500);
   });
 }
 
-function render() {
+// Drifting shapes behind menus
+const drifters = Array.from({ length: 16 }, (_, i) => ({
+  type: ALL_FORMS[i % 5], x: Math.random(), y: Math.random(),
+  vx: rand(-0.02, 0.02), vy: rand(-0.02, 0.02), a: Math.random() * 6, r: rand(8, 16),
+}));
+function drawDrifters(dt) {
+  for (const d of drifters) {
+    d.x = (d.x + d.vx * dt + 1) % 1; d.y = (d.y + d.vy * dt + 1) % 1; d.a += dt * 0.5;
+    const x = d.x * W, y = d.y * H;
+    drawGlow(x, y, d.r * 3, TYPES[d.type].color, 0.25);
+    ctx.globalAlpha = 0.22; drawBody(d.type, x, y, d.r, d.a, TYPES[d.type].color, false); ctx.globalAlpha = 1;
+  }
+}
+
+function render(dt) {
   const s = state;
   ctx.save();
-  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(bgCanvas, 0, 0, W, H);
   if (s.shake > 0) ctx.translate(rand(-s.shake, s.shake) * 0.5, rand(-s.shake, s.shake) * 0.5);
-
-  // Arena
-  ctx.fillStyle = '#0c0f16'; ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = 'rgba(255,255,255,0.035)'; ctx.lineWidth = 1;
-  for (let x = 0; x <= W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-  for (let y = 0; y <= H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-  ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 2; ctx.strokeRect(1, 1, W - 2, H - 2);
 
   if (s.player) {
     const p = s.player;
-    // spawn telegraphs
     for (const sp of s.spawns) {
       const k = sp.t / sp.max;
-      ctx.strokeStyle = TYPES[sp.type].color; ctx.globalAlpha = 0.6; ctx.lineWidth = 2;
-      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = rgba(TYPES[sp.type].color, 0.65); ctx.lineWidth = 2;
+      ctx.setLineDash([5, 5]); ctx.lineDashOffset = now * 20;
       ctx.beginPath(); ctx.arc(sp.x, sp.y, 10 + k * 30, 0, Math.PI * 2); ctx.stroke();
-      ctx.setLineDash([]); ctx.globalAlpha = 1;
+      ctx.setLineDash([]); ctx.lineDashOffset = 0;
     }
-    // bombs
     for (const b of s.bombs) {
-      const k = 1 - b.t / b.max;
-      ctx.fillStyle = b.owner === 'player' ? 'rgba(255,154,60,0.08)' : 'rgba(255,80,60,0.12)';
+      const k = 1 - b.t / b.max, mine = b.owner === 'player';
+      ctx.fillStyle = mine ? 'rgba(255,166,43,0.07)' : 'rgba(255,80,60,0.12)';
       ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = b.owner === 'player' ? 'rgba(255,154,60,0.5)' : 'rgba(255,90,60,0.7)'; ctx.lineWidth = 2;
+      ctx.strokeStyle = mine ? 'rgba(255,166,43,0.45)' : 'rgba(255,90,60,0.75)'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(b.x, b.y, b.r * k, 0, Math.PI * 2); ctx.stroke();
+      drawGlow(b.x, b.y, 22, TYPES.bomber.color, 0.6);
       ctx.fillStyle = Math.floor(now * (6 + k * 20)) % 2 ? '#fff' : TYPES.bomber.color;
       ctx.beginPath(); ctx.arc(b.x, b.y, 6, 0, Math.PI * 2); ctx.fill();
     }
     for (const e of s.enemies) drawEnemy(e, p);
-    // bullets
     for (const b of s.bullets) {
-      ctx.fillStyle = b.owner === 'player' ? '#cfe8ff' : '#7fc4ff';
-      ctx.shadowColor = '#3fa7ff'; ctx.shadowBlur = 10;
+      const mine = b.owner === 'player';
+      drawGlow(b.x, b.y, b.r * 4, TYPES.shooter.color, mine ? 0.5 : 0.8);
+      ctx.fillStyle = mine ? '#e6f8ff' : TYPES.shooter.color;
       ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
-      ctx.shadowBlur = 0;
-      if (b.owner === 'enemy') { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }
+      if (!mine) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }
     }
     if (s.mode === 'play') drawPlayer(p);
   }
-  // fx
   for (const q of s.parts) {
     ctx.globalAlpha = clamp(q.life / q.max, 0, 1);
     ctx.fillStyle = q.color; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, Math.PI * 2); ctx.fill();
@@ -611,43 +846,82 @@ function render() {
   ctx.globalAlpha = 1;
   ctx.restore();
 
+  if (s.flash > 0) { ctx.fillStyle = rgba(s.flashColor, s.flash * 0.35); ctx.fillRect(0, 0, W, H); }
+
+  ctx.textBaseline = 'middle';
   if (s.mode === 'play') {
     drawHUD();
     if (s.banner) {
-      const b = s.banner, a = clamp(b.t / 0.4, 0, 1), grow = 1 + Math.max(0, (b.t - (b.max - 0.15))) * 2;
-      ctx.globalAlpha = a; ctx.textBaseline = 'middle';
-      ctx.save(); ctx.translate(W / 2, H / 2 - 90); ctx.scale(grow, grow);
-      text(b.text, 0, 0, 34, b.color, 'center', 900);
+      const b = s.banner, a = clamp(b.t / 0.4, 0, 1), grow = 1 + Math.max(0, b.t - (b.max - 0.15)) * 2;
+      const y = H * 0.3;
+      ctx.globalAlpha = a;
+      text('YOU ARE NOW A', W / 2, y - 40, 15, UI.text, 'center', 700, 4);
+      ctx.save(); ctx.translate(W / 2, y + 4); ctx.scale(grow, grow);
+      text(b.name, 0, 0, 58, b.color, 'center', 900, 2);
       ctx.restore();
-      text(b.sub, W / 2, H / 2 - 55, 16, '#c9cfdb', 'center', 600);
+      text(b.sub, W / 2, y + 48, 15, UI.dim, 'center', 600);
       ctx.globalAlpha = 1;
     }
-  } else {
-    ctx.fillStyle = 'rgba(5,6,10,0.78)'; ctx.fillRect(0, 0, W, H);
-    ctx.textBaseline = 'middle';
-    if (s.mode === 'title') {
-      text('HEIR', W / 2, 120, 84, '#fff', 'center', 900);
-      text('When something kills you, you become it.', W / 2, 185, 20, '#c9cfdb', 'center', 500);
-      text('Get killed by your own kind and it’s over.', W / 2, 213, 20, '#ff6e78', 'center', 700);
-      drawLegend(W / 2 - 150, 270);
-      text('Move: WASD / arrows      Aim: mouse (or move direction)      Ability: Space / click', W / 2, 425, 15, '#9aa3b5', 'center', 500);
-      text('Every kill raises your multiplier. Every body swap resets it.', W / 2, 455, 15, '#9aa3b5', 'center', 500);
-      text('Stay in one form too long and more of your own kind start spawning.', W / 2, 480, 15, '#9aa3b5', 'center', 500);
-      if (Math.floor(now * 2) % 2 === 0) text('Press SPACE or click to start', W / 2, 545, 22, '#fff', 'center', 700);
-      if (s.best) text(`Best: ${s.best}`, W / 2, 590, 15, '#6b7385', 'center', 600);
+    if (s.paused) {
+      ctx.fillStyle = 'rgba(5,6,12,0.7)'; ctx.fillRect(0, 0, W, H);
+      text('PAUSED', W / 2, H / 2 - 16, 40, UI.text, 'center', 900, 4);
+      text(inputMode === 'touch' ? 'Tap to resume' : 'Press any key or click to resume', W / 2, H / 2 + 26, 16, UI.dim, 'center', 600);
+    }
+    return;
+  }
+
+  // Menus
+  ctx.fillStyle = 'rgba(5,6,12,0.55)'; ctx.fillRect(0, 0, W, H);
+  drawDrifters(dt);
+  const touchUI = inputMode === 'touch';
+  if (s.mode === 'title') {
+    const y0 = Math.max(safe.t + 40, H * 0.5 - 380);
+    drawGlow(W / 2, y0 + 70, 170, '#7b6cff', 0.35);
+    text('HEIR', W / 2, y0 + 70, 96, UI.text, 'center', 900, 10);
+    text('When something kills you,', W / 2, y0 + 150, 19, UI.text, 'center', 500);
+    text('you become it.', W / 2, y0 + 176, 19, UI.text, 'center', 500);
+    text('Die to your own kind and it’s over.', W / 2, y0 + 212, 17, UI.danger, 'center', 700);
+    drawLegend(W / 2, y0 + 250);
+    const ty = y0 + 450;
+    if (touchUI) {
+      text('Drag anywhere to move', W / 2, ty, 15, UI.dim, 'center', 500);
+      text('Hold the button to use your ability — it aims for you', W / 2, ty + 24, 15, UI.dim, 'center', 500);
     } else {
-      const k = TYPES[s.killer];
-      text('KILLED BY YOUR OWN KIND', W / 2, 150, 44, '#ff6e78', 'center', 900);
-      text(`A ${k.name.toLowerCase()} got you while you were a ${k.name.toLowerCase()}.`, W / 2, 200, 18, '#c9cfdb', 'center', 500);
-      text(String(s.score), W / 2, 285, 72, '#fff', 'center', 900);
-      text(s.newBest ? 'NEW BEST' : `Best: ${s.best}`, W / 2, 335, 18, s.newBest ? '#ffd23f' : '#9aa3b5', 'center', 700);
-      text(`${Math.floor(s.elapsed)}s survived   ·   ${s.swaps} body swap${s.swaps === 1 ? '' : 's'}   ·   ${s.forms.size}/${ALL_FORMS.length} forms`, W / 2, 385, 17, '#9aa3b5', 'center', 500);
-      ALL_FORMS.forEach((f, i) => {
-        ctx.globalAlpha = s.forms.has(f) ? 1 : 0.18;
-        ctx.fillStyle = TYPES[f].color; shapePath(f, W / 2 - 60 + i * 30, 425, 9, -Math.PI / 2); ctx.fill();
-      });
-      ctx.globalAlpha = 1;
-      if (s.overDelay <= 0 && Math.floor(now * 2) % 2 === 0) text('Press SPACE or click to go again', W / 2, 510, 22, '#fff', 'center', 700);
+      text('WASD / arrows to move · mouse to aim', W / 2, ty, 15, UI.dim, 'center', 500);
+      text('Space or click for your ability · P to pause', W / 2, ty + 24, 15, UI.dim, 'center', 500);
+    }
+    text('Kills raise your multiplier. Swapping bodies resets it.', W / 2, ty + 58, 14, UI.faint, 'center', 500);
+    text('Linger in one form and more of your own kind arrive.', W / 2, ty + 80, 14, UI.faint, 'center', 500);
+    const pulse = 0.75 + 0.25 * Math.sin(now * 4);
+    ctx.fillStyle = rgba('#7b6cff', 0.22 * pulse + 0.1);
+    rrect(ctx, W / 2 - 120, ty + 118, 240, 56, 28); ctx.fill();
+    ctx.strokeStyle = rgba('#b8afff', 0.6); ctx.lineWidth = 1.5; ctx.stroke();
+    text(touchUI ? 'TAP TO PLAY' : 'CLICK TO PLAY', W / 2, ty + 146, 18, UI.text, 'center', 800, 3);
+    if (s.best) text(`Best ${s.best}`, W / 2, ty + 200, 14, UI.faint, 'center', 700, 1);
+  } else {
+    const k = TYPES[s.killer];
+    const y0 = Math.max(safe.t + 40, H * 0.5 - 300);
+    text('KILLED BY', W / 2, y0 + 40, 16, UI.dim, 'center', 700, 5);
+    text('YOUR OWN KIND', W / 2, y0 + 82, 44, UI.danger, 'center', 900, 2);
+    drawGlow(W / 2, y0 + 140, 40, k.color, 0.8);
+    drawBody(s.killer, W / 2, y0 + 140, 16, -Math.PI / 2, k.color);
+    text(`A ${k.name.toLowerCase()} got you while you were one.`, W / 2, y0 + 184, 16, UI.dim, 'center', 500);
+    panel(W / 2 - 150, y0 + 216, 300, 190, 22);
+    text('SCORE', W / 2, y0 + 246, 12, UI.dim, 'center', 800, 3);
+    text(String(s.score), W / 2, y0 + 294, 64, UI.text, 'center', 900);
+    text(s.newBest ? 'NEW BEST' : `Best ${s.best}`, W / 2, y0 + 340, 14, s.newBest ? UI.gold : UI.dim, 'center', 800, s.newBest ? 3 : 0);
+    text(`${Math.floor(s.elapsed)}s  ·  ${s.swaps} swap${s.swaps === 1 ? '' : 's'}  ·  ${s.forms.size}/${ALL_FORMS.length} forms`, W / 2, y0 + 378, 14, UI.dim, 'center', 600);
+    ALL_FORMS.forEach((f, i) => {
+      ctx.globalAlpha = s.forms.has(f) ? 1 : 0.2;
+      drawBody(f, W / 2 - 60 + i * 30, y0 + 440, 9, -Math.PI / 2, TYPES[f].color, false);
+    });
+    ctx.globalAlpha = 1;
+    if (s.overDelay <= 0) {
+      const pulse = 0.75 + 0.25 * Math.sin(now * 4);
+      ctx.fillStyle = rgba('#7b6cff', 0.22 * pulse + 0.1);
+      rrect(ctx, W / 2 - 120, y0 + 486, 240, 56, 28); ctx.fill();
+      ctx.strokeStyle = rgba('#b8afff', 0.6); ctx.lineWidth = 1.5; ctx.stroke();
+      text(touchUI ? 'TAP TO GO AGAIN' : 'CLICK TO GO AGAIN', W / 2, y0 + 514, 17, UI.text, 'center', 800, 3);
     }
   }
 }
@@ -658,15 +932,16 @@ function frame(t) {
   const dt = Math.min(0.033, (t - last) / 1000);
   last = t;
   now += dt;
-  if (state.hitstop > 0) { state.hitstop -= dt; updateFx(dt * 0.3); }
+  if (state.paused) { /* frozen */ }
+  else if (state.hitstop > 0) { state.hitstop -= dt; updateFx(dt * 0.3); }
   else update(dt);
-  render();
+  render(dt);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
 // Hook for automated testing / tuning from the console
-window.__heir = { get state() { return state; }, start: startGame, hurt: (type) => { state.player.invuln = 0; hurtPlayer(type, null); }, TYPES };
+window.__heir = { get state() { return state; }, start: startGame, hurt: (type) => { state.player.invuln = 0; hurtPlayer(type, null); }, TYPES, get layout() { return { W, H, safe, button: buttonPos(), inputMode }; } };
 </script>
 </body>
 </html>
