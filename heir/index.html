@@ -46,10 +46,10 @@ const ACTS = [
   { label: 'DAWN', at: 0,  sky: ['#f2a7bd', '#ffd8b0'], fog: '#f6c7c4', sun: '#fff2d2', sunX: 0.72, far: '#e59aae',
     top: '#5d587e', top2: '#5a557b', line: 'rgba(255,255,255,0.05)', seal: 'rgba(255,255,255,0.07)', rim: '#8f88b8',
     face: '#433d64', arch: '#2f2a4c', pillar: '#4a4470', accent: '#ffcf70', glow: 0.55, rain: 0, stars: 0 },
-  { label: 'DUSK', at: 40, sky: ['#6a2f6e', '#ff8a6a'], fog: '#c0607e', sun: '#ffb26b', sunX: 0.28, far: '#9c4676',
+  { label: 'DUSK', at: 45, sky: ['#6a2f6e', '#ff8a6a'], fog: '#c0607e', sun: '#ffb26b', sunX: 0.28, far: '#9c4676',
     top: '#56405f', top2: '#533d5c', line: 'rgba(255,220,220,0.05)', seal: 'rgba(255,200,190,0.08)', rim: '#9a6f9a',
     face: '#3d2b49', arch: '#291c33', pillar: '#4a3456', accent: '#ff8f6b', glow: 0.7, rain: 0, stars: 0.4 },
-  { label: 'NIGHT', at: 80, sky: ['#080b1f', '#1b4555'], fog: '#0f2f3c', sun: '#d8fbff', sunX: 0.7, far: '#14324a',
+  { label: 'NIGHT', at: 90, sky: ['#080b1f', '#1b4555'], fog: '#0f2f3c', sun: '#d8fbff', sunX: 0.7, far: '#14324a',
     top: '#22384b', top2: '#203548', line: 'rgba(160,255,240,0.05)', seal: 'rgba(120,255,230,0.08)', rim: '#3f6a80',
     face: '#16273a', arch: '#0c1826', pillar: '#1b3044', accent: '#4cf0d2', glow: 1, rain: 1, stars: 1 },
 ];
@@ -524,10 +524,9 @@ function killEnemy(e) {
   s.pops.push({ x: e.x, y: e.y, type: e.type, r: e.r, t: 0.14, max: 0.14 });
   ring(e.x, e.y, e.r * 3, TYPES[e.type].color, 0.25, 2);
   const d = Math.hypot(e.x - p.x, e.y - p.y) || 1;
-  kick((e.x - p.x) / d, (e.y - p.y) / d, 3.5);
+  kick((e.x - p.x) / d, (e.y - p.y) / d, 2);
   s.shake = Math.max(s.shake, 3);
   s.scoreBump = 1; s.multBump = 1;
-  hitstop(0.035 + Math.min(s.mult, 10) * 0.004);
   SFX.kill(s.mult);
   buzz(8);
 }
@@ -627,7 +626,7 @@ function useAbility(p, ax, ay) {
       break;
     case 'shooter':
       s.bullets.push({ x: p.x + ax * 16, y: p.y + ay * 16, vx: ax * 640, vy: ay * 640, r: 4, owner: 'player', life: PLAYER_BULLET_LIFE, src: null });
-      p.vx -= ax * 70; p.vy -= ay * 70; p.sq = 0.22; kick(ax, ay, -2.5);         // recoil
+      p.sq = 0.22; kick(ax, ay, -1.2);         // recoil (visual only)
       s.parts.push({ x: p.x + ax * 20, y: p.y + ay * 20 - 5, vx: 0, vy: 0, life: 0.05, max: 0.05, color: '#ffffff', r: 6 });  // muzzle flash
       SFX.shoot();
       break;
@@ -727,7 +726,7 @@ function update(dt) {
     p.dash -= dt;
     p.vx = p.dashDx * 760; p.vy = p.dashDy * 760;
     p.x += p.vx * dt; p.y += p.vy * dt;
-    if (p.dash <= 0) { p.vx *= 0.25; p.vy *= 0.25; p.sq = 0.3; puff(p.x, p.y, 9, 0.35); }   // skid to a stop
+    if (p.dash <= 0) { p.vx = 0; p.vy = 0; p.sq = 0.3; puff(p.x, p.y, 9, 0.35); }
     s.parts.push({ x: p.x, y: p.y, vx: 0, vy: 0, life: 0.25, max: 0.25, color: T.color, r: T.r * 0.7 });
   } else {
     let vx = mx, vy = my, m = mag;
@@ -742,9 +741,10 @@ function update(dt) {
     }
     const sp = T.speed * (p.frenzy > 0 ? 1.8 : 1) * m;
     // Accelerate toward the target velocity instead of snapping to it: a little weight, still responsive
-    const tvx = vx * sp, tvy = vy * sp, ak = Math.min(1, dt * (m > 0 ? 26 : 16));
+    // Movement is 1:1 with your thumb: no acceleration lag (that read as floaty)
+    const tvx = vx * sp, tvy = vy * sp;
     const turning = (p.vx * tvx + p.vy * tvy) < -2000;
-    p.vx += (tvx - p.vx) * ak; p.vy += (tvy - p.vy) * ak;
+    p.vx = tvx; p.vy = tvy;
     p.x += p.vx * dt; p.y += p.vy * dt;
     const spd = Math.hypot(p.vx, p.vy);
     p.puffT -= dt;
@@ -871,7 +871,7 @@ function update(dt) {
     shatter(b.x, b.y, '#3a2a2a', 5, 1.2);
     decal(b.x, b.y, b.r * 0.3, '#120a14', 0.12, 2.5);
     for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; puff(b.x + Math.cos(a) * b.r * 0.7, b.y + Math.sin(a) * b.r * 0.7, 12, 0.5); }
-    s.shake = Math.max(s.shake, 10); hitstop(0.05);
+    s.shake = Math.max(s.shake, 9); hitstop(0.02);
     SFX.boom();
     if (b.owner === 'player') {
       for (const e of s.enemies) if (!e.dead && Math.hypot(e.x - b.x, e.y - b.y) < b.r + e.r) killEnemy(e);
