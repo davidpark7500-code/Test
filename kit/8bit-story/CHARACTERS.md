@@ -22,3 +22,17 @@ Then save the result into `refs/characters/` and add a row to the table above.
 - **The quarter.** A shiny gold 1994 Washington quarter that catches the light. It is the film's symbol and the "coin" you insert to CONTINUE.
 - **The lemonade stand.** Yellow-and-white striped awning, hand-painted "LEMONADE 25¢" sign, glass pitcher, paper cups, crate of lemons, white picket fence, a big oak.
 - **The rocket logo.** On his laptop, boxes and mugs: the startup's brand.
+
+## Higgsfield elements (saved in My Elements)
+
+These are the same sheets saved as Higgsfield "elements".
+- **In tool calls,** put `<<<element-id>>>` inside the prompt of a supported image model, such as `gpt_image_2_6`. In the Higgsfield app, type `@name`.
+- **Video:** elements don't work with `magi_2`. For our pipeline, use them on the image (plate) step, then animate the plate.
+
+| Element | @name | id |
+|---|---|---|
+| Protagonist | `char_8-bit-story-protagonist` | `322eab73-5b8d-43ec-a5ba-0615c3aec107` |
+| Dad | `char_8-bit-story-dad` | `0c29f8ad-0967-46eb-8cba-354bdde1da71` |
+| Maya | `char_8-bit-story-maya` | `920ce55f-d381-4ea9-85f9-1a3fb6b3e589` |
+| June | `char_8-bit-story-june` | `c2f292f4-1332-47be-b80f-1f7e6b262eb1` |
+| Style anchor | `other_8-bit-story-style-anchor` | `22e66f2a-69c8-410b-a0b3-d0ec2ae92b13` |
