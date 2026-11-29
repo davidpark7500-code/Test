@@ -41,3 +41,7 @@
 32 28b3feb1-f5e0-4ff3-866b-ec089f27f4eb (walks right)
 33 ea76c6e8-78d6-4cd4-9be6-dcb5477eabbb (arrives at June's stand)
 30 cac287dd-a62f-4384-a28c-ab35d076420c (age-52 graduation)
+21 c41db4ae-e6b5-413a-88d5-c06ba00f7510 (water)
+10 ad68b5c3-18fd-4101-b9d1-48f634b8e914 (no fence)
+14 87c09d3a-b5aa-4ee3-a363-6e20ec1f1fc5 (plain suit)
+18 face9852-027e-42fd-a06f-0f82c1bda1d1 (plain suit)
