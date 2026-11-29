@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Heir — prototype</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0;height:100%;background:#07080c;overflow:hidden}
+  body{display:flex;align-items:center;justify-content:center}
+  canvas{display:block;cursor:crosshair}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+'use strict';
+// ============================================================
+// HEIR — when something kills you, you become it.
+// Get killed by your own kind and the run is over.
+// ============================================================
+
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const W = 960, H = 640;
+let scale = 1;
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  scale = Math.min(innerWidth / W, innerHeight / H);
+  cv.style.width = W * scale + 'px';
+  cv.style.height = H * scale + 'px';
+  cv.width = Math.round(W * scale * dpr);
+  cv.height = Math.round(H * scale * dpr);
+  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+}
+addEventListener('resize', resize);
+resize();
+
+// ---------- Tuning (all the numbers worth playing with) ----------
+const TYPES = {
+  wisp:    { name: 'Wisp',    color: '#e9e6ff', r: 11, speed: 210, cd: 0.50, base: 120, desc: 'Pulse — blast everything close to you' },
+  swarmer: { name: 'Swarmer', color: '#ffd23f', r: 8,  speed: 255, cd: 1.50, base: 150, desc: 'Frenzy — burst of speed, kill on touch' },
+  charger: { name: 'Charger', color: '#ff4d5e', r: 15, speed: 170, cd: 1.00, base: 70,  desc: 'Dash — ram straight through enemies' },
+  shooter: { name: 'Shooter', color: '#3fa7ff', r: 12, speed: 190, cd: 0.30, base: 50,  desc: 'Fire — aimed shots' },
+  bomber:  { name: 'Bomber',  color: '#ff9a3c', r: 14, speed: 165, cd: 0.90, base: 90,  desc: 'Bomb — delayed blast where you stand' },
+};
+const ENEMY_TYPES = ['swarmer', 'charger', 'shooter', 'bomber'];
+const ALL_FORMS = ['wisp', 'swarmer', 'charger', 'shooter', 'bomber'];
+const MULT_CAP = 10;
+const NEW_FORM_BONUS = 250;
+const SWAP_INVULN = 1.6;
+
+// ---------- Input ----------
+const keys = new Set();
+const mouse = { x: W / 2, y: H / 2, t: -99, down: false };
+let now = 0;
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  keys.add(k);
+  if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
+  ensureAudio();
+  if (state.mode !== 'play' && (k === ' ' || k === 'enter') && state.overDelay <= 0) startGame();
+});
+addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+addEventListener('blur', () => { keys.clear(); mouse.down = false; });
+cv.addEventListener('mousemove', e => {
+  const r = cv.getBoundingClientRect();
+  mouse.x = (e.clientX - r.left) / scale;
+  mouse.y = (e.clientY - r.top) / scale;
+  mouse.t = now;
+});
+cv.addEventListener('mousedown', () => {
+  mouse.down = true;
+  ensureAudio();
+  if (state.mode !== 'play' && state.overDelay <= 0) startGame();
+});
+addEventListener('mouseup', () => { mouse.down = false; });
+
+// ---------- Audio ----------
+let ac = null;
+function ensureAudio() {
+  if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; } }
+}
+function beep(f, d = 0.08, type = 'square', vol = 0.04, slide = 0) {
+  if (!ac) return;
+  const t = ac.currentTime;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(f, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g); g.connect(ac.destination);
+  o.start(t); o.stop(t + d + 0.02);
+}
+
+// ---------- Helpers ----------
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function loadBest() { try { return +localStorage.getItem('heir_best') || 0; } catch (e) { return 0; } }
+function saveBest(v) { try { localStorage.setItem('heir_best', String(v)); } catch (e) {} }
+
+// ---------- State ----------
+let state = newState('title');
+function newState(mode) {
+  return {
+    mode, overDelay: 0, score: 0, mult: 1, elapsed: 0,
+    player: null, enemies: [], bullets: [], bombs: [],
+    parts: [], rings: [], texts: [], spawns: [],
+    spawnT: 1.2, forms: new Set(['wisp']), swaps: 0,
+    shake: 0, hitstop: 0, banner: null, deathMsg: '', killer: null,
+    best: loadBest(), newBest: false,
+  };
+}
+
+function startGame() {
+  state = newState('play');
+  state.player = {
+    x: W / 2, y: H / 2, type: 'wisp', cd: 0, invuln: 1.0,
+    dash: 0, dashDx: 1, dashDy: 0, frenzy: 0, fx: 1, fy: 0, timeInForm: 0, ax: 1, ay: 0,
+  };
+  for (let i = 0; i < 3; i++) queueSpawn(0.6 + i * 0.4);
+  beep(330, 0.12, 'triangle', 0.05, 330);
+}
+
+function makeEnemy(type, x, y) {
+  return {
+    type, x, y, vx: 0, vy: 0, r: TYPES[type].r, t: 0,
+    cd: rand(0.8, 1.8), state: 'approach', side: Math.random() < 0.5 ? 1 : -1,
+    dx: 0, dy: 0, dead: false,
+  };
+}
+
+function pickSpawnType() {
+  const p = state.player;
+  // Your own kind hunts you: the longer you stay one form, the more of it spawns.
+  const weights = ENEMY_TYPES.map(t => 1 + (t === p.type ? Math.min(p.timeInForm / 6, 4) : 0));
+  let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < ENEMY_TYPES.length; i++) { r -= weights[i]; if (r <= 0) return ENEMY_TYPES[i]; }
+  return ENEMY_TYPES[0];
+}
+
+function queueSpawn(delay = 1.0) {
+  const s = state, p = s.player;
+  const type = pickSpawnType();
+  let x = 0, y = 0;
+  for (let i = 0; i < 25; i++) {
+    x = rand(50, W - 50); y = rand(50, H - 50);
+    if (Math.hypot(x - p.x, y - p.y) > 260) break;
+  }
+  const count = type === 'swarmer' ? 3 : 1;
+  for (let i = 0; i < count; i++) {
+    s.spawns.push({ type, x: clamp(x + rand(-28, 28) * (count > 1), 30, W - 30), y: clamp(y + rand(-28, 28) * (count > 1), 30, H - 30), t: delay, max: delay });
+  }
+}
+
+// ---------- Effects ----------
+function burst(x, y, color, n = 14, sp = 220, life = 0.5) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, v = rand(sp * 0.3, sp);
+    state.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rand(life * 0.5, life), max: life, color, r: rand(1.5, 3.5) });
+  }
+}
+function ring(x, y, r, color, life = 0.35, width = 3) { state.rings.push({ x, y, r, color, life, max: life, width }); }
+function floatText(x, y, text, color = '#fff', size = 16) { state.texts.push({ x, y, text, color, size, life: 0.9, max: 0.9 }); }
+
+// ---------- Combat ----------
+function killEnemy(e) {
+  if (e.dead) return;
+  const s = state, p = s.player;
+  e.dead = true;
+  const pts = Math.round(TYPES[p.type].base * s.mult);
+  s.score += pts;
+  floatText(e.x, e.y - 10, '+' + pts, TYPES[e.type].color, 14 + Math.min(s.mult, 10));
+  s.mult = Math.min(s.mult + 1, MULT_CAP);
+  burst(e.x, e.y, TYPES[e.type].color, 16, 260, 0.55);
+  s.shake = Math.max(s.shake, 4);
+  beep(220 + s.mult * 45, 0.06, 'square', 0.035);
+}
+
+function hurtPlayer(type, src) {
+  const s = state, p = s.player;
+  if (s.mode !== 'play' || p.invuln > 0) return;
+  burst(p.x, p.y, TYPES[p.type].color, 30, 320, 0.8);
+  if (type === p.type) { gameOver(type); return; }
+
+  // Swap bodies: you become the thing that killed you.
+  const isNew = !s.forms.has(type);
+  s.forms.add(type);
+  s.swaps++;
+  const lost = s.mult;
+  s.mult = 1;
+  if (isNew) { s.score += NEW_FORM_BONUS; floatText(p.x, p.y + 44, `+${NEW_FORM_BONUS} new form`, '#fff', 15); }
+  if (src && !src.dead) { src.dead = true; burst(src.x, src.y, TYPES[src.type].color, 18, 200, 0.6); }
+
+  p.type = type; p.invuln = SWAP_INVULN; p.timeInForm = 0; p.dash = 0; p.frenzy = 0; p.cd = 0.3;
+  // Breathing room: clear nearby enemy threats
+  s.bullets = s.bullets.filter(b => b.owner === 'player' || Math.hypot(b.x - p.x, b.y - p.y) > 200);
+  s.bombs = s.bombs.filter(b => b.owner === 'player' || Math.hypot(b.x - p.x, b.y - p.y) > 140);
+  for (const e of s.enemies) {
+    const d = dist(e, p);
+    if (d < 140 && d > 0) { e.x += (e.x - p.x) / d * (140 - d); e.y += (e.y - p.y) / d * (140 - d); }
+  }
+  ring(p.x, p.y, 160, TYPES[type].color, 0.6, 5);
+  s.hitstop = 0.14; s.shake = 14;
+  s.banner = { text: 'YOU ARE NOW A ' + TYPES[type].name.toUpperCase(), sub: lost > 1 ? `multiplier x${lost} lost` : TYPES[type].desc, color: TYPES[type].color, t: 1.8, max: 1.8 };
+  beep(140, 0.25, 'sawtooth', 0.05, -80);
+  setTimeout(() => beep(520, 0.18, 'triangle', 0.05, 260), 120);
+}
+
+function gameOver(type) {
+  const s = state;
+  s.mode = 'over';
+  s.overDelay = 0.9;
+  s.killer = type;
+  s.shake = 20; s.hitstop = 0.25;
+  if (s.score > s.best) { s.best = s.score; s.newBest = true; saveBest(s.score); }
+  beep(200, 0.6, 'sawtooth', 0.06, -170);
+}
+
+function useAbility(p, ax, ay) {
+  const s = state, T = TYPES[p.type];
+  switch (p.type) {
+    case 'wisp': {
+      const R = 78;
+      ring(p.x, p.y, R, T.color, 0.3, 4);
+      for (const e of s.enemies) if (!e.dead && dist(e, p) < R + e.r) killEnemy(e);
+      beep(600, 0.08, 'triangle', 0.04, -300);
+      break;
+    }
+    case 'swarmer':
+      p.frenzy = 0.7;
+      beep(700, 0.1, 'square', 0.03, 400);
+      break;
+    case 'charger':
+      p.dash = 0.22; p.dashDx = ax; p.dashDy = ay;
+      beep(160, 0.15, 'sawtooth', 0.04, 200);
+      break;
+    case 'shooter':
+      s.bullets.push({ x: p.x + ax * 16, y: p.y + ay * 16, vx: ax * 640, vy: ay * 640, r: 4, owner: 'player', life: 1.1, src: null });
+      beep(900, 0.04, 'square', 0.025, -400);
+      break;
+    case 'bomber':
+      s.bombs.push({ x: p.x, y: p.y, t: 0.75, max: 0.75, r: 95, owner: 'player', src: null });
+      beep(300, 0.06, 'square', 0.03);
+      break;
+  }
+}
+
+// ---------- Update ----------
+function updateFx(dt) {
+  const s = state;
+  for (const q of s.parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 1 - 3 * dt; q.vy *= 1 - 3 * dt; q.life -= dt; }
+  s.parts = s.parts.filter(q => q.life > 0);
+  for (const r of s.rings) r.life -= dt;
+  s.rings = s.rings.filter(r => r.life > 0);
+  for (const t of s.texts) { t.y -= 40 * dt; t.life -= dt; }
+  s.texts = s.texts.filter(t => t.life > 0);
+  if (s.banner) { s.banner.t -= dt; if (s.banner.t <= 0) s.banner = null; }
+  s.shake = Math.max(0, s.shake - 40 * dt);
+}
+
+function update(dt) {
+  const s = state;
+  updateFx(dt);
+  if (s.mode !== 'play') { s.overDelay -= dt; return; }
+  s.elapsed += dt;
+  const p = s.player;
+  let T = TYPES[p.type];
+  p.timeInForm += dt; p.invuln -= dt; p.cd -= dt; p.frenzy -= dt;
+
+  // Movement
+  let mx = (keys.has('d') || keys.has('arrowright')) - (keys.has('a') || keys.has('arrowleft'));
+  let my = (keys.has('s') || keys.has('arrowdown')) - (keys.has('w') || keys.has('arrowup'));
+  const ml = Math.hypot(mx, my);
+  if (ml) { mx /= ml; my /= ml; p.fx = mx; p.fy = my; }
+  // Aim: mouse if recently used, otherwise facing direction
+  let ax = p.fx, ay = p.fy;
+  if (now - mouse.t < 3) {
+    const dx = mouse.x - p.x, dy = mouse.y - p.y, d = Math.hypot(dx, dy);
+    if (d > 4) { ax = dx / d; ay = dy / d; }
+  }
+  p.ax = ax; p.ay = ay;
+
+  if (p.dash > 0) {
+    p.dash -= dt;
+    p.x += p.dashDx * 760 * dt; p.y += p.dashDy * 760 * dt;
+    if (Math.random() < 0.8) s.parts.push({ x: p.x, y: p.y, vx: 0, vy: 0, life: 0.25, max: 0.25, color: T.color, r: T.r * 0.7 });
+  } else {
+    const sp = T.speed * (p.frenzy > 0 ? 1.8 : 1);
+    p.x += mx * sp * dt; p.y += my * sp * dt;
+    if (p.frenzy > 0 && Math.random() < 0.6) s.parts.push({ x: p.x, y: p.y, vx: 0, vy: 0, life: 0.2, max: 0.2, color: T.color, r: 3 });
+  }
+  p.x = clamp(p.x, T.r, W - T.r); p.y = clamp(p.y, T.r, H - T.r);
+
+  if ((keys.has(' ') || mouse.down) && p.cd <= 0) { useAbility(p, ax, ay); p.cd = T.cd; }
+
+  // Spawning
+  s.spawnT -= dt;
+  const maxE = Math.min(5 + Math.floor(s.elapsed / 7), 26);
+  if (s.spawnT <= 0) {
+    s.spawnT = Math.max(0.55, 2.1 - s.elapsed * 0.018);
+    if (s.enemies.length + s.spawns.length < maxE) queueSpawn();
+  }
+  for (const sp of s.spawns) {
+    sp.t -= dt;
+    if (sp.t <= 0) { s.enemies.push(makeEnemy(sp.type, sp.x, sp.y)); ring(sp.x, sp.y, 26, TYPES[sp.type].color, 0.3, 2); }
+  }
+  s.spawns = s.spawns.filter(sp => sp.t > 0);
+
+  // Enemy AI
+  const diff = 1 + Math.min(s.elapsed / 120, 0.6);
+  for (const e of s.enemies) {
+    if (e.dead) continue;
+    const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
+    e.t += dt; e.cd -= dt;
+    switch (e.type) {
+      case 'swarmer': {
+        const sp = 135 * diff;
+        e.vx += (ux * sp - e.vx) * 4 * dt; e.vy += (uy * sp - e.vy) * 4 * dt;
+        break;
+      }
+      case 'charger':
+        if (e.state === 'approach') {
+          e.vx = ux * 75 * diff; e.vy = uy * 75 * diff;
+          if (d < 290 && e.cd <= 0) { e.state = 'windup'; e.t = 0; }
+        } else if (e.state === 'windup') {
+          e.vx = 0; e.vy = 0;
+          if (e.t < 0.45) { e.dx = ux; e.dy = uy; }  // tracks you, then locks
+          if (e.t > 0.7) { e.state = 'dash'; e.t = 0; }
+        } else if (e.state === 'dash') {
+          e.vx = e.dx * 540; e.vy = e.dy * 540;
+          if (e.t > 0.45) { e.state = 'recover'; e.t = 0; }
+        } else {
+          e.vx *= 0.9; e.vy *= 0.9;
+          if (e.t > 0.8) { e.state = 'approach'; e.cd = 1.2; }
+        }
+        break;
+      case 'shooter': {
+        const want = d > 330 ? 1 : d < 210 ? -1 : 0;
+        e.vx = (ux * want * 95 - uy * e.side * 55) * diff;
+        e.vy = (uy * want * 95 + ux * e.side * 55) * diff;
+        if (Math.random() < 0.004) e.side *= -1;
+        e.aiming = e.cd < 0.4;
+        if (e.cd <= 0) {
+          s.bullets.push({ x: e.x + ux * 14, y: e.y + uy * 14, vx: ux * 255, vy: uy * 255, r: 5, owner: 'enemy', life: 3.5, src: e });
+          e.cd = rand(1.6, 2.3);
+        }
+        break;
+      }
+      case 'bomber':
+        if (e.state === 'approach') {
+          e.vx = ux * 72 * diff; e.vy = uy * 72 * diff;
+          if (d < 95 && e.cd <= 0) {
+            s.bombs.push({ x: e.x, y: e.y, t: 1.1, max: 1.1, r: 80, owner: 'enemy', src: e });
+            e.cd = 2.8; e.state = 'flee'; e.t = 0;
+          }
+        } else {
+          e.vx = -ux * 115; e.vy = -uy * 115;
+          if (e.t > 1.1) e.state = 'approach';
+        }
+        break;
+    }
+    e.x = clamp(e.x + e.vx * dt, e.r, W - e.r);
+    e.y = clamp(e.y + e.vy * dt, e.r, H - e.r);
+  }
+  // Keep enemies from stacking
+  for (let i = 0; i < s.enemies.length; i++) for (let j = i + 1; j < s.enemies.length; j++) {
+    const a = s.enemies[i], b = s.enemies[j];
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), m = a.r + b.r;
+    if (d > 0 && d < m) { const push = (m - d) / 2; a.x -= dx / d * push; a.y -= dy / d * push; b.x += dx / d * push; b.y += dy / d * push; }
+  }
+
+  // Player vs enemy contact
+  T = TYPES[p.type];
+  const attacking = p.dash > 0 || p.frenzy > 0;
+  for (const e of s.enemies) {
+    if (e.dead || s.mode !== 'play') continue;
+    const d = dist(e, p);
+    if (d < e.r + T.r) {
+      if (attacking) killEnemy(e);
+      else if (e.type === 'swarmer' || (e.type === 'charger' && e.state === 'dash')) hurtPlayer(e.type, e);
+      else if (d > 0) { const push = e.r + T.r - d; e.x += (e.x - p.x) / d * push; e.y += (e.y - p.y) / d * push; }
+    }
+  }
+
+  // Bullets
+  for (const b of s.bullets) {
+    b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+    if (b.x < -10 || b.x > W + 10 || b.y < -10 || b.y > H + 10) b.life = 0;
+    if (b.life <= 0) continue;
+    if (b.owner === 'player') {
+      for (const e of s.enemies) if (!e.dead && Math.hypot(e.x - b.x, e.y - b.y) < e.r + b.r) { killEnemy(e); b.life = 0; break; }
+    } else if (s.mode === 'play' && Math.hypot(p.x - b.x, p.y - b.y) < TYPES[p.type].r + b.r) {
+      b.life = 0;
+      if (p.dash > 0) { burst(b.x, b.y, '#fff', 6, 120, 0.3); continue; } // a charger mid-dash smashes through shots
+      hurtPlayer('shooter', b.src);
+    }
+  }
+  s.bullets = s.bullets.filter(b => b.life > 0);
+
+  // Bombs
+  for (const b of s.bombs) {
+    b.t -= dt;
+    if (b.t > 0) continue;
+    ring(b.x, b.y, b.r, b.owner === 'player' ? TYPES.bomber.color : '#ff6a3c', 0.35, 6);
+    burst(b.x, b.y, TYPES.bomber.color, 22, 300, 0.5);
+    s.shake = Math.max(s.shake, 9);
+    beep(90, 0.25, 'sawtooth', 0.05, -40);
+    if (b.owner === 'player') {
+      for (const e of s.enemies) if (!e.dead && Math.hypot(e.x - b.x, e.y - b.y) < b.r + e.r) killEnemy(e);
+    } else if (s.mode === 'play' && Math.hypot(p.x - b.x, p.y - b.y) < b.r + TYPES[p.type].r) {
+      hurtPlayer('bomber', b.src);
+    }
+  }
+  s.bombs = s.bombs.filter(b => b.t > 0);
+  s.enemies = s.enemies.filter(e => !e.dead);
+}
+
+// ---------- Render ----------
+function shapePath(type, x, y, r, ang) {
+  ctx.beginPath();
+  switch (type) {
+    case 'swarmer':
+      for (let i = 0; i < 3; i++) {
+        const a = ang + i * Math.PI * 2 / 3, rr = i === 0 ? r * 1.4 : r;
+        ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+      }
+      break;
+    case 'charger':
+      for (let i = 0; i < 4; i++) { const a = ang + i * Math.PI / 2; ctx.lineTo(x + Math.cos(a) * r * 1.15, y + Math.sin(a) * r * 1.15); }
+      break;
+    case 'bomber':
+      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + Math.PI / 6; ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); }
+      break;
+    case 'wisp':
+      for (let i = 0; i < 10; i++) {
+        const a = now * 1.5 + i * Math.PI / 5, rr = i % 2 ? r * 0.55 : r * 1.15;
+        ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+      }
+      break;
+    default:
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+  }
+  ctx.closePath();
+}
+
+function drawEnemy(e, p) {
+  const T = TYPES[e.type];
+  let ang = Math.atan2(e.vy, e.vx);
+  if (e.type === 'charger' && (e.state === 'windup' || e.state === 'dash')) ang = Math.atan2(e.dy, e.dx);
+  const flashing = e.type === 'charger' && e.state === 'windup' && Math.floor(e.t * 14) % 2 === 0;
+
+  // Telegraph for charger dash
+  if (e.type === 'charger' && e.state === 'windup') {
+    ctx.strokeStyle = 'rgba(255,77,94,0.35)';
+    ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
+    ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + e.dx * 240, e.y + e.dy * 240); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.shadowColor = T.color; ctx.shadowBlur = 12;
+  ctx.fillStyle = flashing ? '#fff' : T.color;
+  shapePath(e.type, e.x, e.y, e.r, ang);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  if (e.type === 'shooter') {
+    const a = Math.atan2(p.y - e.y, p.x - e.x);
+    ctx.strokeStyle = e.aiming ? '#fff' : '#cfe8ff'; ctx.lineWidth = e.aiming ? 5 : 3;
+    ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + Math.cos(a) * (e.r + 8), e.y + Math.sin(a) * (e.r + 8)); ctx.stroke();
+  }
+  // Same type as you = lethal: mark it clearly
+  if (e.type === p.type) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2;
+    ctx.setLineDash([4, 4]); ctx.lineDashOffset = -now * 20;
+    ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 7, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]); ctx.lineDashOffset = 0;
+  }
+}
+
+function drawPlayer(p) {
+  const T = TYPES[p.type];
+  if (p.invuln > 0 && Math.floor(now * 16) % 2 === 0) return;
+  const ang = Math.atan2(p.ay, p.ax);
+  // aim indicator
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(p.x + p.ax * (T.r + 6), p.y + p.ay * (T.r + 6)); ctx.lineTo(p.x + p.ax * (T.r + 18), p.y + p.ay * (T.r + 18)); ctx.stroke();
+  ctx.shadowColor = T.color; ctx.shadowBlur = 24;
+  ctx.fillStyle = T.color;
+  shapePath(p.type, p.x, p.y, T.r * 1.1, ang);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;
+  shapePath(p.type, p.x, p.y, T.r * 1.1, ang);
+  ctx.stroke();
+  if (p.frenzy > 0 || p.dash > 0) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(p.x, p.y, T.r + 8, 0, Math.PI * 2); ctx.stroke();
+  }
+}
+
+function text(str, x, y, size, color = '#fff', align = 'left', weight = 600) {
+  ctx.font = `${weight} ${size}px system-ui, -apple-system, Segoe UI, sans-serif`;
+  ctx.textAlign = align; ctx.fillStyle = color; ctx.fillText(str, x, y);
+}
+
+function drawHUD() {
+  const s = state, p = s.player, T = TYPES[p.type];
+  ctx.textBaseline = 'top';
+  text(String(s.score), 20, 16, 30, '#fff', 'left', 800);
+  text(`x${s.mult}  ·  ${T.base} pts/kill`, 22, 52, 14, s.mult >= 5 ? '#ffd23f' : '#9aa3b5');
+
+  text(T.name, W - 20, 16, 24, T.color, 'right', 800);
+  text(T.desc, W - 20, 46, 13, '#9aa3b5', 'right', 500);
+  // cooldown bar
+  const ready = clamp(1 - p.cd / T.cd, 0, 1);
+  ctx.fillStyle = 'rgba(255,255,255,0.1)'; ctx.fillRect(W - 180, 68, 160, 6);
+  ctx.fillStyle = ready >= 1 ? T.color : 'rgba(255,255,255,0.5)'; ctx.fillRect(W - 180, 68, 160 * ready, 6);
+
+  // Own-kind warning
+  const own = s.enemies.filter(e => e.type === p.type).length;
+  if (own > 0) {
+    const pulse = 0.65 + 0.35 * Math.sin(now * 8);
+    text(`⚠ ${own} of your own kind — they are lethal`, W / 2, 18, 15, `rgba(255,110,120,${pulse})`, 'center', 700);
+  }
+
+  // Forms collected
+  text('FORMS', 20, H - 52, 11, '#6b7385', 'left', 700);
+  ALL_FORMS.forEach((f, i) => {
+    const x = 30 + i * 30, y = H - 24, has = s.forms.has(f);
+    ctx.globalAlpha = has ? 1 : 0.18;
+    ctx.fillStyle = TYPES[f].color;
+    shapePath(f, x, y, 8, -Math.PI / 2); ctx.fill();
+    if (f === p.type) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+  });
+  text(`${Math.floor(s.elapsed)}s`, W - 20, H - 30, 14, '#6b7385', 'right', 600);
+}
+
+function drawLegend(x, y) {
+  const rows = [
+    ['swarmer', 'Swarmer', 'kills on touch'],
+    ['charger', 'Charger', 'winds up, then dashes'],
+    ['shooter', 'Shooter', 'fires at you'],
+    ['bomber', 'Bomber', 'drops bombs nearby'],
+  ];
+  rows.forEach(([t, n, d], i) => {
+    const yy = y + i * 30;
+    ctx.fillStyle = TYPES[t].color; shapePath(t, x, yy + 8, 9, 0); ctx.fill();
+    text(n, x + 20, yy, 15, TYPES[t].color, 'left', 700);
+    text(d, x + 100, yy, 15, '#9aa3b5', 'left', 500);
+  });
+}
+
+function render() {
+  const s = state;
+  ctx.save();
+  ctx.clearRect(0, 0, W, H);
+  if (s.shake > 0) ctx.translate(rand(-s.shake, s.shake) * 0.5, rand(-s.shake, s.shake) * 0.5);
+
+  // Arena
+  ctx.fillStyle = '#0c0f16'; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(255,255,255,0.035)'; ctx.lineWidth = 1;
+  for (let x = 0; x <= W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y <= H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 2; ctx.strokeRect(1, 1, W - 2, H - 2);
+
+  if (s.player) {
+    const p = s.player;
+    // spawn telegraphs
+    for (const sp of s.spawns) {
+      const k = sp.t / sp.max;
+      ctx.strokeStyle = TYPES[sp.type].color; ctx.globalAlpha = 0.6; ctx.lineWidth = 2;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.arc(sp.x, sp.y, 10 + k * 30, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]); ctx.globalAlpha = 1;
+    }
+    // bombs
+    for (const b of s.bombs) {
+      const k = 1 - b.t / b.max;
+      ctx.fillStyle = b.owner === 'player' ? 'rgba(255,154,60,0.08)' : 'rgba(255,80,60,0.12)';
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = b.owner === 'player' ? 'rgba(255,154,60,0.5)' : 'rgba(255,90,60,0.7)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r * k, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = Math.floor(now * (6 + k * 20)) % 2 ? '#fff' : TYPES.bomber.color;
+      ctx.beginPath(); ctx.arc(b.x, b.y, 6, 0, Math.PI * 2); ctx.fill();
+    }
+    for (const e of s.enemies) drawEnemy(e, p);
+    // bullets
+    for (const b of s.bullets) {
+      ctx.fillStyle = b.owner === 'player' ? '#cfe8ff' : '#7fc4ff';
+      ctx.shadowColor = '#3fa7ff'; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+      if (b.owner === 'enemy') { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }
+    }
+    if (s.mode === 'play') drawPlayer(p);
+  }
+  // fx
+  for (const q of s.parts) {
+    ctx.globalAlpha = clamp(q.life / q.max, 0, 1);
+    ctx.fillStyle = q.color; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, Math.PI * 2); ctx.fill();
+  }
+  for (const r of s.rings) {
+    const k = 1 - r.life / r.max;
+    ctx.globalAlpha = 1 - k; ctx.strokeStyle = r.color; ctx.lineWidth = r.width;
+    ctx.beginPath(); ctx.arc(r.x, r.y, r.r * (0.4 + 0.6 * k), 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.textBaseline = 'middle';
+  for (const t of s.texts) { ctx.globalAlpha = clamp(t.life / t.max, 0, 1); text(t.text, t.x, t.y, t.size, t.color, 'center', 800); }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+
+  if (s.mode === 'play') {
+    drawHUD();
+    if (s.banner) {
+      const b = s.banner, a = clamp(b.t / 0.4, 0, 1), grow = 1 + Math.max(0, (b.t - (b.max - 0.15))) * 2;
+      ctx.globalAlpha = a; ctx.textBaseline = 'middle';
+      ctx.save(); ctx.translate(W / 2, H / 2 - 90); ctx.scale(grow, grow);
+      text(b.text, 0, 0, 34, b.color, 'center', 900);
+      ctx.restore();
+      text(b.sub, W / 2, H / 2 - 55, 16, '#c9cfdb', 'center', 600);
+      ctx.globalAlpha = 1;
+    }
+  } else {
+    ctx.fillStyle = 'rgba(5,6,10,0.78)'; ctx.fillRect(0, 0, W, H);
+    ctx.textBaseline = 'middle';
+    if (s.mode === 'title') {
+      text('HEIR', W / 2, 120, 84, '#fff', 'center', 900);
+      text('When something kills you, you become it.', W / 2, 185, 20, '#c9cfdb', 'center', 500);
+      text('Get killed by your own kind and it’s over.', W / 2, 213, 20, '#ff6e78', 'center', 700);
+      drawLegend(W / 2 - 150, 270);
+      text('Move: WASD / arrows      Aim: mouse (or move direction)      Ability: Space / click', W / 2, 425, 15, '#9aa3b5', 'center', 500);
+      text('Every kill raises your multiplier. Every body swap resets it.', W / 2, 455, 15, '#9aa3b5', 'center', 500);
+      text('Stay in one form too long and more of your own kind start spawning.', W / 2, 480, 15, '#9aa3b5', 'center', 500);
+      if (Math.floor(now * 2) % 2 === 0) text('Press SPACE or click to start', W / 2, 545, 22, '#fff', 'center', 700);
+      if (s.best) text(`Best: ${s.best}`, W / 2, 590, 15, '#6b7385', 'center', 600);
+    } else {
+      const k = TYPES[s.killer];
+      text('KILLED BY YOUR OWN KIND', W / 2, 150, 44, '#ff6e78', 'center', 900);
+      text(`A ${k.name.toLowerCase()} got you while you were a ${k.name.toLowerCase()}.`, W / 2, 200, 18, '#c9cfdb', 'center', 500);
+      text(String(s.score), W / 2, 285, 72, '#fff', 'center', 900);
+      text(s.newBest ? 'NEW BEST' : `Best: ${s.best}`, W / 2, 335, 18, s.newBest ? '#ffd23f' : '#9aa3b5', 'center', 700);
+      text(`${Math.floor(s.elapsed)}s survived   ·   ${s.swaps} body swap${s.swaps === 1 ? '' : 's'}   ·   ${s.forms.size}/${ALL_FORMS.length} forms`, W / 2, 385, 17, '#9aa3b5', 'center', 500);
+      ALL_FORMS.forEach((f, i) => {
+        ctx.globalAlpha = s.forms.has(f) ? 1 : 0.18;
+        ctx.fillStyle = TYPES[f].color; shapePath(f, W / 2 - 60 + i * 30, 425, 9, -Math.PI / 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      if (s.overDelay <= 0 && Math.floor(now * 2) % 2 === 0) text('Press SPACE or click to go again', W / 2, 510, 22, '#fff', 'center', 700);
+    }
+  }
+}
+
+// ---------- Loop ----------
+let last = performance.now();
+function frame(t) {
+  const dt = Math.min(0.033, (t - last) / 1000);
+  last = t;
+  now += dt;
+  if (state.hitstop > 0) { state.hitstop -= dt; updateFx(dt * 0.3); }
+  else update(dt);
+  render();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// Hook for automated testing / tuning from the console
+window.__heir = { get state() { return state; }, start: startGame, hurt: (type) => { state.player.invuln = 0; hurtPlayer(type, null); }, TYPES };
+</script>
+</body>
+</html>
