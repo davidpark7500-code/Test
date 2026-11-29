@@ -130,6 +130,10 @@ async function renderAudio(){
    {const buf=cache['rain-city'];const src=ac.createBufferSource();src.buffer=buf;const g=ac.createGain();const A=137.7,B=CONT+1.5;
     g.gain.setValueAtTime(0,A);g.gain.linearRampToValueAtTime(.9,A+1.2);g.gain.setValueAtTime(.9,151.0);g.gain.linearRampToValueAtTime(.2,151.4);g.gain.setValueAtTime(.2,154.0);g.gain.linearRampToValueAtTime(.9,155.0);
     g.gain.setValueAtTime(.9,CONT);g.gain.linearRampToValueAtTime(0,B);src.connect(g).connect(m);src.start(A,120,B-A+.1)}
+   // thunder: the lightning flash over the dark tower at 98.0 s; crack lands 0.1 s later, roll decays under the organ
+   {const buf=await ac.decodeAudioData(await (await fetch('audio/sfx/thunder-clap.mp3')).arrayBuffer());const src=ac.createBufferSource();src.buffer=buf;
+    const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=90;const g=ac.createGain();const A=97.81,D=5.6;
+    g.gain.setValueAtTime(.6,A);g.gain.setValueAtTime(.6,A+1.6);g.gain.linearRampToValueAtTime(0,A+D);src.connect(hp).connect(g).connect(m);src.start(A,8.45,D+.05)}
    // game sounds: the original 8-bit ones
    const jingle=t=>[1047,1319,1568,2093].forEach((f,i)=>tone(t+i*.06,.1,f,'square',.018));
    for(const [a,h] of ACH)if(h.includes('MISSED'))[659,523,392].forEach((f,i)=>tone(a+i*.18,.25,f,'triangle',.06));else jingle(a);
