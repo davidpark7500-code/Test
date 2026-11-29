@@ -42,10 +42,10 @@ const UI = {
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 const TYPES = {
   wisp:    { name: 'Wisp',    verb: 'PULSE',  color: '#e9e4ff', r: 11, speed: 210, cd: 0.50, base: 120, desc: 'Blast everything close to you' },
-  swarmer: { name: 'Swarmer', verb: 'FRENZY', color: '#b8f34a', r: 8,  speed: 255, cd: 1.50, base: 150, desc: 'Burst of speed, kill on touch' },
-  charger: { name: 'Charger', verb: 'DASH',   color: '#ff4d6d', r: 15, speed: 170, cd: 1.00, base: 70,  desc: 'Ram straight through enemies' },
-  shooter: { name: 'Shooter', verb: 'FIRE',   color: '#4cc9f0', r: 12, speed: 190, cd: 0.30, base: 50,  desc: 'Rapid shots at the nearest enemy' },
-  bomber:  { name: 'Bomber',  verb: 'BOMB',   color: '#ffa62b', r: 14, speed: 165, cd: 0.90, base: 90,  desc: 'Delayed blast where you stand' },
+  swarmer: { name: 'Swarmer', verb: 'FRENZY', color: '#b8f34a', r: 8,  speed: 255, cd: 1.50, base: 150, desc: 'Homing burst of speed, kill on touch' },
+  charger: { name: 'Charger', verb: 'DASH',   color: '#ff4d6d', r: 15, speed: 170, cd: 0.80, base: 100,  desc: 'Ram straight through enemies' },
+  shooter: { name: 'Shooter', verb: 'FIRE',   color: '#4cc9f0', r: 12, speed: 190, cd: 0.40, base: 50,  desc: 'Shoots whatever is ahead of you' },
+  bomber:  { name: 'Bomber',  verb: 'BOMB',   color: '#ffa62b', r: 14, speed: 165, cd: 0.90, base: 70,  desc: 'Delayed blast where you stand' },
 };
 const ENEMY_TYPES = ['swarmer', 'charger', 'shooter', 'bomber'];
 const ALL_FORMS = ['wisp', 'swarmer', 'charger', 'shooter', 'bomber'];
@@ -53,6 +53,15 @@ const MULT_CAP = 10;
 const NEW_FORM_BONUS = 250;
 const SWAP_INVULN = 1.6;
 const AUTO_AIM_RANGE = 460;
+const AUTO_AIM_CONE = 75 * Math.PI / 180;   // touch auto-aim only locks on within ±75° of where you're heading
+const ENEMY_BULLET_LIFE = 1.7;              // ~400 units of range (was 3.5s, i.e. the whole screen)
+const PLAYER_BULLET_LIFE = 0.8;
+const MAX_ENEMY_SHOOTERS = 2;
+const FRENZY_HOMING_RANGE = 240;
+const MELEE_REACH = 10;
+const CHARGER_DASH_TIME = 0.28;             // ~210 units
+const SWARMER_PACK = 2;
+const ENEMY_SWARMER_SPEED = 115;                     // extra hit radius while dashing / frenzied
 const STICK_R = 58;
 
 // ---------- Helpers ----------
@@ -229,7 +238,7 @@ function newState(mode) {
     parts: [], rings: [], texts: [], spawns: [],
     spawnT: 1.2, forms: new Set(['wisp']), swaps: 0,
     shake: 0, hitstop: 0, banner: null, killer: null, flash: 0, flashColor: '#fff',
-    best: loadBest(), newBest: false,
+    best: loadBest(), newBest: false, maxMult: 1, longestStint: 0, stintForm: 'wisp', tip: '',
   };
 }
 state = newState('title');
@@ -258,7 +267,8 @@ function makeEnemy(type, x, y) {
 function pickSpawnType() {
   const p = state.player;
   // Your own kind hunts you: the longer you stay one form, the more of it spawns.
-  const weights = ENEMY_TYPES.map(t => 1 + (t === p.type ? Math.min(p.timeInForm / 6, 4) : 0));
+  const shooters = state.enemies.filter(e => e.type === 'shooter').length + state.spawns.filter(sp => sp.type === 'shooter').length;
+  const weights = ENEMY_TYPES.map(t => (t === 'shooter' && shooters >= MAX_ENEMY_SHOOTERS) ? 0 : 1 + (t === p.type ? Math.min(p.timeInForm / 6, 4) : 0));
   let r = Math.random() * weights.reduce((a, b) => a + b, 0);
   for (let i = 0; i < ENEMY_TYPES.length; i++) { r -= weights[i]; if (r <= 0) return ENEMY_TYPES[i]; }
   return ENEMY_TYPES[0];
@@ -272,7 +282,7 @@ function queueSpawn(delay = 1.0) {
     x = rand(50, W - 50); y = rand(50 + safe.t, H - 50 - safe.b);
     if (Math.hypot(x - p.x, y - p.y) > 250) break;
   }
-  const count = type === 'swarmer' ? 3 : 1;
+  const count = type === 'swarmer' ? SWARMER_PACK : 1;
   for (let i = 0; i < count; i++) {
     const jx = count > 1 ? rand(-28, 28) : 0, jy = count > 1 ? rand(-28, 28) : 0;
     s.spawns.push({ type, x: clamp(x + jx, 30, W - 30), y: clamp(y + jy, 30, H - 30), t: delay, max: delay });
@@ -303,6 +313,7 @@ function killEnemy(e) {
   s.score += pts;
   floatText(e.x, e.y - 12, '+' + pts, TYPES[e.type].color, 15 + Math.min(s.mult, 10));
   s.mult = Math.min(s.mult + 1, MULT_CAP);
+  s.maxMult = Math.max(s.maxMult, s.mult);
   burst(e.x, e.y, TYPES[e.type].color, 16, 260, 0.55);
   ring(e.x, e.y, e.r * 3, TYPES[e.type].color, 0.25, 2);
   s.shake = Math.max(s.shake, 4);
@@ -334,17 +345,33 @@ function hurtPlayer(type, src) {
   }
   ring(p.x, p.y, 170, TYPES[type].color, 0.6, 5);
   s.hitstop = 0.14; s.shake = 14; s.flash = 0.35; s.flashColor = TYPES[type].color;
-  s.banner = { name: TYPES[type].name.toUpperCase(), sub: lost > 1 ? `x${lost} multiplier lost` : TYPES[type].desc, color: TYPES[type].color, t: 1.8, max: 1.8 };
+  swapHints++;
+  s.banner = { name: TYPES[type].name.toUpperCase(), sub: lost > 1 ? `x${lost} multiplier lost` : TYPES[type].desc, color: TYPES[type].color, t: 1.8, max: 1.8,
+    hint: swapHints <= 3 ? 'You live on \u2014 but dying to a ' + TYPES[type].name.toLowerCase() + ' now ends the run' : '' };
   beep(140, 0.25, 'sawtooth', 0.05, -80);
   setTimeout(() => beep(520, 0.18, 'triangle', 0.05, 260), 120);
   buzz([30, 40, 50]);
 }
 
+let swapHints = 0;   // per session: only remind on the first few swaps
+
+function pickTip(s) {
+  const linger = TYPES[s.stintForm].name;
+  if (s.longestStint >= 30 && s.stintForm === s.killer)
+    return `You stayed a ${linger} for ${Math.round(s.longestStint)}s. The longer you hold one form, the more of your own kind spawn \u2014 and they're what ended this run.`;
+  if (s.forms.size <= 2)
+    return `Each new form is worth +${NEW_FORM_BONUS}, once per run. Getting hit by something new isn't a loss \u2014 it's a fresh body and a bonus.`;
+  if (s.maxMult < 5)
+    return `Your multiplier peaked at x${s.maxMult}. Chain kills in one body to climb toward x${MULT_CAP} \u2014 a x${MULT_CAP} kill is worth ten normal ones.`;
+  return `Weaker forms pay more per kill: Swarmer ${TYPES.swarmer.base}, Wisp ${TYPES.wisp.base}, Charger ${TYPES.charger.base}, Bomber ${TYPES.bomber.base}, Shooter ${TYPES.shooter.base}.`;
+}
+
 function gameOver(type) {
   const s = state;
   s.mode = 'over';
-  s.overDelay = 0.9;
+  s.overDelay = 1.2;   // a beat to read the card before a tap restarts
   s.killer = type;
+  s.tip = pickTip(s);
   s.shake = 20; s.hitstop = 0.25; s.flash = 0.5; s.flashColor = UI.danger;
   touch.stick = null; touch.btn = null;
   if (s.score > s.best) { s.best = s.score; s.newBest = true; saveBest(s.score); }
@@ -352,9 +379,17 @@ function gameOver(type) {
   buzz(220);
 }
 
-function nearestEnemy(p, range) {
+function nearestEnemy(p, range, cone = Math.PI) {
   let best = null, bd = range;
-  for (const e of state.enemies) { if (e.dead) continue; const d = dist(e, p); if (d < bd) { bd = d; best = e; } }
+  const fa = Math.atan2(p.fy, p.fx);
+  for (const e of state.enemies) {
+    if (e.dead) continue;
+    const d = dist(e, p);
+    if (d >= bd) continue;
+    let da = Math.abs(Math.atan2(e.y - p.y, e.x - p.x) - fa);
+    if (da > Math.PI) da = Math.PI * 2 - da;
+    if (da <= cone) { bd = d; best = e; }
+  }
   return best;
 }
 
@@ -373,11 +408,11 @@ function useAbility(p, ax, ay) {
       beep(700, 0.1, 'square', 0.03, 400);
       break;
     case 'charger':
-      p.dash = 0.22; p.dashDx = ax; p.dashDy = ay;
+      p.dash = CHARGER_DASH_TIME; p.dashDx = ax; p.dashDy = ay;
       beep(160, 0.15, 'sawtooth', 0.04, 200);
       break;
     case 'shooter':
-      s.bullets.push({ x: p.x + ax * 16, y: p.y + ay * 16, vx: ax * 640, vy: ay * 640, r: 4, owner: 'player', life: 1.1, src: null });
+      s.bullets.push({ x: p.x + ax * 16, y: p.y + ay * 16, vx: ax * 640, vy: ay * 640, r: 4, owner: 'player', life: PLAYER_BULLET_LIFE, src: null });
       beep(900, 0.04, 'square', 0.025, -400);
       break;
     case 'bomber':
@@ -421,7 +456,8 @@ function update(dt) {
   s.elapsed += dt;
   const p = s.player;
   let T = TYPES[p.type];
-  p.timeInForm += dt; p.invuln -= dt; p.cd -= dt; p.frenzy -= dt;
+  p.timeInForm += dt; p.invuln -= dt;
+  if (p.timeInForm > s.longestStint) { s.longestStint = p.timeInForm; s.stintForm = p.type; } p.cd -= dt; p.frenzy -= dt;
 
   const { mx, my, mag } = readMove();
   if (mag > 0) { p.fx = mx; p.fy = my; }
@@ -434,7 +470,7 @@ function update(dt) {
   } else if (inputMode === 'touch') {
     const steering = touch.stick && mag > 0.2;
     if (!(p.type === 'charger' && steering)) {   // chargers dash where you steer, if you steer
-      const t = nearestEnemy(p, AUTO_AIM_RANGE);
+      const t = nearestEnemy(p, AUTO_AIM_RANGE, AUTO_AIM_CONE);
       if (t) { const dx = t.x - p.x, dy = t.y - p.y, d = Math.hypot(dx, dy) || 1; ax = dx / d; ay = dy / d; }
     }
   }
@@ -445,8 +481,18 @@ function update(dt) {
     p.x += p.dashDx * 760 * dt; p.y += p.dashDy * 760 * dt;
     s.parts.push({ x: p.x, y: p.y, vx: 0, vy: 0, life: 0.25, max: 0.25, color: T.color, r: T.r * 0.7 });
   } else {
-    const sp = T.speed * (p.frenzy > 0 ? 1.8 : 1) * mag;
-    p.x += mx * sp * dt; p.y += my * sp * dt;
+    let vx = mx, vy = my, m = mag;
+    if (p.frenzy > 0) {   // frenzy homes in on the nearest prey (never your own kind)
+      let prey = null, bd = FRENZY_HOMING_RANGE;
+      for (const e of s.enemies) { if (e.dead || e.type === p.type) continue; const d = dist(e, p); if (d < bd) { bd = d; prey = e; } }
+      if (prey) {
+        const dx = prey.x - p.x, dy = prey.y - p.y, d = Math.hypot(dx, dy) || 1;
+        vx = 0.7 * dx / d + 0.3 * mx * mag; vy = 0.7 * dy / d + 0.3 * my * mag;
+        const l = Math.hypot(vx, vy) || 1; vx /= l; vy /= l; m = 1;
+      }
+    }
+    const sp = T.speed * (p.frenzy > 0 ? 1.8 : 1) * m;
+    p.x += vx * sp * dt; p.y += vy * sp * dt;
     if (p.frenzy > 0 && Math.random() < 0.6) s.parts.push({ x: p.x, y: p.y, vx: 0, vy: 0, life: 0.2, max: 0.2, color: T.color, r: 3 });
   }
   p.x = clamp(p.x, T.r + 6, W - T.r - 6); p.y = clamp(p.y, T.r + 6, H - T.r - 6);
@@ -475,20 +521,20 @@ function update(dt) {
     e.t += dt; e.cd -= dt;
     switch (e.type) {
       case 'swarmer': {
-        const sp = 135 * diff;
+        const sp = ENEMY_SWARMER_SPEED * diff;
         e.vx += (ux * sp - e.vx) * 4 * dt; e.vy += (uy * sp - e.vy) * 4 * dt;
         break;
       }
       case 'charger':
         if (e.state === 'approach') {
           e.vx = ux * 75 * diff; e.vy = uy * 75 * diff;
-          if (d < 290 && e.cd <= 0) { e.state = 'windup'; e.t = 0; }
+          if (d < 300 && e.cd <= 0) { e.state = 'windup'; e.t = 0; }
         } else if (e.state === 'windup') {
           e.vx = 0; e.vy = 0;
-          if (e.t < 0.45) { e.dx = ux; e.dy = uy; }  // tracks you, then locks
-          if (e.t > 0.7) { e.state = 'dash'; e.t = 0; }
+          if (e.t < 0.4) { e.dx = ux; e.dy = uy; }  // tracks you, then locks
+          if (e.t > 0.6) { e.state = 'dash'; e.t = 0; }
         } else if (e.state === 'dash') {
-          e.vx = e.dx * 540; e.vy = e.dy * 540;
+          e.vx = e.dx * 600; e.vy = e.dy * 600;
           if (e.t > 0.45) { e.state = 'recover'; e.t = 0; }
         } else {
           e.vx *= 0.9; e.vy *= 0.9;
@@ -502,17 +548,17 @@ function update(dt) {
         if (Math.random() < 0.004) e.side *= -1;
         e.aiming = e.cd < 0.4;
         if (e.cd <= 0) {
-          s.bullets.push({ x: e.x + ux * 14, y: e.y + uy * 14, vx: ux * 255, vy: uy * 255, r: 5, owner: 'enemy', life: 3.5, src: e });
-          e.cd = rand(1.6, 2.3);
+          s.bullets.push({ x: e.x + ux * 14, y: e.y + uy * 14, vx: ux * 240, vy: uy * 240, r: 5, owner: 'enemy', life: ENEMY_BULLET_LIFE, src: e });
+          e.cd = rand(1.9, 2.6);
         }
         break;
       }
       case 'bomber':
         if (e.state === 'approach') {
-          e.vx = ux * 72 * diff; e.vy = uy * 72 * diff;
-          if (d < 95 && e.cd <= 0) {
-            s.bombs.push({ x: e.x, y: e.y, t: 1.1, max: 1.1, r: 80, owner: 'enemy', src: e });
-            e.cd = 2.8; e.state = 'flee'; e.t = 0;
+          e.vx = ux * 95 * diff; e.vy = uy * 95 * diff;
+          if (d < 110 && e.cd <= 0) {
+            s.bombs.push({ x: e.x, y: e.y, t: 0.95, max: 0.95, r: 92, owner: 'enemy', src: e });
+            e.cd = 2.2; e.state = 'flee'; e.t = 0;
           }
         } else {
           e.vx = -ux * 115; e.vy = -uy * 115;
@@ -535,7 +581,7 @@ function update(dt) {
   for (const e of s.enemies) {
     if (e.dead || s.mode !== 'play') continue;
     const d = dist(e, p);
-    if (d < e.r + T.r) {
+    if (d < e.r + T.r + (attacking ? MELEE_REACH : 0)) {
       if (attacking) killEnemy(e);
       else if (e.type === 'swarmer' || (e.type === 'charger' && e.state === 'dash')) hurtPlayer(e.type, e);
       else if (d > 0) { const push = e.r + T.r - d; e.x += (e.x - p.x) / d * push; e.y += (e.y - p.y) / d * push; }
@@ -674,6 +720,57 @@ function text(str, x, y, size, color = UI.text, align = 'left', weight = 600, sp
   ctx.fillText(str, x, y);
   if (spacing && 'letterSpacing' in ctx) ctx.letterSpacing = '0px';
 }
+function wrapLines(str, maxW, size, weight = 600) {
+  ctx.font = `${weight} ${size}px ${FONT}`;
+  const out = []; let line = '';
+  for (const w of str.split(' ')) {
+    const t = line ? line + ' ' + w : w;
+    if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t;
+  }
+  if (line) out.push(line);
+  return out;
+}
+// Lays menu content out in a fixed-height column and shrinks it to fit short screens (e.g. landscape)
+function menuFrame(contentH) {
+  const avail = H - safe.t - safe.b - 24;
+  const k = Math.min(1, avail / contentH);
+  const top = safe.t + 12 + Math.max(0, (avail - contentH * k) / 2);
+  ctx.save(); ctx.translate(W / 2 * (1 - k), top); ctx.scale(k, k);
+}
+function drawRulesCard(s, cx, y) {
+  const w = 460, x = cx - w / 2, pad = 22;
+  const tipLines = wrapLines(s.tip, w - pad * 2, 14, 600);
+  const h = 228 + tipLines.length * 20;
+  panel(x, y, w, h, 20);
+  let yy = y + 26;
+  text('THE GOAL', x + pad, yy, 11, UI.faint, 'left', 800, 3); yy += 24;
+  text('Highest score. Kills grow your multiplier to x' + MULT_CAP + '.', x + pad, yy, 15, UI.text, 'left', 700); yy += 32;
+  const colW = (w - pad * 2 - 14) / 2;
+  const col = (cx0, title, color, rows) => {
+    ctx.fillStyle = rgba(color, 0.08); rrect(ctx, cx0, yy - 14, colW, 96, 12); ctx.fill();
+    text(title, cx0 + 12, yy + 2, 11, color, 'left', 800, 2);
+    rows.forEach(([good, str], i) => {
+      text(good ? '+' : '\u2212', cx0 + 12, yy + 26 + i * 20, 14, good ? '#7be0a5' : UI.danger, 'left', 900);
+      text(str, cx0 + 28, yy + 26 + i * 20, 13, UI.text, 'left', 500);
+    });
+  };
+  col(x + pad, 'GET SWAPPED', TYPES.shooter.color, [[1, 'You survive the hit'], [1, `+${NEW_FORM_BONUS} for each new form`], [0, 'Multiplier back to x1']]);
+  col(x + pad + colW + 14, 'STAY ALIVE', UI.gold, [[1, 'Multiplier keeps climbing'], [0, 'More of your kind spawn'], [0, 'One of them ends the run']]);
+  yy += 104;
+  ctx.strokeStyle = UI.panelEdge; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x + pad, yy - 8); ctx.lineTo(x + w - pad, yy - 8); ctx.stroke();
+  text('TIP FOR NEXT RUN', x + pad, yy + 10, 11, UI.gold, 'left', 800, 2); yy += 32;
+  tipLines.forEach((l, i) => text(l, x + pad, yy + i * 20, 14, UI.text, 'left', 500));
+  return h;
+}
+function playButton(y, label) {
+  const pulse = 0.75 + 0.25 * Math.sin(now * 4);
+  ctx.fillStyle = rgba('#7b6cff', 0.22 * pulse + 0.1);
+  rrect(ctx, W / 2 - 120, y, 240, 56, 28); ctx.fill();
+  ctx.strokeStyle = rgba('#b8afff', 0.6); ctx.lineWidth = 1.5; ctx.stroke();
+  text(label, W / 2, y + 28, 17, UI.text, 'center', 800, 3);
+}
+
 function panel(x, y, w, h, r = 16) {
   ctx.fillStyle = UI.panel; rrect(ctx, x, y, w, h, r); ctx.fill();
   ctx.strokeStyle = UI.panelEdge; ctx.lineWidth = 1; ctx.stroke();
@@ -860,6 +957,7 @@ function render(dt) {
       text(b.name, 0, 0, 58, b.color, 'center', 900, 2);
       ctx.restore();
       text(b.sub, W / 2, y + 48, 15, UI.dim, 'center', 600);
+      if (b.hint) text(b.hint, W / 2, y + 74, 13, UI.faint, 'center', 600);
       ctx.globalAlpha = 1;
     }
     if (s.paused) {
@@ -871,58 +969,52 @@ function render(dt) {
   }
 
   // Menus
-  ctx.fillStyle = 'rgba(5,6,12,0.55)'; ctx.fillRect(0, 0, W, H);
   drawDrifters(dt);
+  ctx.fillStyle = 'rgba(5,6,12,0.62)'; ctx.fillRect(0, 0, W, H);
   const touchUI = inputMode === 'touch';
   if (s.mode === 'title') {
-    const y0 = Math.max(safe.t + 40, H * 0.5 - 380);
-    drawGlow(W / 2, y0 + 70, 170, '#7b6cff', 0.35);
-    text('HEIR', W / 2, y0 + 70, 96, UI.text, 'center', 900, 10);
-    text('When something kills you,', W / 2, y0 + 150, 19, UI.text, 'center', 500);
-    text('you become it.', W / 2, y0 + 176, 19, UI.text, 'center', 500);
-    text('Die to your own kind and it’s over.', W / 2, y0 + 212, 17, UI.danger, 'center', 700);
-    drawLegend(W / 2, y0 + 250);
-    const ty = y0 + 450;
+    menuFrame(700);
+    drawGlow(W / 2, 70, 170, '#7b6cff', 0.35);
+    text('HEIR', W / 2, 70, 96, UI.text, 'center', 900, 10);
+    text('When something kills you,', W / 2, 150, 19, UI.text, 'center', 500);
+    text('you become it.', W / 2, 176, 19, UI.text, 'center', 500);
+    text('Die to your own kind and it’s over.', W / 2, 212, 17, UI.danger, 'center', 700);
+    drawLegend(W / 2, 250);
+    const ty = 450;
     if (touchUI) {
       text('Drag anywhere to move', W / 2, ty, 15, UI.dim, 'center', 500);
-      text('Hold the button to use your ability — it aims for you', W / 2, ty + 24, 15, UI.dim, 'center', 500);
+      text('Hold the button to use your ability — it aims ahead of you', W / 2, ty + 24, 15, UI.dim, 'center', 500);
     } else {
       text('WASD / arrows to move · mouse to aim', W / 2, ty, 15, UI.dim, 'center', 500);
       text('Space or click for your ability · P to pause', W / 2, ty + 24, 15, UI.dim, 'center', 500);
     }
     text('Kills raise your multiplier. Swapping bodies resets it.', W / 2, ty + 58, 14, UI.faint, 'center', 500);
     text('Linger in one form and more of your own kind arrive.', W / 2, ty + 80, 14, UI.faint, 'center', 500);
-    const pulse = 0.75 + 0.25 * Math.sin(now * 4);
-    ctx.fillStyle = rgba('#7b6cff', 0.22 * pulse + 0.1);
-    rrect(ctx, W / 2 - 120, ty + 118, 240, 56, 28); ctx.fill();
-    ctx.strokeStyle = rgba('#b8afff', 0.6); ctx.lineWidth = 1.5; ctx.stroke();
-    text(touchUI ? 'TAP TO PLAY' : 'CLICK TO PLAY', W / 2, ty + 146, 18, UI.text, 'center', 800, 3);
+    playButton(ty + 118, touchUI ? 'TAP TO PLAY' : 'CLICK TO PLAY');
     if (s.best) text(`Best ${s.best}`, W / 2, ty + 200, 14, UI.faint, 'center', 700, 1);
+    ctx.restore();
   } else {
     const k = TYPES[s.killer];
-    const y0 = Math.max(safe.t + 40, H * 0.5 - 300);
-    text('KILLED BY', W / 2, y0 + 40, 16, UI.dim, 'center', 700, 5);
-    text('YOUR OWN KIND', W / 2, y0 + 82, 44, UI.danger, 'center', 900, 2);
-    drawGlow(W / 2, y0 + 140, 40, k.color, 0.8);
-    drawBody(s.killer, W / 2, y0 + 140, 16, -Math.PI / 2, k.color);
-    text(`A ${k.name.toLowerCase()} got you while you were one.`, W / 2, y0 + 184, 16, UI.dim, 'center', 500);
-    panel(W / 2 - 150, y0 + 216, 300, 190, 22);
-    text('SCORE', W / 2, y0 + 246, 12, UI.dim, 'center', 800, 3);
-    text(String(s.score), W / 2, y0 + 294, 64, UI.text, 'center', 900);
-    text(s.newBest ? 'NEW BEST' : `Best ${s.best}`, W / 2, y0 + 340, 14, s.newBest ? UI.gold : UI.dim, 'center', 800, s.newBest ? 3 : 0);
-    text(`${Math.floor(s.elapsed)}s  ·  ${s.swaps} swap${s.swaps === 1 ? '' : 's'}  ·  ${s.forms.size}/${ALL_FORMS.length} forms`, W / 2, y0 + 378, 14, UI.dim, 'center', 600);
+    const cardH = 228 + wrapLines(s.tip, 460 - 44, 14, 600).length * 20;
+    menuFrame(330 + cardH + 90);
+    text('KILLED BY', W / 2, 22, 15, UI.dim, 'center', 700, 5);
+    text('YOUR OWN KIND', W / 2, 60, 42, UI.danger, 'center', 900, 2);
+    drawGlow(W / 2 - 150, 104, 20, k.color, 0.8);
+    drawBody(s.killer, W / 2 - 150, 104, 8, -Math.PI / 2, k.color);
+    text(`A ${k.name.toLowerCase()} got you while you were one.`, W / 2 + 10, 104, 15, UI.dim, 'center', 500);
+    panel(W / 2 - 150, 128, 300, 150, 22);
+    text('SCORE', W / 2, 150, 12, UI.dim, 'center', 800, 3);
+    text(String(s.score), W / 2, 192, 56, UI.text, 'center', 900);
+    text(s.newBest ? 'NEW BEST' : `Best ${s.best}`, W / 2, 232, 13, s.newBest ? UI.gold : UI.dim, 'center', 800, s.newBest ? 3 : 0);
+    text(`${Math.floor(s.elapsed)}s  ·  ${s.swaps} swap${s.swaps === 1 ? '' : 's'}  ·  peak x${s.maxMult}`, W / 2, 258, 13, UI.dim, 'center', 600);
     ALL_FORMS.forEach((f, i) => {
       ctx.globalAlpha = s.forms.has(f) ? 1 : 0.2;
-      drawBody(f, W / 2 - 60 + i * 30, y0 + 440, 9, -Math.PI / 2, TYPES[f].color, false);
+      drawBody(f, W / 2 - 60 + i * 30, 300, 9, -Math.PI / 2, TYPES[f].color, false);
     });
     ctx.globalAlpha = 1;
-    if (s.overDelay <= 0) {
-      const pulse = 0.75 + 0.25 * Math.sin(now * 4);
-      ctx.fillStyle = rgba('#7b6cff', 0.22 * pulse + 0.1);
-      rrect(ctx, W / 2 - 120, y0 + 486, 240, 56, 28); ctx.fill();
-      ctx.strokeStyle = rgba('#b8afff', 0.6); ctx.lineWidth = 1.5; ctx.stroke();
-      text(touchUI ? 'TAP TO GO AGAIN' : 'CLICK TO GO AGAIN', W / 2, y0 + 514, 17, UI.text, 'center', 800, 3);
-    }
+    const h = drawRulesCard(s, W / 2, 330);
+    if (s.overDelay <= 0) playButton(330 + h + 22, touchUI ? 'TAP TO GO AGAIN' : 'CLICK TO GO AGAIN');
+    ctx.restore();
   }
 }
 
