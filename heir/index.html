@@ -40,6 +40,29 @@ const UI = {
   panel: 'rgba(22,25,48,0.72)', panelEdge: 'rgba(160,170,255,0.16)',
 };
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+// Time of day advances as you survive. Each act is a small, limited palette:
+// mid-dark desaturated stone so the saturated enemies always read clearly on it.
+const ACTS = [
+  { label: 'DAWN', at: 0,  sky: ['#f2a7bd', '#ffd8b0'], fog: '#f6c7c4', sun: '#fff2d2', sunX: 0.72, far: '#e59aae',
+    top: '#5d587e', top2: '#5a557b', line: 'rgba(255,255,255,0.05)', seal: 'rgba(255,255,255,0.07)', rim: '#8f88b8',
+    face: '#433d64', arch: '#2f2a4c', pillar: '#4a4470', accent: '#ffcf70', glow: 0.55, rain: 0, stars: 0 },
+  { label: 'DUSK', at: 45, sky: ['#6a2f6e', '#ff8a6a'], fog: '#c0607e', sun: '#ffb26b', sunX: 0.28, far: '#9c4676',
+    top: '#56405f', top2: '#533d5c', line: 'rgba(255,220,220,0.05)', seal: 'rgba(255,200,190,0.08)', rim: '#9a6f9a',
+    face: '#3d2b49', arch: '#291c33', pillar: '#4a3456', accent: '#ff8f6b', glow: 0.7, rain: 0, stars: 0.4 },
+  { label: 'NIGHT', at: 90, sky: ['#080b1f', '#1b4555'], fog: '#0f2f3c', sun: '#d8fbff', sunX: 0.7, far: '#14324a',
+    top: '#22384b', top2: '#203548', line: 'rgba(160,255,240,0.05)', seal: 'rgba(120,255,230,0.08)', rim: '#3f6a80',
+    face: '#16273a', arch: '#0c1826', pillar: '#1b3044', accent: '#4cf0d2', glow: 1, rain: 1, stars: 1 },
+];
+function actAt(t) { let i = 0; for (let k = 0; k < ACTS.length; k++) if (t >= ACTS[k].at) i = k; return i; }
+// Colour mixing for 3-tone shading (shadows tinted violet, not black)
+const mixCache = new Map();
+function mix(a, b, k) {
+  const key = a + b + k; if (mixCache.has(key)) return mixCache.get(key);
+  const na = parseInt(a.slice(1), 16), nb = parseInt(b.slice(1), 16);
+  const ch = sh => Math.round(((na >> sh) & 255) + (((nb >> sh) & 255) - ((na >> sh) & 255)) * k);
+  const out = '#' + ((1 << 24) + (ch(16) << 16) + (ch(8) << 8) + ch(0)).toString(16).slice(1);
+  mixCache.set(key, out); return out;
+}
 const TYPES = {
   wisp:    { name: 'Wisp',    verb: 'PULSE',  color: '#e9e4ff', r: 11, speed: 210, cd: 0.50, base: 120, desc: 'Blast everything close to you' },
   swarmer: { name: 'Swarmer', verb: 'FRENZY', color: '#b8f34a', r: 8,  speed: 255, cd: 1.50, base: 150, desc: 'Homing burst of speed, kill on touch' },
@@ -61,7 +84,7 @@ const FRENZY_HOMING_RANGE = 240;
 const MELEE_REACH = 10;
 const CHARGER_DASH_TIME = 0.28;             // ~210 units
 const SWARMER_PACK = 2;
-const ENEMY_SWARMER_SPEED = 115;                     // extra hit radius while dashing / frenzied
+const ENEMY_SWARMER_SPEED = 105;                     // extra hit radius while dashing / frenzied
 const STICK_R = 58;
 
 // ---------- Helpers ----------
@@ -81,7 +104,14 @@ function rrect(c, x, y, w, h, r) {
 // ---------- Layout (portrait-first, adapts to any screen) ----------
 let W = 540, H = 960, scale = 1, dpr = 1;
 const safe = { t: 0, r: 0, b: 0, l: 0 };
-let bgCanvas = null;
+const A = { x0: 0, y0: 0, x1: 0, y1: 0, face: 34 };   // the floating platform you fight on
+const bgActs = [];
+function layoutArena() {
+  const land = W > H;
+  A.x0 = safe.l + (land ? 56 : 10); A.x1 = W - safe.r - (land ? 56 : 10);
+  A.y0 = safe.t + (land ? 66 : 118);
+  A.y1 = H - safe.b - (land ? 44 : 52) - A.face;
+}
 let state = null;
 
 function resize() {
@@ -104,23 +134,107 @@ function resize() {
   buildBackground();
   if (state && state.player) {
     const p = state.player;
-    p.x = clamp(p.x, 20, W - 20); p.y = clamp(p.y, 20, H - 20);
-    for (const e of state.enemies) { e.x = clamp(e.x, 20, W - 20); e.y = clamp(e.y, 20, H - 20); }
+    p.x = clamp(p.x, A.x0 + 20, A.x1 - 20); p.y = clamp(p.y, A.y0 + 20, A.y1 - 20);
+    for (const e of state.enemies) { e.x = clamp(e.x, A.x0 + 20, A.x1 - 20); e.y = clamp(e.y, A.y0 + 20, A.y1 - 20); }
   }
 }
 
 function buildBackground() {
-  bgCanvas = document.createElement('canvas');
-  bgCanvas.width = cv.width; bgCanvas.height = cv.height;
-  const b = bgCanvas.getContext('2d');
+  layoutArena();
+  bgActs.length = 0;
+  for (const act of ACTS) bgActs.push(paintScene(act));
+}
+
+// Deterministic pseudo-random so the scenery is the same every frame/act
+function seeded(n) { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+
+function paintScene(act) {
+  const c = document.createElement('canvas');
+  c.width = cv.width; c.height = cv.height;
+  const b = c.getContext('2d');
   b.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
-  const g = b.createRadialGradient(W / 2, H * 0.45, 0, W / 2, H * 0.45, Math.max(W, H) * 0.75);
-  g.addColorStop(0, '#191c3a'); g.addColorStop(0.55, '#0d0f22'); g.addColorStop(1, '#05060c');
+  const PI2 = Math.PI * 2, aw = A.x1 - A.x0, ah = A.y1 - A.y0;
+
+  // Sky
+  let g = b.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, act.sky[0]); g.addColorStop(0.6, act.sky[1]); g.addColorStop(1, act.fog);
   b.fillStyle = g; b.fillRect(0, 0, W, H);
-  b.fillStyle = 'rgba(170,180,255,0.075)';
-  for (let x = 15; x < W; x += 30) for (let y = 15; y < H; y += 30) { b.beginPath(); b.arc(x, y, 1.1, 0, Math.PI * 2); b.fill(); }
-  b.strokeStyle = 'rgba(150,160,255,0.16)'; b.lineWidth = 2;
-  rrect(b, 4, 4, W - 8, H - 8, 22); b.stroke();
+  if (act.stars) {
+    for (let i = 0; i < 90; i++) {
+      b.fillStyle = `rgba(255,255,255,${(0.2 + seeded(i) * 0.6) * act.stars})`;
+      const sz = seeded(i + 7) < 0.15 ? 2 : 1;
+      b.fillRect(seeded(i + 1) * W, seeded(i + 2) * H * 0.55, sz, sz);
+    }
+  }
+  // Sun / moon rising behind the monument
+  const sr = Math.min(W, H) * 0.2, sx = W * act.sunX, sy = A.y0 + sr * 0.15;
+  const halo = b.createRadialGradient(sx, sy, sr * 0.9, sx, sy, sr * 2.6);
+  halo.addColorStop(0, rgba(act.sun, 0.35)); halo.addColorStop(1, rgba(act.sun, 0));
+  b.fillStyle = halo; b.fillRect(0, 0, W, H);
+  b.fillStyle = act.sun; b.beginPath(); b.arc(sx, sy, sr, 0, PI2); b.fill();
+
+  // A few distant monuments peeking over the platform's back edge
+  const base = A.y0 + 6, maxH = Math.max(50, A.y0 - safe.t - 30);
+  for (let i = 0; i < 5; i++) {
+    const tw = 34 + seeded(i + 20) * 26, th = maxH * (0.45 + seeded(i + 30) * 0.5);
+    const tx = A.x0 + (i + 0.5) * (A.x1 - A.x0) / 5 - tw / 2 + (seeded(i + 40) - 0.5) * 30;
+    b.fillStyle = rgba(act.far, 0.55);
+    b.fillRect(tx, base - th, tw, th);
+    if (i % 2 === 0) { b.beginPath(); b.arc(tx + tw / 2, base - th, tw * 0.5, Math.PI, 0); b.fill(); }   // dome
+    else { b.fillRect(tx - 4, base - th - 6, tw + 8, 6); }                                                // cornice
+    b.fillStyle = rgba(act.far, 0.35); b.fillRect(tx + tw * 0.62, base - th, tw * 0.38, th);            // shaded side
+    b.fillStyle = rgba(act.arch, 0.45);                                                                    // arched window
+    const ww = tw * 0.28, wy = base - th + 16;
+    if (th > 60) { b.fillRect(tx + tw / 2 - ww / 2, wy + ww / 2, ww, th * 0.3); b.beginPath(); b.arc(tx + tw / 2, wy + ww / 2, ww / 2, Math.PI, 0); b.fill(); }
+  }
+
+  // Pillars dropping into the fog below the platform
+  const fy = A.y1 + A.face;
+  for (let x = A.x0 + 22; x < A.x1 - 20; x += 62) {
+    const pg = b.createLinearGradient(0, fy, 0, H);
+    pg.addColorStop(0, act.pillar); pg.addColorStop(1, rgba(act.fog, 0));
+    b.fillStyle = pg; b.fillRect(x, fy, 22, H - fy);
+    b.fillStyle = rgba('#000000', 0.18); b.fillRect(x + 14, fy, 8, H - fy);
+  }
+  // Front wall with arches
+  b.fillStyle = act.face; b.fillRect(A.x0, A.y1, aw, A.face);
+  b.fillStyle = act.arch;
+  for (let x = A.x0 + 18; x + 26 < A.x1 - 8; x += 62) {
+    b.beginPath(); b.moveTo(x, A.y1 + A.face); b.lineTo(x, A.y1 + 18);
+    b.arc(x + 13, A.y1 + 18, 13, Math.PI, 0); b.lineTo(x + 26, A.y1 + A.face); b.closePath(); b.fill();
+  }
+  b.fillStyle = rgba('#ffffff', 0.08); b.fillRect(A.x0, A.y1, aw, 2);
+
+  // Top surface: paving
+  b.fillStyle = act.top; b.fillRect(A.x0, A.y0, aw, ah);
+  const ts = 46;
+  b.fillStyle = act.top2;
+  for (let i = 0; i * ts < aw; i++) for (let j = 0; j * ts < ah; j++)
+    if ((i + j) % 2) b.fillRect(A.x0 + i * ts, A.y0 + j * ts, Math.min(ts, aw - i * ts), Math.min(ts, ah - j * ts));
+  b.strokeStyle = act.line; b.lineWidth = 1;
+  b.beginPath();
+  for (let x = A.x0 + ts; x < A.x1; x += ts) { b.moveTo(x, A.y0); b.lineTo(x, A.y1); }
+  for (let y = A.y0 + ts; y < A.y1; y += ts) { b.moveTo(A.x0, y); b.lineTo(A.x1, y); }
+  b.stroke();
+  // Concentric seal in the centre
+  const cx = (A.x0 + A.x1) / 2, cy = (A.y0 + A.y1) / 2, sealR = Math.min(aw, ah) * 0.34;
+  b.strokeStyle = act.seal; b.lineWidth = 3;
+  for (let r = 16; r < sealR; r += 18) { b.beginPath(); b.arc(cx, cy, r, 0, PI2); b.stroke(); }
+  // Inlaid corner plates (accent)
+  for (const [px, py] of [[A.x0 + 26, A.y0 + 26], [A.x1 - 26, A.y0 + 26], [A.x0 + 26, A.y1 - 26], [A.x1 - 26, A.y1 - 26]]) {
+    b.fillStyle = rgba(act.accent, 0.85); b.fillRect(px - 9, py - 9, 18, 18);
+    b.fillStyle = rgba('#000000', 0.22); b.fillRect(px - 4, py - 4, 8, 8);
+  }
+  // Light rim on the lit edges, shade on the far side
+  b.fillStyle = act.rim; b.fillRect(A.x0, A.y0, aw, 3); b.fillRect(A.x0, A.y0, 3, ah);
+  b.fillStyle = rgba('#000000', 0.2); b.fillRect(A.x1 - 3, A.y0, 3, ah);
+
+  // Fog at the very bottom
+  const fogTop = A.y1 + A.face;
+  g = b.createLinearGradient(0, fogTop, 0, H);
+  g.addColorStop(0, rgba(act.fog, 0.15)); g.addColorStop(1, rgba(act.fog, 0.95));
+  b.fillStyle = g; b.fillRect(0, fogTop, W, H - fogTop);
+  return c;
 }
 
 // ---------- Glow sprites (cheaper than shadowBlur on phones) ----------
@@ -238,7 +352,7 @@ function newState(mode) {
     parts: [], rings: [], texts: [], spawns: [],
     spawnT: 1.2, forms: new Set(['wisp']), swaps: 0,
     shake: 0, hitstop: 0, banner: null, killer: null, flash: 0, flashColor: '#fff',
-    best: loadBest(), newBest: false, maxMult: 1, longestStint: 0, stintForm: 'wisp', tip: '',
+    best: loadBest(), newBest: false, maxMult: 1, longestStint: 0, stintForm: 'wisp', tip: '', act: 0, actBanner: null, lightning: 0, nextBolt: rand(5, 9),
   };
 }
 state = newState('title');
@@ -249,7 +363,7 @@ if (window.visualViewport) visualViewport.addEventListener('resize', resize);
 function startGame() {
   state = newState('play');
   state.player = {
-    x: W / 2, y: H * 0.55, type: 'wisp', cd: 0, invuln: 1.0,
+    x: (A.x0 + A.x1) / 2, y: A.y0 + (A.y1 - A.y0) * 0.55, type: 'wisp', cd: 0, invuln: 1.0,
     dash: 0, dashDx: 1, dashDy: 0, frenzy: 0, fx: 0, fy: -1, timeInForm: 0, ax: 0, ay: -1,
   };
   for (let i = 0; i < 3; i++) queueSpawn(0.6 + i * 0.4);
@@ -279,13 +393,13 @@ function queueSpawn(delay = 1.0) {
   const type = pickSpawnType();
   let x = 0, y = 0;
   for (let i = 0; i < 25; i++) {
-    x = rand(50, W - 50); y = rand(50 + safe.t, H - 50 - safe.b);
+    x = rand(A.x0 + 34, A.x1 - 34); y = rand(A.y0 + 34, A.y1 - 34);
     if (Math.hypot(x - p.x, y - p.y) > 250) break;
   }
   const count = type === 'swarmer' ? SWARMER_PACK : 1;
   for (let i = 0; i < count; i++) {
     const jx = count > 1 ? rand(-28, 28) : 0, jy = count > 1 ? rand(-28, 28) : 0;
-    s.spawns.push({ type, x: clamp(x + jx, 30, W - 30), y: clamp(y + jy, 30, H - 30), t: delay, max: delay });
+    s.spawns.push({ type, x: clamp(x + jx, A.x0 + 24, A.x1 - 24), y: clamp(y + jy, A.y0 + 24, A.y1 - 24), t: delay, max: delay });
   }
 }
 
@@ -301,7 +415,7 @@ function ring(x, y, r, color, life = 0.35, width = 3) { state.rings.push({ x, y,
 function floatText(x, y, str, color = '#fff', size = 16) {
   ctx.font = `800 ${size}px ${FONT}`;
   const hw = ctx.measureText(str).width / 2 + 10;
-  state.texts.push({ x: clamp(x, hw, W - hw), y: clamp(y, safe.t + 140, H - 20), text: str, color, size, life: 0.9, max: 0.9 });
+  state.texts.push({ x: clamp(x, hw, W - hw), y: clamp(y, A.y0 + 16, A.y1 - 6), text: str, color, size, life: 0.9, max: 0.9 });
 }
 
 // ---------- Combat ----------
@@ -434,6 +548,8 @@ function updateFx(dt) {
   if (s.banner) { s.banner.t -= dt; if (s.banner.t <= 0) s.banner = null; }
   s.shake = Math.max(0, s.shake - 40 * dt);
   s.flash = Math.max(0, s.flash - dt);
+  s.lightning = Math.max(0, (s.lightning || 0) - dt);
+  if (s.actBanner) { s.actBanner.t -= dt; if (s.actBanner.t <= 0) s.actBanner = null; }
 }
 
 function readMove() {
@@ -454,6 +570,16 @@ function update(dt) {
   updateFx(dt);
   if (s.mode !== 'play') { s.overDelay -= dt; return; }
   s.elapsed += dt;
+  const ai = actAt(s.elapsed);
+  if (ai !== s.act) {
+    s.act = ai;
+    s.actBanner = { name: ai === 2 ? 'NIGHTFALL' : ACTS[ai].label, t: 2.8, max: 2.8 };
+    beep(392, 0.5, 'triangle', 0.035); setTimeout(() => beep(523, 0.6, 'triangle', 0.03), 160);
+  }
+  if (ACTS[s.act].rain) {
+    s.nextBolt -= dt;
+    if (s.nextBolt <= 0) { s.lightning = 0.32; s.nextBolt = rand(7, 13); beep(55, 0.9, 'sawtooth', 0.03, -15); }
+  }
   const p = s.player;
   let T = TYPES[p.type];
   p.timeInForm += dt; p.invuln -= dt;
@@ -495,16 +621,18 @@ function update(dt) {
     p.x += vx * sp * dt; p.y += vy * sp * dt;
     if (p.frenzy > 0 && Math.random() < 0.6) s.parts.push({ x: p.x, y: p.y, vx: 0, vy: 0, life: 0.2, max: 0.2, color: T.color, r: 3 });
   }
-  p.x = clamp(p.x, T.r + 6, W - T.r - 6); p.y = clamp(p.y, T.r + 6, H - T.r - 6);
+  p.x = clamp(p.x, A.x0 + T.r, A.x1 - T.r); p.y = clamp(p.y, A.y0 + T.r, A.y1 - T.r);
 
   const wantsAbility = keys.has(' ') || mouse.down || touch.btn !== null;
   if (wantsAbility && p.cd <= 0) { useAbility(p, ax, ay); p.cd = T.cd; }
 
   // Spawning
   s.spawnT -= dt;
-  const maxE = Math.min(5 + Math.floor(s.elapsed / 7), 26);
+  // Enemy cap scales with how much floor there is (tuned on a 540x920 field)
+  const areaK = clamp((A.x1 - A.x0) * (A.y1 - A.y0) / 496000, 0.55, 1.2);
+  const maxE = Math.round(Math.min(5 + Math.floor(s.elapsed / 7), 26) * areaK);
   if (s.spawnT <= 0) {
-    s.spawnT = Math.max(0.55, 2.1 - s.elapsed * 0.018);
+    s.spawnT = Math.max(0.55, 2.1 - s.elapsed * 0.018) / Math.sqrt(areaK);
     if (s.enemies.length + s.spawns.length < maxE) queueSpawn();
   }
   for (const sp of s.spawns) {
@@ -566,8 +694,8 @@ function update(dt) {
         }
         break;
     }
-    e.x = clamp(e.x + e.vx * dt, e.r + 6, W - e.r - 6);
-    e.y = clamp(e.y + e.vy * dt, e.r + 6, H - e.r - 6);
+    e.x = clamp(e.x + e.vx * dt, A.x0 + e.r, A.x1 - e.r);
+    e.y = clamp(e.y + e.vy * dt, A.y0 + e.r, A.y1 - e.r);
   }
   for (let i = 0; i < s.enemies.length; i++) for (let j = i + 1; j < s.enemies.length; j++) {
     const a = s.enemies[i], b = s.enemies[j];
@@ -591,7 +719,7 @@ function update(dt) {
   // Bullets
   for (const b of s.bullets) {
     b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
-    if (b.x < -10 || b.x > W + 10 || b.y < -10 || b.y > H + 10) b.life = 0;
+    if (b.x < A.x0 - 8 || b.x > A.x1 + 8 || b.y < A.y0 - 8 || b.y > A.y1 + 8) b.life = 0;
     if (b.life <= 0) continue;
     if (b.owner === 'player') {
       for (const e of s.enemies) if (!e.dead && Math.hypot(e.x - b.x, e.y - b.y) < e.r + b.r) { killEnemy(e); b.life = 0; break; }
@@ -658,6 +786,22 @@ function drawBody(type, x, y, r, ang, color, core = true) {
   }
 }
 
+// A raised block: tinted ground shadow, darker side, lit top and a light facet
+function drawSolid(type, x, y, r, ang, color, outline = false) {
+  const lift = Math.max(3, r * 0.42);
+  ctx.fillStyle = 'rgba(20,10,40,0.28)';
+  ctx.beginPath(); ctx.ellipse(x + 2, y + r * 0.35 + 2, r * 1.1, r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = mix(color, '#24183f', 0.5);
+  shapePath(type, x, y, r, ang); ctx.fill();
+  ctx.fillStyle = color;
+  shapePath(type, x, y - lift, r, ang); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.32)';
+  shapePath(type, x - r * 0.14, y - lift - r * 0.14, r * 0.42, ang); ctx.fill();
+  if (outline) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; shapePath(type, x, y - lift, r, ang); ctx.stroke(); }
+  return lift;
+}
+let glowK = 0.55;
+
 function drawEnemy(e, p) {
   const T = TYPES[e.type];
   let ang = Math.atan2(e.vy, e.vx);
@@ -674,19 +818,19 @@ function drawEnemy(e, p) {
     ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + e.dx * 250, e.y + e.dy * 250); ctx.stroke();
     ctx.lineCap = 'butt';
   }
-  drawGlow(e.x, e.y, e.r * 3.2, T.color, 0.8);
-  drawBody(e.type, e.x, e.y, r, ang, flashing ? '#fff' : T.color);
+  drawGlow(e.x, e.y, e.r * 3.2, T.color, 0.8 * glowK);
+  const lift = drawSolid(e.type, e.x, e.y, r, ang, flashing ? '#ffffff' : T.color);
   if (e.type === 'shooter') {
     const a = Math.atan2(p.y - e.y, p.x - e.x);
     ctx.strokeStyle = e.aiming ? '#fff' : rgba('#d6f3ff', 0.85); ctx.lineWidth = e.aiming ? 5 : 3; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(e.x + Math.cos(a) * e.r * 0.6, e.y + Math.sin(a) * e.r * 0.6); ctx.lineTo(e.x + Math.cos(a) * (e.r + 8), e.y + Math.sin(a) * (e.r + 8)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(e.x + Math.cos(a) * e.r * 0.6, e.y - lift + Math.sin(a) * e.r * 0.6); ctx.lineTo(e.x + Math.cos(a) * (e.r + 8), e.y - lift + Math.sin(a) * (e.r + 8)); ctx.stroke();
     ctx.lineCap = 'butt';
   }
   // Same type as you = lethal: rotating white ring
   if (e.type === p.type && state.mode === 'play') {
     ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 2;
     ctx.setLineDash([5, 5]); ctx.lineDashOffset = -now * 24;
-    ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 8, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(e.x, e.y - lift / 2, e.r + 8, 0, Math.PI * 2); ctx.stroke();
     ctx.setLineDash([]); ctx.lineDashOffset = 0;
   }
 }
@@ -695,7 +839,7 @@ function drawPlayer(p) {
   const T = TYPES[p.type];
   if (p.invuln > 0 && Math.floor(now * 16) % 2 === 0) return;
   const ang = Math.atan2(p.ay, p.ax);
-  drawGlow(p.x, p.y, T.r * 5 + Math.sin(now * 5) * 3, T.color, 1);
+  drawGlow(p.x, p.y, T.r * 5 + Math.sin(now * 5) * 3, T.color, 0.5 + 0.5 * glowK);
   // aim chevron
   const ar = T.r + 14;
   ctx.fillStyle = 'rgba(255,255,255,0.55)';
@@ -704,9 +848,7 @@ function drawPlayer(p) {
   ctx.lineTo(p.x + Math.cos(ang + 0.3) * ar, p.y + Math.sin(ang + 0.3) * ar);
   ctx.lineTo(p.x + Math.cos(ang - 0.3) * ar, p.y + Math.sin(ang - 0.3) * ar);
   ctx.closePath(); ctx.fill();
-  drawBody(p.type, p.x, p.y, T.r * 1.1, ang, T.color);
-  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;
-  shapePath(p.type, p.x, p.y, T.r * 1.1, ang); ctx.stroke();
+  drawSolid(p.type, p.x, p.y, T.r * 1.1, ang, T.color, true);
   if (p.frenzy > 0 || p.dash > 0) {
     ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(p.x, p.y, T.r + 9, 0, Math.PI * 2); ctx.stroke();
@@ -879,25 +1021,19 @@ function drawLegend(cx, y) {
   });
 }
 
-// Drifting shapes behind menus
-const drifters = Array.from({ length: 16 }, (_, i) => ({
-  type: ALL_FORMS[i % 5], x: Math.random(), y: Math.random(),
-  vx: rand(-0.02, 0.02), vy: rand(-0.02, 0.02), a: Math.random() * 6, r: rand(8, 16),
-}));
-function drawDrifters(dt) {
-  for (const d of drifters) {
-    d.x = (d.x + d.vx * dt + 1) % 1; d.y = (d.y + d.vy * dt + 1) % 1; d.a += dt * 0.5;
-    const x = d.x * W, y = d.y * H;
-    drawGlow(x, y, d.r * 3, TYPES[d.type].color, 0.25);
-    ctx.globalAlpha = 0.22; drawBody(d.type, x, y, d.r, d.a, TYPES[d.type].color, false); ctx.globalAlpha = 1;
-  }
-}
+const rain = Array.from({ length: 80 }, () => ({ x: Math.random() * 1400, y: Math.random() * 1400, v: rand(520, 760) }));
 
 function render(dt) {
   const s = state;
+  const ai = s.mode === 'title' ? 0 : actAt(s.elapsed), since = s.elapsed - ACTS[ai].at;
+  const blend = ai > 0 && s.mode !== 'title' ? clamp(since / 3, 0, 1) : 1;
+  glowK = ai > 0 ? ACTS[ai - 1].glow + (ACTS[ai].glow - ACTS[ai - 1].glow) * blend : ACTS[0].glow;
+  ctx.fillStyle = ACTS[ai].fog; ctx.fillRect(0, 0, W, H);
   ctx.save();
-  ctx.drawImage(bgCanvas, 0, 0, W, H);
   if (s.shake > 0) ctx.translate(rand(-s.shake, s.shake) * 0.5, rand(-s.shake, s.shake) * 0.5);
+  if (blend < 1) { ctx.drawImage(bgActs[ai - 1], 0, 0, W, H); ctx.globalAlpha = blend; }
+  ctx.drawImage(bgActs[ai], 0, 0, W, H);
+  ctx.globalAlpha = 1;
 
   if (s.player) {
     const p = s.player;
@@ -930,7 +1066,7 @@ function render(dt) {
   }
   for (const q of s.parts) {
     ctx.globalAlpha = clamp(q.life / q.max, 0, 1);
-    ctx.fillStyle = q.color; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = q.color; ctx.fillRect(q.x - q.r, q.y - q.r, q.r * 2, q.r * 2);   // square bits
   }
   for (const r of s.rings) {
     const k = 1 - r.life / r.max;
@@ -942,6 +1078,21 @@ function render(dt) {
   for (const t of s.texts) { ctx.globalAlpha = clamp(t.life / t.max, 0, 1); text(t.text, t.x, t.y, t.size, t.color, 'center', 800); }
   ctx.globalAlpha = 1;
   ctx.restore();
+
+  // Night: rain and lightning
+  const rainK = ACTS[ai].rain * blend;
+  if (rainK > 0) {
+    ctx.strokeStyle = `rgba(190,240,255,${0.22 * rainK})`; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (const d of rain) {
+      d.y += d.v * dt; d.x -= d.v * 0.25 * dt;
+      if (d.y > H) { d.y = -20; d.x = Math.random() * (W + 100); }
+      if (d.x < -20) d.x += W + 100;
+      ctx.moveTo(d.x, d.y); ctx.lineTo(d.x + 4, d.y - 16);
+    }
+    ctx.stroke();
+  }
+  if (s.lightning > 0) { ctx.fillStyle = `rgba(220,250,255,${s.lightning * 0.45})`; ctx.fillRect(0, 0, W, H); }
 
   if (s.flash > 0) { ctx.fillStyle = rgba(s.flashColor, s.flash * 0.35); ctx.fillRect(0, 0, W, H); }
 
@@ -960,6 +1111,16 @@ function render(dt) {
       if (b.hint) text(b.hint, W / 2, y + 74, 13, UI.faint, 'center', 600);
       ctx.globalAlpha = 1;
     }
+    if (s.actBanner) {
+      const b = s.actBanner, a = Math.min(1, (b.max - b.t) / 0.4, b.t / 0.6);
+      ctx.globalAlpha = clamp(a, 0, 1);
+      const y = A.y0 + 46;
+      text(b.name, W / 2, y, 22, '#ffffff', 'center', 900, 8);
+      ctx.fillStyle = 'rgba(255,255,255,0.6)';
+      ctx.fillRect(W / 2 - 150, y - 1, 40, 2); ctx.fillRect(W / 2 + 110, y - 1, 40, 2);
+      text(b.name === 'DUSK' ? 'the light is going' : 'only the brave see dawn', W / 2, y + 24, 12, 'rgba(255,255,255,0.7)', 'center', 600, 2);
+      ctx.globalAlpha = 1;
+    }
     if (s.paused) {
       ctx.fillStyle = 'rgba(5,6,12,0.7)'; ctx.fillRect(0, 0, W, H);
       text('PAUSED', W / 2, H / 2 - 16, 40, UI.text, 'center', 900, 4);
@@ -969,8 +1130,7 @@ function render(dt) {
   }
 
   // Menus
-  drawDrifters(dt);
-  ctx.fillStyle = 'rgba(5,6,12,0.62)'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = s.mode === 'title' ? 'rgba(14,10,34,0.5)' : 'rgba(8,6,20,0.66)'; ctx.fillRect(0, 0, W, H);
   const touchUI = inputMode === 'touch';
   if (s.mode === 'title') {
     menuFrame(700);
@@ -1006,7 +1166,7 @@ function render(dt) {
     text('SCORE', W / 2, 150, 12, UI.dim, 'center', 800, 3);
     text(String(s.score), W / 2, 192, 56, UI.text, 'center', 900);
     text(s.newBest ? 'NEW BEST' : `Best ${s.best}`, W / 2, 232, 13, s.newBest ? UI.gold : UI.dim, 'center', 800, s.newBest ? 3 : 0);
-    text(`${Math.floor(s.elapsed)}s  ·  ${s.swaps} swap${s.swaps === 1 ? '' : 's'}  ·  peak x${s.maxMult}`, W / 2, 258, 13, UI.dim, 'center', 600);
+    text(`${Math.floor(s.elapsed)}s  ·  ${s.swaps} swap${s.swaps === 1 ? '' : 's'}  ·  peak x${s.maxMult}  ·  ${ACTS[actAt(s.elapsed)].label[0] + ACTS[actAt(s.elapsed)].label.slice(1).toLowerCase()}`, W / 2, 258, 13, UI.dim, 'center', 600);
     ALL_FORMS.forEach((f, i) => {
       ctx.globalAlpha = s.forms.has(f) ? 1 : 0.2;
       drawBody(f, W / 2 - 60 + i * 30, 300, 9, -Math.PI / 2, TYPES[f].color, false);
