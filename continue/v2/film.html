@@ -81,7 +81,7 @@ function overlay(t){
   if(t>160.5&&t<CONT){const cd=9-Math.floor(t-160.5);L.save();L.globalAlpha=Math.min(1,(t-160.5)*3);box(102,22,180,50,'rgba(8,8,16,.82)','#ffd23f');txt('INSERT COIN',LW/2,28,'#ffd23f',2,'c',false);txt('TO CONTINUE',LW/2,46,'#fff',1,'c',false);txt(String(Math.max(1,cd)),LW/2,55,cd<=4?'#ff5a5a':'#fff',2,'c',false);L.restore()}
   if(t>=CONT&&t<CONT+.2){L.fillStyle='rgba(255,255,255,.9)';L.fillRect(0,0,LW,LH)}
   if(t>=CONT+.2&&t<CONT+4){const f=Math.floor(t*8)%2;txt('CONTINUE!',LW/2,36,f?'#ffd23f':'#ffffff',3,'c');txt('PLAYER 1 + PLAYER 2',LW/2,64,'#ff9fd0',1,'c')}
-  const CARDS=[[187.3,191.8,'2024: STARTED AGAIN. SMALLER. HOME BY 6.'],[192.3,196.8,'2038: MAYA GRADUATES.'],[197.3,201.8,'2047: PLAYER 3 HAS JOINED - JUNE']];
+  const CARDS=[[187.3,191.8,'2024: STARTED AGAIN. SMALLER.'],[192.3,196.8,'2038: MAYA GRADUATES.'],[197.3,201.8,'2047: PLAYER 3 HAS JOINED - JUNE']];
   for(const [a,b,sx] of CARDS)if(t>a&&t<b){const al=Math.min(1,(t-a)*4,(b-t)*4);L.save();L.globalAlpha=al;box(Math.round(LW/2-tw(sx)/2-6),186,tw(sx)+12,14,'rgba(8,8,16,.82)','#ff9fd0');txt(sx,LW/2,190,'#fff',1,'c',false);L.restore()}
   if(t>220&&t<234){const out=1-sm(233.2,234,t);const L5=[[220.8,'IT IS NEVER A STRAIGHT LINE TO SUCCESS.','#ffffff',1,26],[223.6,'IT IS ABOUT THE JOURNEY ALONG THE WAY.','#ffffff',1,40],[226.4,'AND THE MOMENTS...','#ffe9b0',1,58],[228.4,'THAT BECOME...','#ffe9b0',1,72],[230.2,'MEMORIES','#ffd23f',3,90]];
     L.save();for(const [a2,line,col,sc,y] of L5){if(t<a2)continue;L.globalAlpha=sm(a2,a2+1.1,t)*out;txt(line,LW/2,y,col,sc,'c')}L.restore()}

@@ -40,7 +40,7 @@ The structure follows two charts: *A Day in the Life of an Entrepreneur* (the ov
 | 2019 | $40M tower. Declines Dad's call. Misses Maya's first recital: the empty RESERVED seat. |
 | 2020 | Collapse → GAME OVER → Dad's last voicemail → *"I never called back."* |
 | 2020 | Grave in the rain. Maya under a yellow umbrella. The quarter. **INSERT COIN TO CONTINUE.** |
-| 2023–2052 | Second chance: front row at the recital, home by 6, *Player 3*. Old man buys lemonade from his granddaughter and says Dad's line. |
+| 2023–2052 | Second chance: front row at the recital, graduation, *Player 3*. Old man buys lemonade from his granddaughter and says Dad's line. |
 | End | The whole life as one chart. Final score: *Calls returned: every one.* |
 
 ## CONTINUE? v2 (current): every shot is AI video
