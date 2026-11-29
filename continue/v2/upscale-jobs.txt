@@ -40,3 +40,4 @@
 04 82094f64-c391-4d61-8ad5-029d6d7b6b61 (Dad arrives in shot)
 32 28b3feb1-f5e0-4ff3-866b-ec089f27f4eb (walks right)
 33 ea76c6e8-78d6-4cd4-9be6-dcb5477eabbb (arrives at June's stand)
+30 cac287dd-a62f-4384-a28c-ab35d076420c (age-52 graduation)
