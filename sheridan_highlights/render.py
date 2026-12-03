@@ -117,7 +117,7 @@ def render(clip, words, audio_path, out):
         fade_all = 1 - ease((t - (dur - 0.5)) / 0.5)
         # header
         ha = int(255 * ease(t / 0.6) * fade_all)
-        text_center(d, 150, "HEARTLAND LEADERSHIP  ·  2022", F_SMALL, AMBER + (ha,), spacing=4)
+        text_center(d, 150, "HEART OF A LEADER  ·  2022", F_SMALL, AMBER + (ha,), spacing=4)
         # title: big centered during intro, then moves up & shrinks
         p = ease((t - INTRO + 0.2) / 0.6)
         scale = 1 - 0.45 * p
