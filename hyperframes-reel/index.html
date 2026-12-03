@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <link rel="stylesheet" href="assets/fonts.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/captions.js"></script>
+    <style>
+      :root {
+        --cream: #fbf3e4;
+        --gold: #f4c679;
+        --gold-deep: #e0a24a;
+        --serif: "Playfair Display", serif;
+        --sans: "Inter", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: var(--sans); }
+
+      /* legibility scrim: darkens top for the wordmark and a soft band behind captions */
+      #scrim {
+        position: absolute; inset: 0;
+        background:
+          radial-gradient(ellipse 90% 20% at 50% 62.5%, rgba(8,6,16,0.62) 0%, rgba(8,6,16,0.32) 55%, rgba(8,6,16,0) 100%),
+          linear-gradient(180deg, rgba(8,6,16,0.55) 0%, rgba(8,6,16,0) 22%, rgba(8,6,16,0) 78%, rgba(8,6,16,0.35) 100%);
+      }
+
+      /* top wordmark */
+      #wordmark { position: absolute; top: 250px; left: 0; width: 100%; text-align: center; opacity: 0; }
+      #wordmark .wm { font: 600 26px var(--sans); letter-spacing: 0.42em; color: rgba(251,243,228,0.88); padding-left: 0.42em; }
+      #wordmark .wm b { font: italic 700 32px var(--serif); letter-spacing: 0.02em; color: var(--gold); text-transform: none; }
+      #wordmark .rule { width: 120px; height: 2px; margin: 18px auto 0; background: var(--gold); transform-origin: 50% 50%; }
+
+      /* captions */
+      #captions { position: absolute; left: 70px; width: 940px; top: 1200px; }
+      .block {
+        position: absolute; left: 0; width: 940px; top: 0;
+        transform: translateY(-50%);
+        display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline;
+        column-gap: 22px; row-gap: 2px; text-align: center; opacity: 0;
+      }
+      .w {
+        display: inline-block; color: var(--cream);
+        font: 800 84px/1.12 var(--sans); letter-spacing: -0.02em;
+        text-shadow: 0 3px 18px rgba(0,0,0,0.55), 0 1px 3px rgba(0,0,0,0.5);
+        will-change: transform, opacity, filter;
+      }
+      .w.k {
+        font: italic 800 112px/1.0 var(--serif); letter-spacing: -0.01em; color: var(--gold);
+        text-shadow: 0 0 28px rgba(244,198,121,0.35), 0 3px 18px rgba(0,0,0,0.6);
+        padding: 0 4px;
+      }
+      .w { position: relative; }
+      .w .ul { position: absolute; left: 0; right: 0; bottom: 4px; height: 5px; border-radius: 3px; background: var(--gold); transform: scaleX(0); transform-origin: 0 50%; }
+
+      /* title / end lockup */
+      .lockup { position: absolute; left: 0; width: 100%; top: 960px; transform: translateY(-50%); text-align: center; opacity: 0; }
+      .lockup .pre { font: italic 700 110px/1 var(--serif); color: var(--cream); text-shadow: 0 4px 24px rgba(0,0,0,0.6); }
+      .lockup .main { font: 900 150px/0.95 var(--sans); color: var(--cream); letter-spacing: 0.01em; margin-top: 18px; text-shadow: 0 6px 30px rgba(0,0,0,0.6); }
+      .lockup .main .hope { color: var(--gold); display: block; }
+      .lockup .rule { width: 520px; height: 3px; margin: 40px auto 0; background: linear-gradient(90deg, rgba(244,198,121,0), var(--gold), rgba(244,198,121,0)); }
+      .lockup .post { font: 600 34px var(--sans); letter-spacing: 0.5em; padding-left: 0.5em; color: rgba(251,243,228,0.9); margin-top: 36px; }
+      #endcard .post { font: italic 700 68px var(--serif); letter-spacing: 0; padding-left: 0; color: var(--cream); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="178.5" data-fps="30" data-width="1080" data-height="1920">
+      <div id="scrim" class="clip" data-start="0" data-duration="178.5" data-track-index="0"></div>
+
+      <div id="wordmark" class="clip" data-start="0" data-duration="178.5" data-track-index="1">
+        <div class="wm">BECOMING A <b>Hope</b> DEALER</div>
+        <div class="rule"></div>
+      </div>
+
+      <div id="title" class="lockup clip" data-start="0" data-duration="178.5" data-track-index="2">
+        <div class="pre">Becoming a</div>
+        <div class="main"><span class="hope">HOPE</span>DEALER</div>
+        <div class="rule"></div>
+        <div class="post">INTRODUCTION</div>
+      </div>
+
+      <div id="captions" class="clip" data-start="0" data-duration="178.5" data-track-index="3"></div>
+
+      <div id="endcard" class="lockup clip" data-start="0" data-duration="178.5" data-track-index="4">
+        <div class="pre">Becoming a</div>
+        <div class="main"><span class="hope">HOPE</span>DEALER</div>
+        <div class="rule"></div>
+        <div class="post">More stories to come</div>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const C = window.CAPTIONS;
+      const tl = gsap.timeline({ paused: true });
+      const T_END = C.audioDur;           // voice ends
+      const FIRST = C.firstCap;           // first caption block
+
+      /* ---------- title card ---------- */
+      const ti = "#title";
+      tl.set(ti, { opacity: 1 }, 0);
+      tl.fromTo(ti + " .pre", { opacity: 0, y: 40, filter: "blur(14px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.8, ease: "power3.out" }, 0.0);
+      tl.fromTo(ti + " .main", { opacity: 0, scale: 1.18, filter: "blur(18px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 1.1, ease: "expo.out" }, 0.25);
+      tl.fromTo(ti + " .rule", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power2.inOut" }, 0.9);
+      tl.fromTo(ti + " .post", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 1.2);
+      tl.to(ti, { opacity: 0, y: -40, filter: "blur(12px)", duration: 0.45, ease: "power2.in" }, FIRST - 0.45);
+
+      /* ---------- wordmark ---------- */
+      tl.fromTo("#wordmark", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" }, FIRST);
+      tl.fromTo("#wordmark .rule", { scaleX: 0 }, { scaleX: 1, duration: 1.0, ease: "power2.inOut" }, FIRST + 0.2);
+      tl.to("#wordmark", { opacity: 0, duration: 0.6 }, T_END - 0.9);
+
+      /* ---------- captions ---------- */
+      const stage = document.getElementById("captions");
+      C.blocks.forEach((b, bi) => {
+        const el = document.createElement("div");
+        el.className = "block";
+        const spans = b.w.map((w) => {
+          const s = document.createElement("span");
+          s.className = "w" + (w.k ? " k" : "");
+          s.textContent = w.t;
+          if (!w.k) { const u = document.createElement("i"); u.className = "ul"; s.appendChild(u); }
+          el.appendChild(s);
+          return s;
+        });
+        stage.appendChild(el);
+
+        const next = bi + 1 < C.blocks.length ? C.blocks[bi + 1].s : T_END;
+        const out = Math.min(b.e, next - 0.02) - 0.22;   // exit finishes before next block
+
+        tl.set(el, { opacity: 1 }, b.s);
+        // all words sit faintly, then light up as spoken
+        spans.forEach((s) => tl.set(s, { opacity: 0, y: 26, filter: "blur(10px)" }, Math.max(0, b.s - 0.01)));
+        spans.forEach((s, i) => {
+          tl.to(s, { opacity: 0.32, y: 10, filter: "blur(3px)", duration: 0.22, ease: "power2.out" }, b.s);
+          const w = b.w[i];
+          if (w.k) {
+            tl.fromTo(s, { scale: 0.82 }, { scale: 1, opacity: 1, y: 0, filter: "blur(0px)", duration: 0.5, ease: "back.out(1.7)" }, w.s - 0.04);
+          } else {
+            tl.to(s, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.28, ease: "power3.out" }, w.s - 0.04);
+          }
+        });
+        // gold underline sweeps under the active word (sans words only)
+        b.w.forEach((w, i) => {
+          if (w.k) return;
+          const u = spans[i].querySelector(".ul");
+          tl.fromTo(u, { scaleX: 0, opacity: 1 }, { scaleX: 1, duration: Math.max(0.12, w.e - w.s), ease: "none" }, w.s - 0.04);
+          tl.to(u, { opacity: 0, duration: 0.08 }, w.e - 0.02);
+        });
+        tl.to(spans, { opacity: 0, y: -18, filter: "blur(8px)", duration: 0.22, ease: "power2.in", stagger: 0.015 }, out);
+        tl.set(el, { opacity: 0 }, out + 0.3);
+      });
+
+      /* ---------- end card ---------- */
+      const ec = "#endcard";
+      tl.set(ec, { opacity: 1 }, T_END - 0.2);
+      tl.fromTo(ec + " .pre", { opacity: 0, y: 40, filter: "blur(14px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.8, ease: "power3.out" }, T_END - 0.2);
+      tl.fromTo(ec + " .main", { opacity: 0, scale: 1.18, filter: "blur(18px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 1.1, ease: "expo.out" }, T_END);
+      tl.fromTo(ec + " .rule", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power2.inOut" }, T_END + 0.6);
+      tl.fromTo(ec + " .post", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.7, ease: "power2.out" }, T_END + 0.9);
+
+      tl.to({}, { duration: 178.5 }, 0);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
