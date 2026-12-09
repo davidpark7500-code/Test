@@ -234,33 +234,33 @@ const DRAW = {
   },
 
   cta(s, lt, i) {
-    eyebrow(s.eyebrow, 330, s, lt, 0.1, 'center', W / 2);
-    arrive(lt, 0.25, () => text(s.title, W / 2, 470, { size: 84, family: SERIF, color: '#fff', align: 'center', maxW: 940, lh: 1.05 }));
+    eyebrow(s.eyebrow, 245, s, lt, 0.1, 'center', W / 2);
+    arrive(lt, 0.25, () => text(s.title, W / 2, 370, { size: 84, family: SERIF, color: '#fff', align: 'center', maxW: 940, lh: 1.05 }));
     // family photo with a slow push-in
     arrive(lt, 0.45, () => {
-      const x = 80, y = 515, w = 920, h = 700, z = 1 + 0.06 * clamp(lt / lens[i]);
+      const x = 80, y = 410, w = 920, h = 945, z = 1 + 0.04 * clamp(lt / lens[i]);
       ctx.save(); card(x, y, w, h, 36, COL.navy); rrect(x, y, w, h, 36); ctx.clip();
       if (photoImg) { const iw = photoImg.width, ih = photoImg.height, sc = Math.max(w / iw, h / ih) * z;
-        ctx.drawImage(photoImg, x + (w - iw * sc) / 2, y + (h - ih * sc) * 0.15, iw * sc, ih * sc); }
+        ctx.drawImage(photoImg, x + (w - iw * sc) / 2, y + (h - ih * sc) * 0.3, iw * sc, ih * sc); }
       ctx.restore();
       rrect(x, y, w, h, 36); ctx.strokeStyle = COL.amber; ctx.lineWidth = 4; ctx.stroke();
     }, 50, 0.8);
     const uc = cueAt(i, s.urlCue);
     arrive(lt, uc, () => {
-      card(80, 1245, 920, 360, 40, COL.card);
-      if (qrImg) { ctx.drawImage(qrImg, 120, 1275, 205, 205); }
-      text('SCAN OR VISIT', 365, 1320, { size: 30, color: COL.blue, weight: 700, ls: 4 });
-      const nh = text(s.names, 365, 1385, { size: 50, family: SERIF, color: COL.navy, maxW: 600, lh: 1.05 });
-      text(s.phone, 365, 1385 + nh + 8, { size: 40, color: COL.soft });
+      card(80, 1385, 920, 360, 40, COL.card);
+      if (qrImg) { ctx.drawImage(qrImg, 120, 1415, 205, 205); }
+      text('SCAN OR VISIT', 365, 1460, { size: 30, color: COL.blue, weight: 700, ls: 4 });
+      const nh = text(s.names, 365, 1525, { size: 50, family: SERIF, color: COL.navy, maxW: 600, lh: 1.05 });
+      text(s.phone, 365, 1525 + nh + 8, { size: 40, color: COL.soft });
       // web address: navy band, colour-split words (edit the parts in content.js)
-      card(110, 1500, 860, 82, 41, COL.navy);
+      card(110, 1640, 860, 82, 41, COL.navy);
       const UC = { amber: COL.amber, white: '#FFFFFF', light: '#D5DCF0' }, us = 62;
       ctx.save(); ctx.textBaseline = 'alphabetic';
       const ws = s.url.map(([t, c, k = 1]) => { ctx.font = font(us * k, SERIF, 400); return ctx.measureText(t).width; });
       let ux = W / 2 - ws.reduce((a, b) => a + b, 0) / 2;
-      s.url.forEach(([t, c, k = 1], j) => { ctx.font = font(us * k, SERIF, 400); ctx.fillStyle = UC[c] || c; ctx.fillText(t, ux, 1559); ux += ws[j]; });
+      s.url.forEach(([t, c, k = 1], j) => { ctx.font = font(us * k, SERIF, 400); ctx.fillStyle = UC[c] || c; ctx.fillText(t, ux, 1699); ux += ws[j]; });
       ctx.restore();
-      const sw = clamp((lt - uc - 0.4) / 0.7); ctx.fillStyle = COL.amber; ctx.fillRect(W / 2 - 300, 1592, 600 * easeOut(sw), 4);
+      const sw = clamp((lt - uc - 0.4) / 0.7); ctx.fillStyle = COL.amber; ctx.fillRect(W / 2 - 300, 1732, 600 * easeOut(sw), 4);
     }, 60, 0.7);
   },
 };
