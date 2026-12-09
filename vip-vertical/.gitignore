@@ -1,0 +1,3 @@
+build/*
+!build/vip-vertical.mp4
+!build/vip-vertical.html
