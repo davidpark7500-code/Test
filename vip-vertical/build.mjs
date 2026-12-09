@@ -40,7 +40,7 @@ body.render canvas{height:1920px;width:1080px;border-radius:0}
 <canvas id="c" width="1080" height="1920" aria-label="Longevity VIP vertical video"></canvas>
 <div class="bar"><button id="play">▶ Play</button><input id="seek" type="range" min="0" step="0.01" value="0" aria-label="Seek"><span id="time"></span></div>
 <div class="note">Space plays or pauses; arrows step 1 s.</div></div>
-<script>window.VO_DURS=${JSON.stringify(durs)};window.QR_SRC='data:image/png;base64,${b64('assets/qr.png')}';window.VO_SRC='data:audio/mpeg;base64,${fs.readFileSync(path.join(B, 'vo.mp3')).toString('base64')}';</script>
+<script>window.VO_DURS=${JSON.stringify(durs)};window.QR_SRC='data:image/png;base64,${b64('assets/qr.png')}';window.MUSIC_SRC='data:audio/mpeg;base64,${b64('assets/music/music-a.mp3')}';window.PHOTO_SRC='data:image/jpeg;base64,${b64('assets/family.jpg')}';window.VO_SRC='data:audio/mpeg;base64,${fs.readFileSync(path.join(B, 'vo.mp3')).toString('base64')}';</script>
 <script>${rd('src/content.js')}</script>
 <script>${rd('src/engine.js')}</script>
 <script>${rd('src/audio.js')}</script>
@@ -54,9 +54,9 @@ let t = 0, playing = false, ac = null, mus = null, vo = null, srcs = [], t0 = 0,
 function draw() { E.render(t); seek.value = t; tm.textContent = mmss(t) + ' / ' + mmss(E.DUR); }
 async function play() {
   if (!ac) ac = new AudioContext();
-  if (!mus) { pb.textContent = '…'; mus = await window.AUDIO.renderAudio(); vo = await ac.decodeAudioData(await (await fetch(window.VO_SRC)).arrayBuffer()); }
+  if (!mus) { pb.textContent = '…'; mus = await ac.decodeAudioData(await (await fetch(window.MUSIC_SRC)).arrayBuffer()); vo = await ac.decodeAudioData(await (await fetch(window.VO_SRC)).arrayBuffer()); }
   if (t >= E.DUR - 0.05) t = 0;
-  const g = ac.createGain(); g.gain.value = 0.32; g.connect(ac.destination);
+  const g = ac.createGain(); g.gain.value = 0.3; g.connect(ac.destination);
   srcs = [[mus, g], [vo, ac.destination]].map(([b, dst]) => { const s = ac.createBufferSource(); s.buffer = b; s.connect(dst); s.start(0, t); return s; });
   off = t; t0 = ac.currentTime; playing = true; pb.textContent = '❚❚ Pause'; loop();
 }

@@ -27,7 +27,7 @@ const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const easeOut = x => 1 - Math.pow(1 - clamp(x), 3);
 const easeBack = x => { x = clamp(x); const c = 1.5; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
 const prog = (lt, t0, d = 0.6) => clamp((lt - t0) / d);
-let ctx, qrImg;
+let ctx, qrImg, photoImg;
 
 function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
 function card(x, y, w, h, r, fill, shadow = true) {
@@ -235,23 +235,25 @@ const DRAW = {
 
   cta(s, lt, i) {
     eyebrow(s.eyebrow, 330, s, lt, 0.1, 'center', W / 2);
-    arrive(lt, 0.25, () => text(s.title, W / 2, 450, { size: 100, family: SERIF, color: '#fff', align: 'center', maxW: 900, lh: 1.05 }));
-    // 100 dots = 100 founding spots
-    for (let r = 0; r < 10; r++) for (let c = 0; c < 10; c++) {
-      const k = r * 10 + c, t0 = 0.5 + (r + c) * 0.035, x = W / 2 - 4.5 * 44 + c * 44, y = 700 + r * 40;
-      const p = prog(lt, t0, 0.35); if (p <= 0) continue;
-      ctx.beginPath(); ctx.arc(x, y, 9 * easeBack(p), 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(242,176,69,${0.55 + 0.45 * Math.max(0, Math.sin(lt * 2.2 - (r + c) * 0.35))})`; ctx.fill();
-    }
+    arrive(lt, 0.25, () => text(s.title, W / 2, 470, { size: 84, family: SERIF, color: '#fff', align: 'center', maxW: 940, lh: 1.05 }));
+    // family photo with a slow push-in
+    arrive(lt, 0.45, () => {
+      const x = 80, y = 515, w = 920, h = 700, z = 1 + 0.06 * clamp(lt / lens[i]);
+      ctx.save(); card(x, y, w, h, 36, COL.navy); rrect(x, y, w, h, 36); ctx.clip();
+      if (photoImg) { const iw = photoImg.width, ih = photoImg.height, sc = Math.max(w / iw, h / ih) * z;
+        ctx.drawImage(photoImg, x + (w - iw * sc) / 2, y + (h - ih * sc) * 0.15, iw * sc, ih * sc); }
+      ctx.restore();
+      rrect(x, y, w, h, 36); ctx.strokeStyle = COL.amber; ctx.lineWidth = 4; ctx.stroke();
+    }, 50, 0.8);
     const uc = cueAt(i, s.urlCue);
     arrive(lt, uc, () => {
-      card(80, 1150, 920, 440, 40, COL.card);
-      if (qrImg) { ctx.drawImage(qrImg, 120, 1190, 250, 250); }
-      text('SCAN OR VISIT', 410, 1240, { size: 30, color: COL.blue, weight: 700, ls: 4 });
-      const nh = text(s.names, 410, 1305, { size: 50, family: SERIF, color: COL.navy, maxW: 540, lh: 1.05 });
-      text(s.phone, 410, 1305 + nh + 8, { size: 40, color: COL.soft });
-      text(s.url, W / 2, 1530, { size: 52, weight: 700, color: COL.blue, align: 'center' });
-      const sw = clamp((lt - uc - 0.4) / 0.7); ctx.fillStyle = COL.amber; ctx.fillRect(W / 2 - 330, 1550, 660 * easeOut(sw), 6);
+      card(80, 1245, 920, 360, 40, COL.card);
+      if (qrImg) { ctx.drawImage(qrImg, 120, 1275, 205, 205); }
+      text('SCAN OR VISIT', 365, 1320, { size: 30, color: COL.blue, weight: 700, ls: 4 });
+      const nh = text(s.names, 365, 1385, { size: 50, family: SERIF, color: COL.navy, maxW: 600, lh: 1.05 });
+      text(s.phone, 365, 1385 + nh + 8, { size: 40, color: COL.soft });
+      text(s.url, W / 2, 1550, { size: 52, weight: 700, color: COL.blue, align: 'center' });
+      const sw = clamp((lt - uc - 0.4) / 0.7); ctx.fillStyle = COL.amber; ctx.fillRect(W / 2 - 330, 1570, 660 * easeOut(sw), 6);
     }, 60, 0.7);
   },
 };
@@ -307,6 +309,7 @@ window.ENGINE = {
   async ready() {
     await document.fonts.load(`400 80px 'DM Serif Display'`); await document.fonts.load(`700 40px 'Carlito'`); await document.fonts.load(`400 40px 'Carlito'`);
     if (window.QR_SRC) { qrImg = new Image(); qrImg.src = window.QR_SRC; await qrImg.decode(); }
+    if (window.PHOTO_SRC) { photoImg = new Image(); photoImg.src = window.PHOTO_SRC; await photoImg.decode(); }
   },
   render,
 };

@@ -19,6 +19,7 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ?
 const PAGE = 'file://' + path.join(B, 'vip-vertical.html') + '?render';
 const FF = process.env.FFMPEG || 'ffmpeg';
 const scale = parseFloat(arg('scale', '1'));
+const MUSIC = arg('music', 'music-a.mp3'); // a file in assets/music
 const run = (cmd, args) => new Promise((res, rej) => { const p = spawn(cmd, args, { stdio: ['ignore', 'ignore', 'inherit'] }); p.on('close', c => c ? rej(new Error(cmd + ' exited ' + c)) : res()); });
 
 async function openPage(browser) {
@@ -69,8 +70,8 @@ await audioP; await browser.close();
 
 fs.writeFileSync(path.join(tmp, 'list.txt'), [...Array(workers).keys()].filter(w => fs.existsSync(path.join(tmp, `seg${w}.mp4`))).map(w => `file 'seg${w}.mp4'`).join('\n'));
 const out = path.join(B, from === 0 && to === DUR ? 'vip-vertical.mp4' : `section-${from}-${to}.mp4`);
-await run(FF, ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(tmp, 'list.txt'), '-ss', String(from), '-t', String(to - from), '-i', path.join(tmp, 'audio.wav'), '-ss', String(from), '-t', String(to - from), '-i', path.join(B, 'vo.wav'),
-  '-filter_complex', '[1:a]volume=0.30,aresample=48000[m];[2:a]aresample=48000,volume=1.0[v];[m][v]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[a]',
+await run(FF, ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(tmp, 'list.txt'), '-ss', String(from), '-t', String(to - from), '-i', path.join(D, 'assets/music', MUSIC), '-ss', String(from), '-t', String(to - from), '-i', path.join(B, 'vo.wav'),
+  '-filter_complex', `[1:a]atrim=${from}:${to},asetpts=PTS-STARTPTS,aresample=48000,volume=0.42,afade=t=out:st=${(to - from - 2.5).toFixed(2)}:d=2.5[m];[2:a]aresample=48000,asplit=2[v][sc];[m][sc]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=350[md];[md][v]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[a]`,
   '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', '-movflags', '+faststart', out]);
 
 // contact sheets: one tile per second, 30 tiles per sheet
