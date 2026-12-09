@@ -1,6 +1,6 @@
 # Image brief template
 
-Fill this from `brand.md` and the mood-board read, then send it to whatever image tool is connected (an image-generation MCP, Codex, a pay-per-image API). Generate 3–4 variations per shot. Download results right away; some services don't keep files.
+Fill this from `brand.md` and the mood-board read, then send it to Nano Banana 3 on Higgsfield (default) or Codex (see SKILL.md Stage 5 for when to use which). Generate 3–4 variations per shot. Download results right away; some services don't keep files.
 
 ```
 SUBJECT: [what's in frame: real product, place or people for this business]
@@ -14,6 +14,10 @@ ASPECT: [4:5 social / 16:9 hero / 1:1]
 AVOID: text, letters, logos, watermarks; smiling stock people at laptops; plastic CGI sheen;
        perfectly symmetrical arrangements; [any ban-list items relevant to imagery]
 ```
+
+Tool settings:
+- **Nano Banana 3**: model `nano_banana_3`; attach mood-board images as `image_references`; `resolution` 2k for drafts and 4k for finals; `batch_size` 3–4; `background: transparent` + PNG for product cut-outs; `output_format: svg` for logo concept drafts only. Estimate the cost first.
+- **Codex**: paste the brief as-is and ask it to save the outputs to `design/images/` with descriptive filenames.
 
 Rules:
 - **No words in images.** Add type afterwards in the real brand font.

@@ -46,7 +46,12 @@ Exactly two families: a **display font with personality** for headings (the bran
 
 **Logo:** ask for 3–5 logos they like the *style* of (Logo System, logosystem.co, sorts by style). Produce **9 concepts** across at least three types: wordmark, symbol plus wordmark, and monogram/badge. Build them as clean SVG using the brand fonts and palette. Test each at 16px, 32px and 512px, in one colour, and reversed. If the `anthropic-skills:logo-design` skill is available, use it for construction and the file set.
 
-**Photos and illustrations:** Claude doesn't make raster images itself. Use whatever image tool is connected (an image-generation MCP, Codex, a pay-per-image API). Write the brief from `references/image-brief.md`: exact hex codes, the mood-board findings, lighting, composition, and **no text in images**. Add text afterwards in the real brand font. Never paste API keys into chat. Have the user paste them into a local env file you open for them.
+**Photos and illustrations:** Claude doesn't make raster images itself. Use one of these two tools, in this order:
+
+1. **Nano Banana 3 via Higgsfield** (default): `generate_image` with model `nano_banana_3`. Pass the mood-board images as `image_references` (max 14). Use `resolution` 2k for drafts and 4k for finals, `batch_size` 3–4 for variations, and `background: transparent` with PNG for cut-outs. For logo *concepts*, `output_format: svg` gives vector drafts; rebuild the chosen one by hand as clean SVG before delivery. It uses Higgsfield credits, so run `estimate_image_cost` and tell the user the cost before a batch.
+2. **Codex** (alternative): use it when the user asks for Codex, wants images billed to their ChatGPT subscription instead of credits, or Higgsfield isn't connected. It needs the Codex desktop app or CLI on the user's machine, signed in with ChatGPT. Hand it the same brief and have it save images into the project folder. If Codex isn't installed in the current environment, say so and fall back to Nano Banana 3, or ask the user to run it locally.
+
+Write the brief from `references/image-brief.md`: exact hex codes, the mood-board findings, lighting, composition, and **no text in images**. Add text afterwards in the real brand font. Never paste API keys into chat. Have the user paste them into a local env file you open for them.
 
 ## Stage 6: Put it in place
 
