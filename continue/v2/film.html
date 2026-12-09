@@ -14,12 +14,17 @@ const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lerp=(a,b,k)=>a+(b-a)*k,ease=
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 /* ---------- EDIT DECISION LIST (anchored to the score: coin goes in at 170.0s, where the music swells) ---------- */
+/* SOCIAL BRANDING: film.html?handle=@name&site=example.com&by=FIRST%20LAST adds a corner handle and an end card.
+   Without parameters the screening cut is unchanged. */
+// a real at-sign for social handles ('@' in this font is the heart used in the top bar)
+FONT['§']='.###. #...# #.### #.#.# #.### #.... .####'.split(' ').map(r=>[...r].reduce((v,c)=>v*2+(c==='#'?1:0),0));
+const Q=new URLSearchParams(location.search),BRAND={handle:(Q.get('handle')||'').toUpperCase().replace(/@/g,'§'),site:(Q.get('site')||'').toUpperCase(),by:(Q.get('by')||'').toUpperCase()},SOCIAL=!!BRAND.handle;
 const SHOTS=[['01',8],['02',5],['03',2,{in:2.2}],['04',5.15],['05',8.05],['06',6],
  ['07',5],['08',5],['09',5],['10',6],['11i',2.48],['11',2.52,{in:2.28}],['12',6],['13',5],
  ['14',6],['15',5],['16',6],['17',5],
  ['18',6],['19',5],['BLACK',4],['20',8],['21',8],['22',8],['BLACK',5.5],
  ['23',6],['24',7.3],['06',6,{grade:'memory'}],['25',13],
- ['26',6],['27b',11],['29',5],['30',5],['31',5],['32',6.16],['33',5.16],['34',6.68],['35',14],['BLACK',16]];
+ ['26',6],['27b',11],['29',5],['30',5],['31',5],['32',6.16],['33',5.16],['34',6.68],['35',14],['BLACK',16]].concat(SOCIAL?[['BLACK',5]]:[]);
 const EDL=[];{let t=0;for(const [id,d,o] of SHOTS){EDL.push(Object.assign({id,t0:+t.toFixed(3),d},o||{}));t+=d}}
 const TOTAL=EDL.reduce((a,s)=>a+s.d,0);
 const CONT=170.0,VM_AT=109.6;
@@ -86,13 +91,17 @@ function overlay(t){
   if(t>220&&t<234){const out=1-sm(233.2,234,t);const L5=[[220.8,'IT IS NEVER A STRAIGHT LINE TO SUCCESS.','#ffffff',1,26],[223.6,'IT IS ABOUT THE JOURNEY ALONG THE WAY.','#ffffff',1,40],[226.4,'AND THE MOMENTS...','#ffe9b0',1,58],[228.4,'THAT BECOME...','#ffe9b0',1,72],[230.2,'MEMORIES','#ffd23f',3,90]];
     L.save();for(const [a2,line,col,sc,y] of L5){if(t<a2)continue;L.globalAlpha=sm(a2,a2+1.1,t)*out;txt(line,LW/2,y,col,sc,'c')}L.restore()}
   // final score
-  if(s.id==='BLACK'&&t>=234){L.fillStyle='#000';L.fillRect(0,0,LW,LH);txt('FINAL SCORE',LW/2,16,'#ffd23f',2,'c');
+  if(s.id==='BLACK'&&t>=234&&t<250){L.fillStyle='#000';L.fillRect(0,0,LW,LH);txt('FINAL SCORE',LW/2,16,'#ffd23f',2,'c');
     const S=[['MONEY MADE','$50,000,000'],['MONEY LOST','$40,000,000'],['COMPANIES BUILT','2'],['RECITALS MISSED','1'],['RECITALS ATTENDED','14'],['CALLS RETURNED','EVERY CALL BUT ONE']];
     S.forEach(([kk,v],i)=>{if(lt<1.2+i*1.3)return;const y=46+i*13,col=i===5?'#7ed957':i===3?'#ff6b6b':'#fff';txt(kk,64,y,col,1,'l',false);txt(v,320,y,col,1,'r',false);L.fillStyle='#555';for(let x=64+tw(kk)+4;x<320-tw(v)-4;x+=4)L.fillRect(x,y+6,1,1)});
     if(lt>9.6){L.save();L.globalAlpha=sm(9.6,10.6,lt);txt('CALL SOMEONE WHO BELIEVED IN YOU FIRST.',LW/2,140,'#fff',1,'c');L.restore()}
     if(lt>12){L.save();L.globalAlpha=sm(12,13,lt);txt('THANKS FOR PLAYING',LW/2,162,'#ffd23f',2,'c');L.restore()}}
   // fades
-  let f=Math.max(1-t/1.2,sm(103.6,104.2,t)*(t<104.2?1:0),sm(131.6,132.2,t)*(t<132.2?1:0),t>137.7&&t<139?1-(t-137.7)/1.3:0,sm(233.4,234,t)*(t<234?1:0),sm(TOTAL-1.2,TOTAL,t));
+  if(SOCIAL&&t>=250){L.fillStyle='#000';L.fillRect(0,0,LW,LH);const a=sm(250.3,251.1,t);L.save();L.globalAlpha=a;
+    if(BRAND.by){txt('A FILM BY',LW/2,72,'#9a9a9a',1,'c',false);txt(BRAND.by,LW/2,86,'#ffffff',2,'c')}
+    txt(BRAND.handle,LW/2,BRAND.by?118:96,'#ffd23f',2,'c');if(BRAND.site)txt(BRAND.site,LW/2,BRAND.by?138:116,'#ffd23f',1,'c',false);L.restore()}
+  if(SOCIAL&&t>9&&t<250){L.save();L.globalAlpha=.42;txt(BRAND.handle,LW-4,208,'#ffffff',1,'r');L.restore()}
+  let f=Math.max(1-t/1.2,sm(103.6,104.2,t)*(t<104.2?1:0),sm(131.6,132.2,t)*(t<132.2?1:0),t>137.7&&t<139?1-(t-137.7)/1.3:0,sm(233.4,234,t)*(t<234?1:0),SOCIAL?sm(248.8,250,t)*(t<250?1:0):0,sm(TOTAL-1.2,TOTAL,t));
   if(t>CONT-.6&&t<CONT)f=Math.max(f,0);if(f>0){L.fillStyle=`rgba(0,0,0,${clamp(f)})`;L.fillRect(0,0,LW,LH)}
 }
 window.__overlay=t=>{overlay(t);return c.toDataURL('image/png')};
@@ -143,6 +152,7 @@ async function renderAudio(){
    const coin8=t=>{tone(t,.08,987.8,'square',.045);tone(t+.08,.5,1318.5,'square',.045)};
    coin8(CONT);[523,659,784,1047,1319,1568].forEach((f,i)=>tone(CONT+.25+i*.06,.12,f,'square',.025));for(const f of[131,262,330,392,523])tone(CONT,2.2,f,'triangle',.05);
    for(let i=0;i<6;i++)tone(235.2+i*1.3,.05,2093,'square',.02);
+   if(SOCIAL){tone(250.4,.08,987.8,'square',.03);tone(250.48,.6,1318.5,'square',.03)}
   }
   // Dad's voice (ElevenLabs): the voicemail, then the echo at the grave
   if(window.VM_B64){const b=Uint8Array.from(atob(window.VM_B64),ch=>ch.charCodeAt(0));const v=await ac.decodeAudioData(b.buffer);

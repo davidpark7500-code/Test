@@ -4,6 +4,8 @@ const { chromium } = require('playwright'); const { spawn, spawnSync } = require
 const fs = require('fs'), path = require('path'), os = require('os'), http = require('http');
 const ROOT = path.resolve(__dirname, '..'), V2 = path.join(ROOT, 'continue/v2'), OUT = path.resolve(process.argv[2] || 'teaser-30.mp4');
 const FPS = 25, W = 1080, H = 1920;
+const opt = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : ''; };
+const BRAND = { handle: opt('--handle'), site: opt('--site') }; // optional social branding: --handle @name --site example.com
 const ff = a => { const r = spawnSync('ffmpeg', ['-loglevel', 'error', '-y', ...a]); if (r.status) throw new Error(r.stderr.toString()); };
 // [clip, src-in, duration, crop-center (fraction of width)]
 const SHOTS = [
@@ -42,7 +44,9 @@ srv.listen(0, async () => {
   const b = await chromium.launch(), p = await b.newPage();
   await p.setContent(`<html><body><canvas id=c width=216 height=384></canvas><script src="http://127.0.0.1:${srv.address().port}/continue/v2/font.js"></script></body></html>`);
   await p.waitForFunction(() => typeof drawText === 'function');
-  await p.evaluate(() => {
+  await p.evaluate(B => {
+    FONT['§'] = '.###. #...# #.### #.#.# #.### #.... .####'.split(' ').map(r => [...r].reduce((v, c) => v * 2 + (c === '#' ? 1 : 0), 0));
+    const HANDLE = (B.handle || '').toUpperCase().replace(/@/g, '§'), SITE = (B.site || '').toUpperCase();
     const c = document.getElementById('c'), L = c.getContext('2d'), LW = 216;
     const wpx = (s, sc) => s.length * 6 * sc - sc;
     const txt = (s, y, col, sc, a = 1) => { L.save(); L.globalAlpha = a; const x = Math.round((LW - wpx(s, sc)) / 2); drawText(L, s, x + sc, y + sc, 'rgba(0,0,0,.85)', sc); drawText(L, s, x, y, col, sc); L.restore(); };
@@ -59,10 +63,12 @@ srv.listen(0, async () => {
       a = fade(t, 14.8, 16.7); if (a) { box(282, 30, a); txt('PLAYER 2 HAS JOINED', 293, '#7dff8a', 1, a); }
       a = fade(t, 19.1, 21.3); if (a) { box(282, 46, a); txt('HIGH SCORE', 289, '#fff', 1, a); txt('$40,000,000', 304, '#ffd23f', 2, a); }
       a = fade(t, 24.5, 26.5, 3); if (a) { txt('EVERY LEVEL', 172, '#fff', 2, a); txt('COSTS SOMETHING.', 194, '#fff', 2, a); }
+      if (HANDLE && t > .6 && t < 26.6) { L.save(); L.globalAlpha = .42; drawText(L, HANDLE, 216 - 4 - wpx(HANDLE, 1) + 1, 377 + 1, 'rgba(0,0,0,.85)', 1); drawText(L, HANDLE, 216 - 4 - wpx(HANDLE, 1), 377, '#fff', 1); L.restore(); }
+      if (HANDLE && t >= 27.6) { const a = Math.min(1, (t - 27.6) * 4); txt(HANDLE, 230, '#ffd23f', 2, a); if (SITE) txt(SITE, 252, '#ffd23f', 1, a); }
       if (t >= 26.6) { const k = t - 26.6; txt('CONTINUE?', 150, '#ffd23f', 3, Math.min(1, k * 6)); if (k > .6) txt('AN 8-BIT STORY', 190, '#fff', 2, Math.min(1, (k - .6) * 4)); if (k > 1.2 && Math.floor(k * 3) % 2 === 0) txt('INSERT COIN', 340, '#bbb', 1); }
       return c.toDataURL('image/png');
     };
-  });
+  }, BRAND);
   const enc = spawn('ffmpeg', ['-loglevel', 'error', '-y', '-i', path.join(SP, 'base.mp4'), '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-', '-i', path.join(SP, 'a.wav'),
     '-filter_complex', `[1]scale=${W}:${H}:flags=neighbor[o];[0][o]overlay=format=auto[v]`, '-map', '[v]', '-map', '2:a', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
     '-c:a', 'aac', '-b:a', '256k', '-t', String(T), '-movflags', '+faststart', OUT], { stdio: ['pipe', 'ignore', 'inherit'] });
