@@ -1,6 +1,6 @@
 # Longevity VIP · 60-second vertical · narration
 
-ElevenLabs voice "Bella" (via Higgsfield, text2speech_v2, variant elevenlabs), sped up 1.17× in build.mjs.
+ElevenLabs voice "Naomi" (via Higgsfield, text2speech_v2, variant elevenlabs), sped up 1.17× in build.mjs.
 The spoken text for each scene is the `text` field in src/content.js; this file is a copy for reading.
 
 1. Twenty dollars a month. Here's what it actually gets you.
@@ -13,4 +13,4 @@ The spoken text for each scene is the `text` field in src/content.js; this file 
 
 5. Whether you want accountability for your health, momentum on your goals, or you just want to support a family business, this membership is for you.
 
-6. There are only one hundred founding spots. Claim yours at david and samantha park dot com, slash V-I-P.
+6. There are only one hundred founding spots. Claim yours at Join Longevity V-I-P dot com.
