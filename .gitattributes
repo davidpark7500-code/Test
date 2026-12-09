@@ -2,3 +2,4 @@ continue/v2/screening/*.mp4 filter=lfs diff=lfs merge=lfs -text
 continue/v2/clips4k/*.mp4 filter=lfs diff=lfs merge=lfs -text
 projects/**/clips4k/*.mp4 filter=lfs diff=lfs merge=lfs -text
 projects/**/screening/*.mp4 filter=lfs diff=lfs merge=lfs -text
+continue/v2/social/*.mp4 filter=lfs diff=lfs merge=lfs -text
