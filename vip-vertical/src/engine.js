@@ -252,8 +252,15 @@ const DRAW = {
       text('SCAN OR VISIT', 365, 1320, { size: 30, color: COL.blue, weight: 700, ls: 4 });
       const nh = text(s.names, 365, 1385, { size: 50, family: SERIF, color: COL.navy, maxW: 600, lh: 1.05 });
       text(s.phone, 365, 1385 + nh + 8, { size: 40, color: COL.soft });
-      text(s.url, W / 2, 1550, { size: 52, weight: 700, color: COL.blue, align: 'center' });
-      const sw = clamp((lt - uc - 0.4) / 0.7); ctx.fillStyle = COL.amber; ctx.fillRect(W / 2 - 330, 1570, 660 * easeOut(sw), 6);
+      // web address: navy band, colour-split words (edit the parts in content.js)
+      card(110, 1500, 860, 82, 41, COL.navy);
+      const UC = { amber: COL.amber, white: '#FFFFFF', light: '#D5DCF0' }, us = 62;
+      ctx.save(); ctx.textBaseline = 'alphabetic';
+      const ws = s.url.map(([t, c, k = 1]) => { ctx.font = font(us * k, SERIF, 400); return ctx.measureText(t).width; });
+      let ux = W / 2 - ws.reduce((a, b) => a + b, 0) / 2;
+      s.url.forEach(([t, c, k = 1], j) => { ctx.font = font(us * k, SERIF, 400); ctx.fillStyle = UC[c] || c; ctx.fillText(t, ux, 1559); ux += ws[j]; });
+      ctx.restore();
+      const sw = clamp((lt - uc - 0.4) / 0.7); ctx.fillStyle = COL.amber; ctx.fillRect(W / 2 - 300, 1592, 600 * easeOut(sw), 4);
     }, 60, 0.7);
   },
 };

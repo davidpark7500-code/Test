@@ -61,7 +61,7 @@ window.CONTENT = {
     { type: 'cta', vo: 'vo6.mp3', bg: 'navy',
       text: "There are only one hundred founding spots. Claim yours at david and samantha park dot com, slash V-I-P.",
       eyebrow: 'FOUNDING 100', title: 'Only 100 founding spots',
-      url: 'davidandsamanthapark.com/vip', urlCue: 'Claim',
+      url: [['Join', 'amber'], ['LongevityVIP', 'white'], ['.com', 'light', 0.66]], urlCue: 'Claim',
       names: 'David & Samantha Park', phone: '816-877-4200' },
   ],
 };
