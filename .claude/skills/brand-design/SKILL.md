@@ -1,6 +1,6 @@
 ---
 name: brand-design
-description: Build a distinctive brand identity or app UI that does not look AI-generated. Runs a 7-stage process (ban list, borrowed brand-book structure, mood board read, two-font pairing, logo and image briefs, brand book plus brand.md design system, critic design loop). Use whenever the user asks for branding, a brand book or brand guidelines, a logo direction, a visual identity, a design system, a landing page, an app UI or screen design, social graphics, or says something "looks like AI made it", "looks generic" or "looks like every other app". Also use before designing any new app screen or marketing asset when a brand.md exists in the project, so the asset follows it.
+description: Build a distinctive brand identity or app UI that does not look AI-generated. Runs a 7-stage process (ban list, borrowed brand-book structure, mood board read, two-font pairing, logo and image briefs, brand motion video, brand book plus brand.md design system, critic design loop). Use whenever the user asks for branding, a brand book or brand guidelines, a logo direction, a visual identity, a design system, a landing page, an app UI or screen design, social graphics, a brand video, reel or animated social post, or says something "looks like AI made it", "looks generic" or "looks like every other app". Also use before designing any new app screen or marketing asset when a brand.md exists in the project, so the asset follows it.
 ---
 
 # Brand & App Design
@@ -53,6 +53,19 @@ Exactly two families: a **display font with personality** for headings (the bran
 
 Write the brief from `references/image-brief.md`: exact hex codes, the mood-board findings, lighting, composition, and **no text in images**. Add text afterwards in the real brand font. Never paste API keys into chat. Have the user paste them into a local env file you open for them.
 
+## Stage 5b: Brand motion (optional, when video is in scope)
+
+Use **Happy Wan via Higgsfield** (`generate_video`, model `happy_wan`) for short brand clips: social Reels and TikToks, website hero loops, animated product shots, and re-edits of existing videos to match the brand. Run it only after the palette, fonts and imagery are approved; motion amplifies whatever is off.
+
+- **Standard or Prime:** start with `happy_wan` for drafts. Offer `happy_wan_prime` for finals only after comparing both prices with `estimate_video_cost`. Higgsfield doesn't document how Prime differs, so don't promise a quality gain.
+- **Cost:** video costs far more than images. Always estimate first and tell the user the price. Draft at 480p or 720p with 5-second clips. Make finals at 1080p only once a draft is approved.
+- **Modes:** `generate` for new clips, `video_edit` to restyle one existing video (exactly one `video_references`), and `video_extend` to continue a clip.
+- **On-brand inputs:** pass approved brand stills and the logo as `image_references` (max 50). To animate one approved still, use `start_image` instead, because it can't be combined with reference media.
+- **No text in the generated video.** Add titles, captions and the logo afterwards in the real brand font (HTML/canvas + ffmpeg, as in this repo's promo tooling). Generated lettering drifts off-brand.
+- **Audio:** `generate_audio` is on by default. Turn it off when the user will add licensed music or a voiceover.
+
+Write the brief from `references/video-brief.md`. Run each final clip through the Stage 7 loop: the critic reviews 3 frames (start, middle, end) as stills, plus the motion notes.
+
 ## Stage 6: Put it in place
 
 Produce two files:
@@ -80,6 +93,7 @@ Watch for this failure: **more polish can read as more AI.** If the critic says 
 - [ ] `brand.md` (AI-readable rules), saved in the project
 - [ ] `brand-book.html` (human/client-facing)
 - [ ] Logo SVGs (full, mark-only, mono, reversed) when a logo was in scope
+- [ ] Brand clips (Happy Wan) with type added in the brand font, when video was in scope
 - [ ] Design tokens file (for app work)
 - [ ] Three-asset consistency test, passed
 - [ ] Design-loop verdict for each delivered asset
