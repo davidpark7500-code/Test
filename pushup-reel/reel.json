@@ -1,0 +1,40 @@
+{
+  "_comment": "Edit this file, then run: python3 build.py YOUR_CLIP.mp4 -o my-reel.mp4",
+
+  "hook": {
+    "start": 0.0,
+    "end": 3.0,
+    "lines": ["CAN YOU DO", "25 PUSHUPS?"]
+  },
+
+  "stats": [
+    { "start": 3.0,  "end": 6.5,  "big": "130 MILLION", "small": "grown men in America" },
+    { "start": 6.5,  "end": 10.0, "big": "~3 IN 4",     "small": "are overweight or obese" },
+    { "start": 10.0, "end": 13.5, "big": "MOST",        "small": "of them can't do 5 in a row" },
+    { "start": 13.5, "end": 17.0, "big": "MAYBE 32M",   "small": "can knock out 10" },
+    { "start": 17.0, "end": 20.5, "big": "HALF",        "small": "of those can hit 25" }
+  ],
+
+  "disclaimer": { "start": 3.0, "end": 20.5, "text": "rough math, not a study" },
+
+  "cta": {
+    "seconds_from_end": 3.5,
+    "lines": ["WHERE DO", "YOU STAND?"],
+    "sub": "Drop a video of your max below"
+  },
+
+  "reps": {
+    "_comment": "Option A: list the time (in seconds) each rep finishes - most accurate. Option B: leave 'times' empty and fill total/first/last for evenly spaced reps.",
+    "times": [],
+    "total": 30,
+    "first_rep_at": 4.0,
+    "last_rep_at": 26.0,
+    "label": "REPS"
+  },
+
+  "music": {
+    "_comment": "Optional. Path to an mp3/wav. Leave empty to keep only your clip's audio.",
+    "file": "",
+    "volume": 0.25
+  }
+}
