@@ -12,18 +12,18 @@ window.CONTENT = {
       eyebrow: 'LONGEVITY VIP', big: 20, unit: 'a month.', sub: "Here's what it gets you", subCue: "Here's" },
 
     { type: 'amway', vo: 'vo2.mp3', bg: 'cream',
-      text: "Every month you place a hundred-and-fifty-dollar online order, Amway takes forty dollars off, ships it free with priority processing, and adds a free product worth up to fifty dollars. That's up to a hundred dollars back. Up to five times your twenty.",
-      eyebrow: 'FROM AMWAY', title: 'Every $150+ online order',
+      text: "Every month you place a hundred-and-fifty-dollar online order, you get forty dollars off, free shipping with priority processing, and a free product worth up to fifty dollars. That's up to a hundred dollars back. Up to five times your twenty.",
+      eyebrow: 'MEMBER SAVINGS', title: 'Every $150+ online order',
       rows: [
         { value: '$40', label: 'off your order', cue: 'forty' },
-        { value: '$10', label: 'free shipping + priority processing', cue: 'ships' },
+        { value: '$10', label: 'free shipping + priority processing', cue: 'free shipping' },
         { value: '$50', label: 'free product, worth up to $50', cue: 'free product' },
       ],
       total: { pre: 'Up to', value: 100, post: 'back every qualifying month', cue: "That's up to" },
       multiple: { text: 'Up to 5× your $20', cue: 'five times' } },
 
     { type: 'plus', vo: 'vo3.mp3', bg: 'cream',
-      text: "Plus ten dollars off GLP-1 and cellular health support, half off the Valdura Health app, and free GLP-1 and peptide support, with telehealth and pharmacy access, through Amway's new Avellum partnership.",
+      text: "Plus ten dollars off GLP-1 and cellular health support, half off the Valdura Health app, and free GLP-1 and peptide support, with telehealth and pharmacy access, through the new Avellum partnership.",
       eyebrow: 'PLUS', title: 'Health perks built in',
       cards: [
         { value: '$10', label: 'off GLP-1 + Cellular Health Support', cue: 'ten dollars' },
@@ -59,10 +59,10 @@ window.CONTENT = {
       closer: { text: 'Longevity VIP is for you.', cue: 'this membership' } },
 
     { type: 'cta', vo: 'vo6.mp3', bg: 'navy',
-      text: "There are only one hundred founding spots. New to Amway? Your first month is free. Claim yours at JoinLongevityVIP.com.",
+      text: "There are only one hundred founding spots. New customer? Your first month is free. Claim yours at JoinLongevityVIP.com.",
       eyebrow: 'FOUNDING 100', title: 'Only 100 founding spots',
       url: [['Join', 'amber'], ['LongevityVIP', 'white'], ['.com', 'light', 0.66]], urlCue: 'Claim',
       names: 'David & Samantha Park', phone: '816-877-4200',
-      free: 'First month FREE', freeSub: 'for new Amway customers', freeCue: 'New' },
+      free: 'First month FREE', freeSub: 'for new customers', freeCue: 'New' },
   ],
 };
