@@ -13,4 +13,4 @@ The spoken text for each scene is the `text` field in src/content.js; this file 
 
 5. Whether you want accountability for your health, momentum on your goals, or you just want to support a family business, this membership is for you.
 
-6. There are only one hundred founding spots. Claim yours at JoinLongevityVIP.com.
+6. There are only one hundred founding spots. New to Amway? Your first month is free. Claim yours at JoinLongevityVIP.com.

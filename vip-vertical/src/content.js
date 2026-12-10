@@ -59,9 +59,10 @@ window.CONTENT = {
       closer: { text: 'Longevity VIP is for you.', cue: 'this membership' } },
 
     { type: 'cta', vo: 'vo6.mp3', bg: 'navy',
-      text: "There are only one hundred founding spots. Claim yours at JoinLongevityVIP.com.",
+      text: "There are only one hundred founding spots. New to Amway? Your first month is free. Claim yours at JoinLongevityVIP.com.",
       eyebrow: 'FOUNDING 100', title: 'Only 100 founding spots',
       url: [['Join', 'amber'], ['LongevityVIP', 'white'], ['.com', 'light', 0.66]], urlCue: 'Claim',
-      names: 'David & Samantha Park', phone: '816-877-4200' },
+      names: 'David & Samantha Park', phone: '816-877-4200',
+      free: 'First month FREE', freeSub: 'for new Amway customers', freeCue: 'New' },
   ],
 };

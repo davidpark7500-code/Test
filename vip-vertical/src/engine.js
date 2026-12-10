@@ -262,6 +262,12 @@ const DRAW = {
       ctx.restore();
       const sw = clamp((lt - uc - 0.4) / 0.7); ctx.fillStyle = COL.amber; ctx.fillRect(W / 2 - 300, 1732, 600 * easeOut(sw), 4);
     }, 60, 0.7);
+    // first-month-free badge (words in content.js)
+    if (s.free) pop(lt, cueAt(i, s.freeCue), 280, 466, () => {
+      card(104, 428, 352, 78, 39, COL.amber);
+      text(s.free, 280, 466, { size: 34, family: SERIF, color: COL.navy, align: 'center' });
+      text(s.freeSub, 280, 492, { size: 20, weight: 700, color: COL.navy, align: 'center' });
+    });
   },
 };
 
