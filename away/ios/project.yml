@@ -34,6 +34,7 @@ targets:
         UIStatusBarHidden: true
         UIBackgroundModes: [voip, audio]
         NSMicrophoneUsageDescription: Away uses the microphone so you can talk on calls answered on this iPad.
+        NSContactsUsageDescription: Away shows your contacts' names for calls and texts and lets you pick favorites. Contacts stay on this iPad; only favorites you choose are sent to your Away server.
         UISupportedInterfaceOrientations~ipad:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight

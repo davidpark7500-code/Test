@@ -2,16 +2,34 @@ import AVFoundation
 import Foundation
 import UIKit
 
-/// App-wide state: pairing, household info, call log, and the call manager.
+/// App-wide state: pairing, household, call log, texts, voicemail, live updates.
 @MainActor
 final class AppModel: ObservableObject {
+    enum Tab: Hashable { case home, calls, messages, voicemail, keypad, settings }
+
     @Published private(set) var serverURL: URL?
     @Published private(set) var isPaired = false
     @Published private(set) var household: Household?
+    @Published private(set) var summary: Summary = .empty
     @Published private(set) var calls: [CallLogEntry] = []
+    @Published private(set) var threads: [ThreadSummary] = []
+    @Published private(set) var voicemails: [Voicemail] = []
+    @Published private(set) var favorites: [Favorite] = []
+    @Published private(set) var isLive = false
+    /// Bumped on every message event so open conversations reload.
+    @Published private(set) var messagesVersion = 0
+    /// Latest forwarding-test result pushed by the server.
+    @Published private(set) var lastForwardingEvent: ServerEvent?
+    @Published var selectedTab: Tab = .home
+    /// Conversation to open when switching to Messages (e.g. "Text back" from the call log).
+    @Published var openThread: String?
     @Published var lastError: String?
 
     let callManager = CallManager()
+    let contacts = ContactsStore()
+    let announcer = Announcer()
+    private let eventStream = EventStream()
+    private var pollTimer: Timer?
 
     private static let serverURLKey = "serverURL"
     private static let deviceTokenKey = "deviceToken"
@@ -25,11 +43,14 @@ final class AppModel: ObservableObject {
             guard let self else { throw APIError.notPaired }
             return try await self.api().voiceCredentials()
         }
+        callManager.nameResolver = { [weak self] number in
+            MainActor.assumeIsolated { self?.contacts.name(for: number) }
+        }
         callManager.onCallEnded = { [weak self] in
             Task { @MainActor in
                 // Give the server a moment to receive the provider's final status callback.
                 try? await Task.sleep(for: .seconds(2))
-                await self?.refresh()
+                await self?.refreshCalls()
             }
         }
     }
@@ -39,17 +60,24 @@ final class AppModel: ObservableObject {
     func bootstrap() {
         guard isPaired else { return }
         callManager.start()
-        Task { await refresh() }
+        startLiveUpdates()
+        Task {
+            await contacts.load()
+            await refreshAll()
+        }
     }
 
     func api() -> APIClient {
         APIClient(baseURL: serverURL ?? URL(string: "https://invalid.local")!, deviceToken: Keychain.get(Self.deviceTokenKey))
     }
 
+    // MARK: - Pairing
+
     func pair(serverAddress: String, code: String) async {
         lastError = nil
         var address = serverAddress.trimmingCharacters(in: .whitespacesAndNewlines)
         while address.hasSuffix("/") { address.removeLast() }
+        if !address.contains("://") { address = "https://" + address }
         guard let url = URL(string: address), url.scheme == "https" || url.host?.hasSuffix(".local") == true else {
             lastError = APIError.invalidURL.errorDescription
             return
@@ -63,7 +91,8 @@ final class AppModel: ObservableObject {
             isPaired = true
             _ = await AVAudioApplication.requestRecordPermission()
             callManager.start()
-            await refresh()
+            startLiveUpdates()
+            await refreshAll()
         } catch {
             lastError = error.localizedDescription
         }
@@ -71,26 +100,174 @@ final class AppModel: ObservableObject {
 
     func unpair() {
         callManager.stop()
+        eventStream.stop()
+        pollTimer?.invalidate()
         Keychain.set(nil, for: Self.deviceTokenKey)
         isPaired = false
         household = nil
-        calls = []
+        calls = []; threads = []; voicemails = []; favorites = []
+        summary = .empty
     }
 
-    func refresh() async {
+    // MARK: - Live updates
+
+    private func startLiveUpdates() {
+        let client = api() // value type: safe to use from the stream's background task
+        eventStream.start(
+            request: { try client.eventsRequest() },
+            onConnect: { [weak self] in
+                self?.isLive = true
+                Task { await self?.refreshAll() } // catch up on anything missed while disconnected
+            },
+            onEvent: { [weak self] event in self?.handle(event) }
+        )
+        // Safety net in case the stream silently stalls.
+        pollTimer?.invalidate()
+        pollTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
+            Task { @MainActor in await self?.refreshAll() }
+        }
+    }
+
+    private func handle(_ event: ServerEvent) {
+        switch event.type {
+        case "call.updated":
+            Task { await refreshCalls() }
+        case "message.received":
+            messagesVersion += 1
+            Task {
+                await refreshThreads()
+                await refreshSummary()
+                announce(event)
+            }
+        case "message.updated":
+            messagesVersion += 1
+            Task { await refreshThreads() }
+        case "voicemail.new":
+            Task { await refreshVoicemails(); await refreshCalls() }
+        case "forwarding.test":
+            lastForwardingEvent = event
+        case "household.updated":
+            Task { await refreshHousehold(); await refreshSummary() }
+        default:
+            break
+        }
+    }
+
+    private func announce(_ event: ServerEvent) {
+        guard let from = event.from else { return }
+        let body = threads.first { $0.otherNumber == from }?.lastMessage.body
+        announcer.announceText(from: contacts.display(from), body: body,
+                               quietNow: summary.quietNow, onCall: callManager.phase != .idle)
+    }
+
+    // MARK: - Refresh
+
+    func refreshAll() async {
+        guard isPaired else { return }
+        await refreshHousehold()
+        async let a: Void = refreshCalls()
+        async let b: Void = refreshThreads()
+        async let c: Void = refreshVoicemails()
+        async let d: Void = refreshFavorites()
+        _ = await (a, b, c, d)
+    }
+
+    func refreshHousehold() async {
+        await load { household = try await api().household() }
+    }
+
+    func refreshSummary() async {
+        await load { summary = try await api().summary() }
+    }
+
+    func refreshCalls() async {
+        await load {
+            calls = try await api().calls()
+            summary = try await api().summary()
+        }
+    }
+
+    func refreshThreads() async {
+        await load { threads = try await api().threads() }
+    }
+
+    func refreshVoicemails() async {
+        await load {
+            voicemails = try await api().voicemails()
+            summary = try await api().summary()
+        }
+    }
+
+    func refreshFavorites() async {
+        await load { favorites = try await api().favorites() }
+    }
+
+    private func load(_ work: () async throws -> Void) async {
         guard isPaired else { return }
         do {
-            async let h = api().household()
-            async let c = api().calls()
-            household = try await h
-            calls = try await c
+            try await work()
             lastError = nil
-        } catch let APIError.server(status, _) where status == 401 {
-            lastError = APIError.server(status: 401, message: "").errorDescription
+        } catch let error as APIError where error.isUnauthorized {
+            lastError = error.errorDescription
+        } catch is CancellationError {
         } catch {
             lastError = "Can't reach the Away server: \(error.localizedDescription)"
         }
     }
 
-    var missedCount: Int { calls.filter(\.isMissed).count }
+    // MARK: - Actions used across screens
+
+    func markCallsSeen() async {
+        guard summary.missedCalls > 0 else { return }
+        try? await api().markCallsSeen()
+        await refreshSummary()
+    }
+
+    func updateHousehold(_ patch: HouseholdPatch) async throws {
+        household = try await api().updateHousehold(patch)
+        await refreshSummary()
+    }
+
+    /// Updates local state after a call that returns the household (e.g. buying a number).
+    func apply(_ newHousehold: Household) {
+        household = newHousehold
+    }
+
+    func saveFavorites(_ list: [Favorite]) async throws {
+        favorites = try await api().saveFavorites(list)
+    }
+
+    func toggleHome(_ member: Member) async {
+        await load {
+            _ = try await api().updateMember(member.id, MemberPatch(isHome: !member.isHome))
+            household = try await api().household()
+        }
+    }
+
+    /// Quiet hours on right now until `date` (nil turns the manual override off).
+    func setQuiet(until date: Date?) async {
+        guard var dnd = household?.dnd else { return }
+        dnd.quietUntil = date
+        do { try await updateHousehold(HouseholdPatch(dnd: dnd)) } catch { lastError = error.localizedDescription }
+    }
+
+    func call(_ number: String) {
+        Task {
+            do {
+                let check = try await api().dialCheck(number)
+                guard check.ok, let e164 = check.number else {
+                    callManager.lastCallError = check.message ?? "That number can't be called."
+                    return
+                }
+                callManager.startCall(to: e164)
+            } catch {
+                callManager.lastCallError = error.localizedDescription
+            }
+        }
+    }
+
+    func text(_ number: String) {
+        openThread = number
+        selectedTab = .messages
+    }
 }

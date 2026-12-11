@@ -36,6 +36,15 @@ final class TwilioVoiceProvider: NSObject, VoiceProvider {
         TwilioVoiceSDK.handleNotification(payload, delegate: self, delegateQueue: nil)
     }
 
+    func connect(to number: String, credentials: VoiceCredentials, callID: UUID) {
+        // The server's /webhooks/voice/outbound reads "To" and dials it with the house caller ID.
+        let options = ConnectOptions(accessToken: credentials.token) { builder in
+            builder.params = ["To": number]
+            builder.uuid = callID
+        }
+        calls[callID] = TwilioVoiceSDK.connect(options: options, delegate: self)
+    }
+
     func answer(_ callID: UUID) {
         guard let invite = invites.removeValue(forKey: callID) else { return }
         let options = AcceptOptions(callInvite: invite) { builder in
@@ -76,8 +85,7 @@ final class TwilioVoiceProvider: NSObject, VoiceProvider {
 extension TwilioVoiceProvider: NotificationDelegate {
     func callInviteReceived(callInvite: CallInvite) {
         invites[callInvite.uuid] = callInvite
-        let info = IncomingCallInfo(id: callInvite.uuid, callSid: callInvite.callSid,
-                                    from: callInvite.from, parameters: callInvite.customParameters ?? [:])
+        let info = CallInfo.incoming(id: callInvite.uuid, from: callInvite.from, parameters: callInvite.customParameters ?? [:])
         delegate?.voiceProvider(didReceiveIncoming: info)
     }
 
@@ -89,6 +97,11 @@ extension TwilioVoiceProvider: NotificationDelegate {
 }
 
 extension TwilioVoiceProvider: CallDelegate {
+    func callDidStartRinging(call: Call) {
+        guard let uuid = call.uuid else { return }
+        delegate?.voiceProvider(didStartRinging: uuid)
+    }
+
     func callDidConnect(call: Call) {
         guard let uuid = call.uuid else { return }
         delegate?.voiceProvider(didConnect: uuid)

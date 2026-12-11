@@ -11,6 +11,8 @@ struct AwayApp: App {
             RootView()
                 .environmentObject(appDelegate.model)
                 .environmentObject(appDelegate.model.callManager)
+                .environmentObject(appDelegate.model.contacts)
+                .environmentObject(appDelegate.model.announcer)
                 .preferredColorScheme(.dark)
                 .persistentSystemOverlays(.hidden)
         }
@@ -19,7 +21,7 @@ struct AwayApp: App {
             UIApplication.shared.isIdleTimerDisabled = (phase == .active)
             if phase == .active {
                 appDelegate.model.callManager.registerForCalls()
-                Task { await appDelegate.model.refresh() }
+                Task { await appDelegate.model.refreshAll() }
             }
         }
     }

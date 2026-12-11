@@ -6,8 +6,9 @@ A shared, always-on iPad that rings for the household's calls while everyone's p
 
 iOS does not let any app take calls or texts sent to someone's existing cell number. Away works around that with a **shared cloud phone number** from a telephony provider (Twilio today; the code isn't tied to it, see [Providers and alternatives](docs/providers.md)):
 
+- **No 911.** Emergency calls are blocked on the iPad (also premium-rate and non-US/Canada numbers, to prevent toll fraud). Keep a cell phone or landline reachable for emergencies.
 - **Calls**: each person turns on *conditional call forwarding* on their own cell ("forward if no answer" and "forward if unreachable") to the house number. If their phone isn't answered, the call goes to the house number and rings the iPad. Their phone still rings first, for the carrier's no-answer delay (usually 15-30 seconds).
-- **Texts**: texts sent to a person's cell number **still go only to their phone**. Away can't receive them. Away has its own inbox for texts sent to the house number (milestone 4).
+- **Texts**: texts sent to a person's cell number **still go only to their phone**. Away can't receive them. Away has its own inbox for texts sent to the house number.
 - **Voicemail**: if nobody answers the iPad, the caller gets the house voicemail, not the person's carrier voicemail.
 - **Who was it for?** Away shows whose phone forwarded the call when the carrier passes that information (e.g. Twilio's `ForwardedFrom`). US carriers don't always send it. When it's missing the call shows as "House number". See *Reliable attribution* below.
 
@@ -32,7 +33,7 @@ Away assumes everyone has their own iPhone, Apple ID and cell number, on any mix
 - **Each person sets up forwarding on their own phone once.** Up to 6 members; every number in the household must be distinct (the server rejects duplicates).
 - **One call at a time.** If a second call arrives while the iPad is ringing or on a call, that caller goes straight to voicemail, attributed to the right person, and it shows in the call log.
 - **Attribution with several people:** if the forwarding test shows your carriers don't pass `ForwardedFrom`, give each person a dedicated number (about $1-1.15/month each, so up to about $7/month for 6). `npm run twilio:configure` points every dedicated number at the server. You can mix: dedicated numbers only for the people whose carrier drops the information.
-- **Carriers:** AT&T, Verizon and T-Mobile are supported (codes below). Other carriers are rejected for now; prepaid and MVNO carriers vary and some may not offer conditional forwarding. [Likely] Onboarding (milestone 5) adds a per-person test call that confirms forwarding works.
+- **Carriers:** AT&T, Verizon and T-Mobile are supported (codes below). Other carriers are rejected for now; prepaid and MVNO carriers vary and some may not offer conditional forwarding. [Likely] Setup on the iPad has a per-person test call that confirms forwarding works.
 
 ## Not locked to Twilio
 
@@ -44,10 +45,12 @@ Twilio is the first provider, not the only one. See [docs/providers.md](docs/pro
 |---|---|---|
 | 1 | Project skeleton + Twilio token server | Done |
 | 2 | Inbound call ringing on the iPad (CallKit + VoIP push), voicemail fallback | Done (needs testing on a real iPad) |
-| 3 | Outbound calls from the iPad on the house number | Not started |
-| 4 | SMS/MMS inbox for the house number | Not started |
-| 5 | Onboarding: members, number provisioning, carrier forwarding guides, test call/text | Not started |
-| 6 | Home Mode screen, Do Not Disturb, favorites | Not started |
+| 3 | Outbound calls from the iPad on the house number, keypad, in-call touch-tones | Written; server tested, app not yet compiled |
+| 4 | SMS/MMS inbox for the house number, spoken sender announcements | Written; server tested, app not yet compiled |
+| 5 | Setup on the iPad: household, buy or enter the house number, people (1-6), per-carrier forwarding codes, live forwarding test, test text | Written; server tested, app not yet compiled |
+| 6 | Home Mode screen, Do Not Disturb (schedule, "quiet for 1 hour", favorites and repeat callers ring through), contacts and favorites | Written; server tested, app not yet compiled |
+
+"Server tested" means the automated tests in `server/test` pass against a fake Twilio. The Swift code was written without a Mac, so expect a few compile fixes on first build.
 
 ---
 
@@ -80,7 +83,8 @@ A Twilio **trial** account works for a first smoke test, but callers hear a tria
       openssl rsa -in key.pem -out key.pem
       ```
    3. Console → Voice → Manage → Credentials → Push Credentials → Create. Type **APN**, paste `cert.pem` and `key.pem`, and tick **Sandbox** (builds run from Xcode use the sandbox). Save the `CR…` SID.
-5. **TwiML App**: needed for outgoing calls in milestone 3; you can skip it for now.
+5. **TwiML App** (outgoing calls): `npm run twilio:configure` creates it and prints `TWILIO_TWIML_APP_SID=AP…`. Add that line to `.env` and restart the server.
+6. **Texting registration (A2P 10DLC)**: US carriers filter texts from app-based numbers that aren't registered. Receiving usually works without it; sending from the iPad may be blocked until it's done. Twilio charges a one-time brand fee (about $4.50 as a sole proprietor), a campaign vetting fee (about $15) and a monthly campaign fee (about $2). Console → Messaging → Regulatory Compliance. This is optional for calls-only use.
 
 ### 2. Server
 
@@ -101,14 +105,22 @@ Tip: claim the free static domain in the ngrok dashboard (`ngrok http --url=your
 
 ```bash
 npm run dev                # starts the server and prints any missing config
-npm run twilio:configure   # points the number's "A call comes in" webhook at PUBLIC_BASE_URL/webhooks/voice/inbound
+npm run twilio:configure   # points voice + messaging webhooks of the house number (and dedicated numbers) at the server, sets up the TwiML App
 npm run twilio:check       # checks credentials, number, webhook and push credential without spending money
 npm test                   # unit + webhook tests, no Twilio account needed
 ```
 
-To set the webhook by hand: Console → Phone Numbers → your number → Voice configuration → *A call comes in* → Webhook, `https://<your-ngrok>/webhooks/voice/inbound`, HTTP POST.
+To set the webhooks by hand (Console → Phone Numbers → your number), all HTTP POST:
 
-Add household members (the in-app version comes in milestone 5):
+| Setting | URL |
+|---|---|
+| Voice: A call comes in | `https://<your-ngrok>/webhooks/voice/inbound` |
+| Messaging: A message comes in | `https://<your-ngrok>/webhooks/messaging/inbound` |
+| TwiML App Voice URL (outgoing calls) | `https://<your-ngrok>/webhooks/voice/outbound` |
+
+You can also leave `SHARED_PHONE_NUMBER` empty and buy the number from the iPad during setup; the app asks you to confirm the monthly cost first.
+
+Household members are normally added on the iPad during setup. The command line works too:
 
 ```bash
 npm run member -- add "Samantha" +15551110000 --carrier verizon
@@ -129,7 +141,9 @@ npm run member -- list
    Xcode fetches the Twilio Voice SDK through Swift Package Manager on first open.
 4. Plug in the iPad, select it as the run destination, and Run.
 5. On the iPad, allow microphone access when asked.
-6. Pair: run `npm run pair` in `server/`, then enter your ngrok URL and the 6-digit code on the iPad. The left panel should turn green: **Ready for calls**.
+6. Pair: run `npm run pair` in `server/`, then enter your ngrok URL and the 6-digit code on the iPad.
+7. Setup runs on the iPad: household name, house number, people, forwarding codes and a forwarding test per person, texts. Allow contacts access when you add favorites (contacts stay on the iPad; only chosen favorites go to your server).
+8. Home Mode shows **Ready for calls** in green when the iPad can ring.
 
 ---
 
@@ -137,9 +151,20 @@ npm run member -- list
 
 1. With the iPad showing **Ready for calls**, call the house number from any phone. The iPad shows a full-screen ring with the caller's number and **House number**. Answer and talk; the iPad uses its loudspeaker.
 2. Lock the iPad or switch to another app and call again. It should ring with the system call screen (that's the VoIP push + CallKit path, the one that matters for a kitchen iPad).
-3. Let it ring out. After `RING_TIMEOUT_SECONDS` (default 20) the caller hears the voicemail greeting, including the notice that the message will be recorded. The call shows in Recent calls as voicemail. Voicemail playback in the app arrives with a later milestone; the server already stores it at `GET /api/voicemails`.
+3. Let it ring out. After `RING_TIMEOUT_SECONDS` (default 20) the caller hears the voicemail greeting, including the notice that the message will be recorded. The call shows in Calls as voicemail, and the message appears in Voicemail with a transcript after a minute or so.
 4. Tap **Decline** on a ringing call. The caller goes straight to voicemail.
 5. **Forwarding test**: on one member's cell, turn on forwarding with the codes from `npm run member -- forwarding <name>`, then call that cell from another phone and don't pick up. After the cell's ring delay the iPad rings. If the carrier passes the forwarding info it says **For Samantha**; if it says **House number**, your carrier didn't send `ForwardedFrom` (check the server log line `[voice] inbound … forwardedFrom=…`).
+
+## Testing milestones 3-6
+
+1. **Outgoing call**: Keypad → dial a cell phone → green button. The other phone shows the house number. Try touch-tones on a phone menu with the in-call **Keypad** button. Dialing 911 should show a message instead of calling.
+2. **Texts in**: text the house number from a cell. Texts shows it with an unread badge, Home shows the count, and the iPad says "New text from …" (turn that off in Settings → Spoken announcements). Send a photo too.
+3. **Texts out**: reply from the iPad, including a photo. If it says "Not delivered" with a carrier error, that's the A2P 10DLC registration (Setup → Twilio step 6).
+4. **Voicemail**: let a call ring out, leave a message, then play it from Voicemail. The transcript appears after a minute or so.
+5. **Forwarding test**: Settings → person → Forwarding → **Test forwarding**. Don't answer your cell. It should pass, and say whether calls will show "For <name>". If it says the carrier didn't identify the phone, that person needs a dedicated number (see *Reliable attribution*).
+6. **Do Not Disturb**: Home → tap **Ringing on** → Quiet for 1 hour. Call from a non-favorite: straight to voicemail, logged as "Quiet hours". Call twice within 3 minutes: the second call rings. Add your cell as a favorite: it rings.
+7. **Who's home**: tap a person on Home to mark them away. Turn off "Ring the iPad for their calls" on a person: their forwarded calls go to voicemail.
+8. **Idle return**: leave the iPad on Calls for 2 minutes; it returns to Home.
 
 ### Carrier forwarding codes
 
@@ -150,7 +175,7 @@ npm run member -- add "David" +15552220000 --carrier att      # att | verizon | 
 npm run member -- forwarding david --ring 15                   # prints the codes to dial on David's phone
 ```
 
-The same guide is at `GET /api/members/:id/forwarding` for the in-app setup in milestone 5. For reference (house number `+1 555 000 1111`):
+The iPad shows the same guide in setup and in Settings → person → Forwarding (`GET /api/members/:id/forwarding`). For reference (house number `+1 555 000 1111`):
 
 | | AT&T and T-Mobile | Verizon |
 |---|---|---|
@@ -177,6 +202,8 @@ If `ForwardedFrom` turns out to be missing on your carriers, the reliable fix is
 - Calls are never recorded. Only voicemail is recorded, and only after the ring timeout and a spoken notice to the caller.
 - Provider recording URLs never reach the iPad; it plays voicemail through the server, which fetches it with server-side credentials.
 - Every provider webhook is checked against the provider's signature; unsigned requests get a 403.
+- Contacts never leave the iPad. Only the favorites you pick are sent to your server, so quiet hours can let them through.
+- Spoken text announcements say only the sender's name by default. Reading the message aloud is a separate setting, off by default.
 - Pairing codes are single-use, expire after 10 minutes, and are rate limited. Device tokens are stored hashed on the server and in the iPad's Keychain.
 
 ## Hosting

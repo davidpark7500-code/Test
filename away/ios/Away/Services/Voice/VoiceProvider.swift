@@ -21,6 +21,9 @@ protocol VoiceProvider: AnyObject {
     /// When true, the provider reports `incomingCall` (or `callCancelled`) to its delegate.
     func handlePush(_ payload: [AnyHashable: Any]) -> Bool
 
+    /// Places an outgoing call from the house number. Reports didConnect / didEnd like incoming calls.
+    func connect(to number: String, credentials: VoiceCredentials, callID: UUID)
+
     func answer(_ callID: UUID)
     /// Declines a ringing call. The server then sends the caller to voicemail.
     func reject(_ callID: UUID)
@@ -29,7 +32,7 @@ protocol VoiceProvider: AnyObject {
     func sendDigits(_ digits: String, _ callID: UUID)
     /// True if the provider still knows a ringing (unanswered) invite with this ID.
     func hasPendingInvite(_ callID: UUID) -> Bool
-    /// True if the provider has an answered/connecting call with this ID.
+    /// True if the provider has an answered, connecting or outgoing call with this ID.
     func hasCall(_ callID: UUID) -> Bool
 
     /// CallKit activated/deactivated the audio session; start/stop the SDK's audio.
@@ -39,9 +42,11 @@ protocol VoiceProvider: AnyObject {
 }
 
 protocol VoiceProviderDelegate: AnyObject {
-    func voiceProvider(didReceiveIncoming call: IncomingCallInfo)
+    func voiceProvider(didReceiveIncoming call: CallInfo)
     /// The caller hung up or the ring timeout passed before anyone answered.
     func voiceProvider(didCancel callID: UUID)
+    /// An outgoing call started ringing the other end.
+    func voiceProvider(didStartRinging callID: UUID)
     func voiceProvider(didConnect callID: UUID)
     func voiceProvider(isReconnecting callID: UUID)
     func voiceProvider(didReconnect callID: UUID)
