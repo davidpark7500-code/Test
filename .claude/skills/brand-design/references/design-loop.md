@@ -30,6 +30,8 @@ Open both images and compare them side by side. Report:
 2. BRAND VIOLATIONS: any departure from brand.md (wrong hex, wrong font, wrong voice,
    logo misuse, photo style).
 3. BAN LIST HITS: any item from the ban list, named.
+3b. UI CHECK (app screens only): run the 12-point checklist at the end of
+   references/ui-fundamentals.md and list every failure.
 4. AI TELL CHECK: "Does this look like Claude/an AI made it?" Answer YES or NO
    and list each tell.
 5. VERDICT: PASS only if there are no brand violations and no ban list hits, AI tell is

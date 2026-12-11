@@ -60,21 +60,34 @@ Everything in the ban list, plus: [business-specific bans]
 
 ## App UI (if applicable)
 Map the brand to tokens; keep this block in sync with the tokens file.
+Follow `references/ui-fundamentals.md`; this block records the brand-specific values.
 ```css
 :root {
+  /* Primary ramp (lighten for tinted backgrounds, darken for text) */
+  --primary-50: #; --primary-100: #; --primary-500: #; --primary-700: #; --primary-900: #;
   --color-bg: #;
-  --color-surface: #;
+  --color-surface: #;          /* dark mode: lighter than bg */
+  --color-surface-raised: #;   /* dark mode: lighter again (popovers) */
   --color-text: #;
   --color-muted: #;
-  --color-primary: #;
+  --color-border: #;           /* dark mode: low contrast */
   --color-accent: #;
-  --font-display: "", serif;
-  --font-body: "", sans-serif;
+  /* Semantic */
+  --color-info: #; --color-success: #; --color-warning: #; --color-danger: #;
+  --font-display: "", serif;   /* marketing moments only */
+  --font-body: "", sans-serif; /* all product UI */
+  --text-sizes: 12 14 16 20 24 /* dashboards ≤24; marketing ≤6 sizes */;
+  --tracking-display: -0.025em; --leading-display: 1.15;
+  --space: 4px;                /* 4, 8, 12, 16, 24, 32, 48, 64, 96 */
   --radius: ;
-  --space-unit: 8px;
+  --shadow-card: 0 1px 3px rgb(0 0 0 / .06);   /* subtle */
+  --shadow-popover: 0 8px 24px rgb(0 0 0 / .12); /* stronger for higher elevation */
 }
 ```
-- Components: buttons [style], inputs [style], cards [only where content is a card]
-- Icons: [set + stroke weight], never emoji
-- Motion: [duration/easing; restrained or expressive]
-- Empty states and loading: [on-brand treatment]
+- Buttons: [style]; padding ≈ 2:1 horizontal:vertical; states: default, hover, pressed, disabled, loading
+- Inputs: [style]; focus ring [colour]; error = red border + a message that says how to fix it; warning state
+- Cards: only where the content is a card; hierarchy order [image → title → key value → meta]
+- Icons: [set + stroke weight], size = the adjacent line-height, never emoji
+- Motion and micro-interactions: [restrained or playful]; key confirmations: [copy, save, send…]; respects reduced motion
+- Overlays: text on images uses a gradient [± progressive blur], never a flat dark layer
+- Empty states and loading: [on-brand treatment; skeletons or spinners]

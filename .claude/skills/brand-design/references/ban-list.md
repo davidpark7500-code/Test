@@ -32,6 +32,9 @@ These are additions; the video didn't cover app UI.
 - Dashboard of identical KPI tiles with a sparkline in each
 - Gradient text on headings
 - Glow/blur "aurora" backgrounds
+- Shadows you notice before the content; one shadow strength on every element regardless of elevation
+- Buttons or inputs with no hover, focus, error, loading or disabled states
+- Text over images with a flat black overlay
 - Lorem-ipsum-style filler copy ("Seamless experience", "All-in-one platform")
 
 ## "Claudisms" the critic should flag
