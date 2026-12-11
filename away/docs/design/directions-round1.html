@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Away: three design directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Hanken+Grotesk:wght@400;500;700&family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Figtree:wght@400;500;700&display=block" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#2b2b2b;padding:24px;display:flex;flex-direction:column;gap:24px;align-items:center}
+.ipad{width:1194px;height:834px;position:relative;overflow:hidden}
+
+/* ---------- A. FIELDHOUSE (organic tech) ---------- */
+.a{background:#E6EBE1;color:#1C2A21;font-family:"Hanken Grotesk";display:grid;grid-template-columns:1fr 470px}
+.a .serif{font-family:Fraunces;font-optical-sizing:auto}
+.a .left{padding:56px 0 48px 64px;display:flex;flex-direction:column}
+.a .kicker{font-family:Fraunces;font-style:italic;font-size:30px;color:#4E6354}
+.a .clock{font-family:Fraunces;font-weight:400;font-size:210px;line-height:.9;letter-spacing:-6px;margin-top:6px}
+.a .clock small{font-size:44px;letter-spacing:0;margin-left:10px;color:#4E6354}
+.a .status{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:500;color:#2F4A37;margin-top:22px}
+.a .leaf{width:14px;height:14px;border-radius:2px 14px 2px 14px;background:#3E7B4F}
+.a .people{margin-top:auto;display:flex;gap:30px;align-items:flex-end}
+.a .p{display:flex;flex-direction:column;gap:8px;font-size:22px;font-weight:500}
+.a .mono{width:92px;height:92px;border-radius:46px 46px 46px 12px;display:flex;align-items:center;justify-content:center;font-family:Fraunces;font-size:44px;color:#F3F5EF}
+.a .p.away{opacity:.45}
+.a .p span{font-size:17px;color:#4E6354;font-weight:400}
+.a .right{background:#1C2A21;color:#EDF1EA;padding:56px 44px;display:flex;flex-direction:column;gap:26px;border-radius:48px 0 0 0;margin-top:32px}
+.a .right h3{font-family:Fraunces;font-weight:400;font-size:34px;line-height:1.1}
+.a .item{display:grid;grid-template-columns:72px 1fr;gap:4px 16px}
+.a .item .t{font-size:18px;color:#A9BBA9;padding-top:6px}
+.a .item .w{font-size:26px;font-weight:500;line-height:1.25}
+.a .item .d{grid-column:2;font-size:19px;color:#B9C8B9}
+.a .new{color:#9FD8A8}
+.a .quiet{margin-top:auto;font-size:20px;color:#B9C8B9;display:flex;justify-content:space-between;align-items:center}
+.a .btn{font-size:20px;font-weight:700;padding:14px 22px;border-radius:30px;background:#EDF1EA;color:#1C2A21}
+/* A call */
+.ac{background:#E6EBE1;color:#1C2A21;font-family:"Hanken Grotesk";padding:64px}
+.ac .for{font-size:30px;color:#2F4A37;display:flex;gap:14px;align-items:center}
+.ac .name{font-family:Fraunces;font-size:200px;line-height:1;letter-spacing:-5px;margin-top:18px}
+.ac .sub{font-size:28px;color:#4E6354;margin-top:8px}
+.ac .big{position:absolute;right:64px;top:64px;width:300px;height:300px;border-radius:150px 150px 150px 40px;background:#6D5A86;display:flex;align-items:center;justify-content:center;font-family:Fraunces;font-size:150px;color:#F3F5EF}
+.ac .bar{position:absolute;left:64px;right:64px;bottom:56px;display:grid;grid-template-columns:1fr 1.6fr;gap:24px}
+.ac .b{height:150px;border-radius:75px;display:flex;align-items:center;justify-content:center;gap:18px;font-size:40px;font-weight:700}
+
+/* ---------- B. STATION BOARD (soft brutalism) ---------- */
+.b{background:#ECEAE4;color:#141414;font-family:Archivo;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto;border:0}
+.b .mono{font-family:"IBM Plex Mono"}
+.b .cell{border-right:5px solid #141414;border-bottom:5px solid #141414;padding:26px 32px}
+.b .lab{font-family:"IBM Plex Mono";font-size:17px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.b .clock{font-stretch:62%;font-weight:800;font-size:250px;line-height:.82;letter-spacing:-4px;margin-top:10px}
+.b .date{font-stretch:75%;font-weight:700;font-size:44px;text-transform:uppercase;margin-top:6px}
+.b .board{grid-row:1/3;grid-column:2;border-right:0;padding:0}
+.b .board .lab{padding:26px 32px 14px}
+.b .row{display:grid;grid-template-columns:110px 1fr;border-top:5px solid #141414;padding:18px 32px;gap:4px 18px}
+.b .row .t{font-family:"IBM Plex Mono";font-size:22px;font-weight:600;padding-top:4px}
+.b .row .w{font-stretch:75%;font-weight:800;font-size:40px;line-height:1;text-transform:uppercase}
+.b .row .d{grid-column:2;font-family:"IBM Plex Mono";font-size:18px}
+.b .row.hot{background:#F2C230}
+.b .ready{display:flex;align-items:center;gap:14px;font-stretch:75%;font-weight:800;font-size:40px;text-transform:uppercase}
+.b .sq{width:26px;height:26px;background:#1E8A4C}
+.b .people{grid-column:1/3;display:grid;grid-template-columns:repeat(4,1fr) 1.2fr;border-right:0;border-bottom:0;padding:0}
+.b .pp{border-right:5px solid #141414;padding:20px 26px}
+.b .pp .n{font-stretch:75%;font-weight:800;font-size:44px;text-transform:uppercase;line-height:1}
+.b .pp.away{background:repeating-linear-gradient(135deg,#ECEAE4 0 10px,#DCD9D1 10px 20px);color:#555}
+.b .quiet{background:#141414;color:#ECEAE4;padding:20px 26px}
+/* B call */
+.bc{background:#ECEAE4;color:#141414;font-family:Archivo;display:flex;flex-direction:column}
+.bc .top{background:#F2C230;border-bottom:5px solid #141414;padding:22px 40px;display:flex;justify-content:space-between;font-family:"IBM Plex Mono";font-size:26px;font-weight:600;text-transform:uppercase}
+.bc .name{font-stretch:62%;font-weight:900;font-size:330px;line-height:.85;padding:30px 40px 0;text-transform:uppercase;letter-spacing:-4px}
+.bc .num{font-family:"IBM Plex Mono";font-size:30px;padding:10px 44px}
+.bc .bar{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;border-top:5px solid #141414;height:210px}
+.bc .k{display:flex;align-items:center;justify-content:center;font-stretch:75%;font-weight:900;font-size:64px;text-transform:uppercase}
+
+/* ---------- C. NIGHT KITCHEN (dirty gradient, quiet) ---------- */
+.c{color:#F1ECE3;font-family:Figtree;background:
+  radial-gradient(120% 90% at 85% 110%,#5A3A22 0%,rgba(90,58,34,0) 60%),
+  radial-gradient(90% 80% at 0% 0%,#1D3A3A 0%,rgba(29,58,58,0) 65%),
+  #14191A}
+.c:after{content:"";position:absolute;inset:0;opacity:.22;mix-blend-mode:overlay;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.c .wrap{position:relative;z-index:1;height:100%;padding:60px 72px;display:grid;grid-template-columns:1fr 430px;gap:60px}
+.c .clock{font-family:"Instrument Serif";font-size:250px;line-height:.85;letter-spacing:-4px}
+.c .clock i{font-size:60px;color:#CDBFAE}
+.c .day{font-family:"Instrument Serif";font-style:italic;font-size:40px;color:#CDBFAE;margin-top:10px}
+.c .lede{font-family:"Instrument Serif";font-size:46px;line-height:1.12;margin-top:56px;max-width:620px}
+.c .lede em{color:#F0B45C;font-style:normal}
+.c .feed{display:flex;flex-direction:column;gap:30px;padding-top:24px}
+.c .f .t{font-size:17px;letter-spacing:.06em;text-transform:uppercase;color:#BDB2A3}
+.c .f .w{font-size:27px;font-weight:500;margin-top:4px}
+.c .f .d{font-size:20px;color:#D2C8BA;margin-top:2px}
+.c .f.new .t{color:#F0B45C}
+.c .foot{position:absolute;left:72px;right:72px;bottom:46px;z-index:1;display:flex;gap:34px;align-items:center;font-size:21px;color:#D2C8BA}
+.c .foot b{color:#F1ECE3;font-weight:500}
+.c .dot{display:inline-block;width:10px;height:10px;border-radius:5px;background:#7BC69A;margin-right:8px}
+.c .foot .r{margin-left:auto;color:#7BC69A}
+/* C call */
+.cc .wrap{display:flex;flex-direction:column;padding:72px}
+.cc .for{font-size:28px;color:#F0B45C;letter-spacing:.04em}
+.cc .name{font-family:"Instrument Serif";font-size:230px;line-height:.9;margin-top:10px}
+.cc .num{font-size:28px;color:#D2C8BA;margin-top:6px}
+.cc .bar{margin-top:auto;display:flex;gap:28px;align-items:center}
+.cc .k{height:140px;border-radius:70px;display:flex;align-items:center;gap:18px;padding:0 54px;font-size:36px;font-weight:700}
+.title{width:1194px;color:#eee;font:500 18px Figtree}
+.title b{font-size:26px;display:block;margin-bottom:4px}
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute"><symbol id="ph" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></symbol></svg>
+
+<!-- A HOME -->
+<div class="ipad a" id="a-home">
+ <div class="left">
+  <div class="kicker">Thursday evening, everyone's phones are upstairs</div>
+  <div class="clock">7:42<small>pm</small></div>
+  <div class="status"><span class="leaf"></span>Ringing for calls to the house · (555) 000-1111</div>
+  <div class="people">
+   <div class="p"><div class="mono" style="background:#6D5A86">S</div>Samantha<span>home</span></div>
+   <div class="p"><div class="mono" style="background:#2E6378">D</div>David<span>home</span></div>
+   <div class="p away"><div class="mono" style="background:#8A5A2D">M</div>Mia<span>out</span></div>
+   <div class="p"><div class="mono" style="background:#3E7B4F">L</div>Leo<span>home</span></div>
+  </div>
+ </div>
+ <div class="right">
+  <h3>While you were away from your phones</h3>
+  <div class="item"><div class="t new">7:40</div><div class="w new">Grandma texted</div><div class="d">"Can someone call me back about Sunday?"</div></div>
+  <div class="item"><div class="t new">7:12</div><div class="w new">Mom called Samantha</div><div class="d">Missed. No voicemail.</div></div>
+  <div class="item"><div class="t">6:50</div><div class="w">Dr. Patel's office for Samantha</div><div class="d">Left a 34-second voicemail</div></div>
+  <div class="quiet">Quiet hours start at 10 pm<span class="btn">Quiet now</span></div>
+ </div>
+</div>
+
+<!-- A CALL -->
+<div class="ipad ac" id="a-call">
+ <div class="for"><span class="leaf" style="width:16px;height:16px;border-radius:2px 16px 2px 16px;background:#3E7B4F;display:inline-block"></span>Calling Samantha's phone</div>
+ <div class="name">Mom</div>
+ <div class="sub">(555) 777-1234 · forwarded after 15 seconds</div>
+ <div class="big">S</div>
+ <div class="bar">
+  <div class="b" style="border:4px solid #1C2A21;color:#1C2A21">To voicemail</div>
+  <div class="b" style="background:#2F6B42;color:#F3F5EF"><svg width="44" height="44"><use href="#ph"/></svg>Answer</div>
+ </div>
+</div>
+
+<!-- B HOME -->
+<div class="ipad b" id="b-home">
+ <div class="cell"><div class="lab">Away / House line (555) 000-1111</div><div class="clock">19:42</div><div class="date">Thu 11 Dec</div></div>
+ <div class="cell board">
+  <div class="lab">Since the phones went upstairs</div>
+  <div class="row hot"><div class="t">19:40</div><div class="w">Grandma · Text</div><div class="d">CAN SOMEONE CALL ME BACK ABOUT SUNDAY?</div></div>
+  <div class="row hot"><div class="t">19:12</div><div class="w">Mom → Samantha</div><div class="d">MISSED CALL</div></div>
+  <div class="row"><div class="t">18:50</div><div class="w">Dr. Patel → Samantha</div><div class="d">VOICEMAIL 0:34</div></div>
+  <div class="row"><div class="t">17:05</div><div class="w">Coach Rivera · Text</div><div class="d">READ</div></div>
+ </div>
+ <div class="cell"><div class="ready"><span class="sq"></span>Ringing on</div><div class="lab" style="margin-top:8px">Quiet from 22:00 · tap to go quiet now</div></div>
+ <div class="cell people">
+  <div class="pp"><div class="lab">Home</div><div class="n">Samantha</div></div>
+  <div class="pp"><div class="lab">Home</div><div class="n">David</div></div>
+  <div class="pp away"><div class="lab">Out</div><div class="n">Mia</div></div>
+  <div class="pp"><div class="lab">Home</div><div class="n">Leo</div></div>
+  <div class="quiet"><div class="lab">Unread</div><div class="n" style="font-stretch:75%;font-weight:800;font-size:44px">2 / 1 VM</div></div>
+ </div>
+</div>
+
+<!-- B CALL -->
+<div class="ipad bc" id="b-call">
+ <div class="top"><span>Incoming → Samantha</span><span>Forwarded 19:44</span></div>
+ <div class="name">Mom</div>
+ <div class="num">+1 (555) 777-1234</div>
+ <div class="bar">
+  <div class="k" style="border-right:5px solid #141414">Voicemail</div>
+  <div class="k" style="background:#1E8A4C;color:#fff">Answer</div>
+ </div>
+</div>
+
+<!-- C HOME -->
+<div class="ipad c" id="c-home">
+ <div class="wrap">
+  <div>
+   <div class="clock">7:42 <i>pm</i></div>
+   <div class="day">Thursday, the eleventh</div>
+   <div class="lede"><em>Mom tried Samantha</em> at 7:12, and Grandma would like a call back about Sunday.</div>
+  </div>
+  <div class="feed">
+   <div class="f new"><div class="t">7:40 · text</div><div class="w">Grandma</div><div class="d">"Can someone call me back about Sunday?"</div></div>
+   <div class="f new"><div class="t">7:12 · missed call</div><div class="w">Mom, for Samantha</div><div class="d">No voicemail</div></div>
+   <div class="f"><div class="t">6:50 · voicemail</div><div class="w">Dr. Patel's office</div><div class="d">For Samantha · 0:34</div></div>
+  </div>
+ </div>
+ <div class="foot"><span><b>Samantha</b> home</span><span><b>David</b> home</span><span style="opacity:.55"><b>Mia</b> out</span><span><b>Leo</b> home</span><span class="r"><span class="dot"></span>Ringing on · quiet at 10</span></div>
+</div>
+
+<!-- C CALL -->
+<div class="ipad c cc" id="c-call">
+ <div class="wrap">
+  <div class="for">FOR SAMANTHA</div>
+  <div class="name">Mom</div>
+  <div class="num">(555) 777-1234</div>
+  <div class="bar">
+   <div class="k" style="background:#F1ECE3;color:#14191A"><svg width="40" height="40"><use href="#ph"/></svg>Answer</div>
+   <div class="k" style="border:3px solid #CDBFAE;color:#F1ECE3">Voicemail</div>
+  </div>
+ </div>
+</div>
+</body></html>
