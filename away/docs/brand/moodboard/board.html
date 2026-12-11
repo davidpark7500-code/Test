@@ -5,7 +5,7 @@
 :root{--red:#D7263D;--teal:#2BA8A0;--yellow:#FFD23F;--cream:#FFF4DC;--ink:#141414;--pink:#FF7EB6}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#222}
-#board{width:1600px;height:2480px;position:relative;overflow:hidden;background:var(--cream);font-family:"Libre Franklin";color:var(--ink)}
+#board{width:1600px;height:4560px;position:relative;overflow:hidden;background:var(--cream);font-family:"Libre Franklin";color:var(--ink)}
 .dots{background-image:radial-gradient(var(--c,rgba(215,38,61,.18)) 28%,transparent 30%);background-size:18px 18px}
 .panel{position:absolute;border:7px solid var(--ink);box-shadow:12px 12px 0 var(--ink);background:#fff;overflow:hidden}
 .panel img{display:block;width:100%;height:100%;object-fit:cover}
@@ -16,6 +16,11 @@ body{background:#222}
 .shot{position:absolute;border:8px solid var(--ink);border-radius:30px;background:var(--ink);box-shadow:12px 12px 0 var(--ink);overflow:hidden}
 .shot img{display:block;width:100%;border-radius:20px}
 .cap{position:absolute;background:#fff;border:5px solid var(--ink);padding:12px 18px;font-weight:700;font-size:22px;line-height:1.25;box-shadow:6px 6px 0 var(--ink)}
+.tour{position:absolute;width:460px}
+.tour .scr{border:5px solid var(--ink);box-shadow:8px 8px 0 var(--ink);background:#111;line-height:0}
+.tour .scr img{width:100%;display:block}
+.tour .tc{margin-top:16px;font-size:20px;font-weight:600;line-height:1.3}
+.tour .tc b{display:block;font-family:Bangers;font-weight:400;font-size:32px;letter-spacing:.04em;line-height:1;margin-bottom:4px}
 .cap b{font-family:Bangers;font-weight:400;font-size:34px;letter-spacing:.04em;display:block;line-height:1;margin-bottom:4px}
 .feat{display:flex;gap:16px;align-items:flex-start;padding:14px 0;border-top:4px dashed rgba(20,20,20,.25)}
 .feat:first-child{border-top:none}
@@ -72,5 +77,21 @@ body{background:#222}
    <div class="sw" style="background:#5EA69E">Teal</div><div class="sw" style="background:#2B2927;color:#fff">Black</div>
   </div>
  </div>
+
+ <div class="dots" style="position:absolute;left:0;right:0;top:2480px;height:190px;background-color:var(--teal);--c:rgba(0,0,0,.14)"></div>
+ <div class="bang" style="position:absolute;left:70px;top:2512px;font-size:118px;color:var(--yellow);-webkit-text-stroke:5px var(--ink);text-shadow:8px 8px 0 var(--ink);transform:rotate(-1.5deg)">TAKE THE TOUR!</div>
+ <div class="tag" style="left:1040px;top:2560px;background:var(--red);color:#fff;transform:rotate(3deg)">Every screen, every color</div>
+ <div class="tour" style="left:70px;top:2740px;transform:rotate(-1.2deg)"><div class="scr"><img src="tour/call-red-gloss-two.jpg"></div><div class="tc"><b>Ring ring!</b>"For Samantha, from Mom." Answer is the big one. You can hit it with a spatula.</div></div>
+ <div class="tour" style="left:580px;top:2740px;transform:rotate(0.8deg)"><div class="scr"><img src="tour/oncall-teal-satin-two.jpg"></div><div class="tc"><b>On a call</b>Handset off the hook means somebody's talking. Hang up the old-fashioned way.</div></div>
+ <div class="tour" style="left:1090px;top:2740px;transform:rotate(-0.6deg)"><div class="scr"><img src="tour/texts-almond-satin.jpg"></div><div class="tc"><b>Texts to the house</b>Coach texts the family number. Whoever's closest answers.</div></div>
+ <div class="tour" style="left:70px;top:3195px;transform:rotate(1deg)"><div class="scr"><img src="tour/voicemail-black-gloss.jpg"></div><div class="tc"><b>Voicemail, transcribed</b>Read Grandma's soup report without pressing play.</div></div>
+ <div class="tour" style="left:580px;top:3195px;transform:rotate(-1deg)"><div class="scr"><img src="tour/keypad-white-gloss.jpg"></div><div class="tc"><b>Pick up to dial</b>Calls go out from the house number, so your cell stays secret.</div></div>
+ <div class="tour" style="left:1090px;top:3195px;transform:rotate(0.6deg)"><div class="scr"><img src="tour/timer-red-gloss.jpg"></div><div class="tc"><b>Kitchen timers</b>Pasta's done. The phone yells so you don't have to.</div></div>
+ <div class="tour" style="left:70px;top:3650px;transform:rotate(0.9deg)"><div class="scr"><img src="tour/morning-almond-gloss.jpg"></div><div class="tc"><b>Good morning</b>Weather, today's plans, and a quiet report on the night.</div></div>
+ <div class="tour" style="left:580px;top:3650px;transform:rotate(-0.8deg)"><div class="scr"><img src="tour/home-almond-satin-solid-night.jpg"></div><div class="tc"><b>Quiet hours</b>After 10 pm it dims and only favorites ring. Telemarketers can wait forever.</div></div>
+ <div class="tour" style="left:1090px;top:3650px;transform:rotate(0.5deg)"><div class="scr"><img src="tour/setup-teal-satin.jpg"></div><div class="tc"><b>Five-minute setup</b>Exact codes for AT&amp;T, Verizon and T-Mobile, then a real test call.</div></div>
+ <div class="tour" style="left:70px;top:4105px;transform:rotate(-0.7deg)"><div class="scr"><img src="tour/home-black-gloss-two.jpg"></div><div class="tc"><b>Black &amp; almond</b>Very 1987 office. Very serious about dinner plans.</div></div>
+ <div class="tour" style="left:580px;top:4105px;transform:rotate(1.1deg)"><div class="scr"><img src="tour/home-white-gloss-two.jpg"></div><div class="tc"><b>White &amp; black</b>The princess-phone look, minus the princess.</div></div>
+ <div class="tour" style="left:1090px;top:4105px;transform:rotate(-0.9deg)"><div class="scr"><img src="tour/home-almond-satin-solid.jpg"></div><div class="tc"><b>Classic almond</b>Exactly the color of your grandparents' kitchen. On purpose.</div></div>
 </div>
 </body></html>

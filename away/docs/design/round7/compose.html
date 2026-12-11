@@ -55,6 +55,93 @@ function ipad(o){
     ${key(376,508,300,154,`<span class="t24 soft">On</span><span class="t43">Speaker</span>`)}
     ${key(700,508,316,154,`<span class="t24 soft">Or put the handset back</span><span class="t43">Hang up</span>`,body)}
     ${lines('Samantha')}${ringer(false)}${hs(true)}`;
+  } else if(o.screen==='texts'){
+    const th=[["Coach Rivera","Practice moved to 5:30…",1,"4:02"],["Grandma","Sending the pie recipe!",1,"3:15"],["Pizza Palace","Your order is on the way",0,"Tue"],["Dr. Patel's office","Reminder: Tuesday 10 am",0,"Mon"]];
+    inner=`<div class="well" style="left:44px;top:44px;width:1144px;height:626px;width:980px"></div>
+    <div class="glass" style="left:52px;top:52px;width:964px;height:610px;display:flex">
+     <div style="width:350px;padding:28px 0 0;box-shadow:inset -1px 0 0 rgba(255,255,255,.1)">
+      <div class="t20" style="color:#8F897F;padding:0 28px 12px">Texts to the house</div>
+      ${th.map(([n,m,u,tm],i)=>`<div style="display:flex;gap:14px;align-items:flex-start;padding:16px 28px;${i===0?'background:rgba(255,255,255,.07)':''}"><span class="lamp ${u?'amber':''}" style="margin-top:6px;${u?'':'opacity:0'}"></span><div style="min-width:0;flex:1"><div style="display:flex;justify-content:space-between"><span class="t24" style="font-weight:600">${n}</span><span class="t20" style="color:#8F897F">${tm}</span></div><div class="t20" style="color:#BDB6AA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m}</div></div></div>`).join('')}
+     </div>
+     <div style="flex:1;padding:28px 36px;display:flex;flex-direction:column;gap:18px">
+      <div class="t32" style="font-weight:600">Coach Rivera</div>
+      <div class="t24" style="align-self:flex-start;max-width:440px;background:#2A2724;border-radius:20px 20px 20px 6px;padding:14px 20px;line-height:1.35">Practice moved to 5:30 tomorrow. Can Leo bring the team snacks?</div>
+      <div class="t24" style="align-self:flex-end;max-width:400px;background:#E9DFC6;color:#1E1A16;border-radius:20px 20px 6px 20px;padding:14px 20px;line-height:1.35">Yes! He'll bring orange slices.</div>
+      <div class="t20" style="align-self:flex-end;color:#8F897F;margin-top:-8px">Sent from the house line</div>
+      <div style="margin-top:auto;display:flex;align-items:center;gap:14px;border-radius:16px;background:#1B1917;padding:16px 20px"><span class="t24" style="color:#8F897F;flex:1">Reply as the house…</span><span class="t24" style="font-weight:600;color:#F4AC3E">Send</span></div>
+     </div></div>
+    ${lines()}${ringer(false)}${hs(false)}
+    <div class="t20" style="position:absolute;left:1030px;top:520px;width:120px;text-align:center;font-weight:600;line-height:1.2;color:${bl};opacity:.75">Pick up<br>to call back</div>`;
+  } else if(o.screen==='voicemail'){
+    const vm=[["For David","Dr. Patel's office","0:42","Hi David, just confirming your appointment Tuesday at 10. Call us back if you need to move it.",1],["For the house","Grandma","1:05","Hi sweeties! Call me when you're back from the park. I made too much soup again.",0],["For Samantha","Unknown, (650) 555-0133","0:12","Hi, this is Jen from the library. Your hold is ready.",0]];
+    inner=`<div class="well" style="left:44px;top:44px;width:760px;height:626px"></div>
+    <div class="glass" style="left:52px;top:52px;width:744px;height:610px;padding:28px 36px">
+     <div class="t20" style="color:#8F897F;margin-bottom:6px">Voicemail</div>
+     ${vm.map(([f,w,d,tx,s],i)=>`<div style="padding:18px 20px;margin:0 -20px;border-radius:14px;${s?'background:rgba(255,255,255,.07)':''}">
+      <div style="display:flex;align-items:center;gap:14px"><span class="lamp ${s?'amber':''}" style="${s?'':'opacity:0'}"></span><span class="t20" style="color:#F4AC3E;font-weight:600">${f}</span><span class="t24" style="font-weight:600">${w}</span><span class="t20" style="margin-left:auto;color:#8F897F">${d}</span></div>
+      <div class="t24" style="color:#BDB6AA;line-height:1.35;margin:8px 0 0 34px">“${tx}”</div>
+      ${s?`<div style="margin:14px 0 0 34px;height:8px;border-radius:4px;background:rgba(255,255,255,.12)"><i style="display:block;height:100%;width:38%;border-radius:4px;background:#F4AC3E"></i></div>`:''}</div>`).join('')}
+    </div>
+    ${key(820,52,196,200,`<span class="t24 soft">0:16 of 0:42</span><span class="t43">Pause</span>`)}
+    ${key(820,268,196,140,`<span class="t20 soft">From the house</span><span class="t32" style="font-weight:600">Call back</span>`)}
+    ${key(820,424,196,140,`<span class="t20 soft">Keeps 30 days</span><span class="t32" style="font-weight:600">Delete</span>`)}
+    ${card}${lines()}${ringer(false)}${hs(false)}`;
+  } else if(o.screen==='keypad'){
+    const K=[["1",""],["2","ABC"],["3","DEF"],["4","GHI"],["5","JKL"],["6","MNO"],["7","PQRS"],["8","TUV"],["9","WXYZ"],["*",""],["0","+"],["#",""]];
+    inner=`<div class="well" style="left:44px;top:44px;width:980px;height:156px"></div>
+    <div class="glass" style="left:52px;top:52px;width:964px;height:140px;padding:22px 40px;display:flex;align-items:center;justify-content:space-between">
+     <div><div class="t20" style="color:#8F897F">Calling from the house line</div><div class="disp" style="font-size:64px;line-height:1.1">(415) 555-01<span style="opacity:.35">|</span></div></div>
+     <div class="t24" style="color:#8FD19E;display:flex;align-items:center;gap:12px"><span class="lamp" style="background:radial-gradient(circle at 38% 32%,#E8FFEC,#5CC277 45%,#2C7A42);box-shadow:0 0 14px 4px rgba(92,194,119,.5)"></span>Dial tone</div></div>
+    ${K.map(([d,l],i)=>key(52+(i%3)*202,216+Math.floor(i/3)*112,190,100,`<div style="display:flex;align-items:baseline;gap:14px;height:100%;align-items:center"><span class="disp" style="font-size:46px;line-height:1">${d}</span><span class="t20 soft" style="letter-spacing:.08em">${l}</span></div>`)).join('')}
+    <div class="well" style="left:654px;top:208px;width:370px;height:462px"></div>
+    <div class="glass" style="left:662px;top:216px;width:354px;height:446px;padding:24px 28px">
+     <div class="t20" style="color:#8F897F;margin-bottom:6px">Favorites</div>
+     ${[["Grandma","mobile"],["Coach Rivera","mobile"],["Pizza Palace","work"],["Dr. Patel","office"],["Aunt Jo","home"]].map(([n,k])=>`<div style="display:flex;justify-content:space-between;align-items:baseline;padding:14px 0;box-shadow:inset 0 -1px 0 rgba(255,255,255,.08)"><span class="t24" style="font-weight:600">${n}</span><span class="t20" style="color:#8F897F">${k}</span></div>`).join('')}</div>
+    ${key(52,686,594,96,`<span class="t20">Shows as the house number</span><span class="disp" style="font-size:43px;font-weight:600;line-height:1">Call</span>`,o.answer||'cream')}
+    ${key(662,686,354,96,`<span class="t20 soft">Last digit</span><span class="t32" style="font-weight:600">Delete</span>`)}
+    ${hs(true)}`;
+  } else if(o.screen==='timer'){
+    inner=`<div class="well" style="left:44px;top:44px;width:980px;height:448px"></div>
+    <div class="glass" style="left:52px;top:52px;width:964px;height:432px;padding:40px 48px">
+     <div class="t43" style="color:#F4AC3E;display:flex;align-items:center;gap:18px"><span class="lamp amber"></span>Pasta timer</div>
+     <div class="disp" style="font-size:150px;font-weight:500;line-height:1;margin-top:24px;white-space:nowrap">Time's up</div>
+     <div class="t32" style="color:#BDB6AA;margin-top:24px">Set by Samantha for 11 minutes. Garlic bread: 4 min left.</div></div>
+    ${key(52,508,300,154,`<span class="t24 soft">One more minute</span><span class="t43">+1 min</span>`)}
+    ${key(376,508,640,154,`<span class="t24">Silences the alarm</span><span class="disp" style="font-size:57px;font-weight:600;line-height:1">Stop</span>`,o.answer||'cream')}
+    ${lines()}${ringer(false)}${hs(false)}`;
+  } else if(o.screen==='setup'){
+    const codes=[["When you don't answer","**61*+14155550142*11*15#"],["When you're busy","**67*+14155550142#"],["When your phone is off","**62*+14155550142#"]];
+    inner=`<div class="well" style="left:44px;top:44px;width:980px;height:626px"></div>
+    <div class="glass" style="left:52px;top:52px;width:964px;height:610px;padding:32px 44px">
+     <div class="t20" style="color:#8F897F">Setup, step 3 of 5</div>
+     <div class="t43" style="margin-top:6px">Forward David's calls here</div>
+     <div class="t24" style="color:#BDB6AA;margin-top:6px">AT&amp;T. Dial each code on David's iPhone and press call.</div>
+     ${codes.map(([w,c],i)=>`<div style="display:flex;align-items:center;gap:20px;padding:16px 0;box-shadow:inset 0 -1px 0 rgba(255,255,255,.08)"><span class="lamp white"></span><span class="t24" style="width:300px;color:#BDB6AA">${w}</span><span class="disp" style="font-size:30px;letter-spacing:-.02em">${c}</span><span class="t20" style="margin-left:auto;color:#8FD19E;font-weight:600">Done</span></div>`).join('')}
+     <div style="margin-top:26px;border-radius:16px;background:rgba(92,194,119,.12);box-shadow:inset 0 0 0 2px rgba(143,209,158,.35);padding:18px 22px;display:flex;align-items:center;gap:18px">
+      <span class="lamp" style="background:radial-gradient(circle at 38% 32%,#E8FFEC,#5CC277 45%,#2C7A42);box-shadow:0 0 14px 4px rgba(92,194,119,.5)"></span>
+      <div><div class="t32" style="color:#8FD19E;font-weight:600">Test call worked</div><div class="t24" style="color:#BDB6AA">It rang here 15 seconds after David's phone and showed "For David".</div></div></div>
+    </div>
+    ${key(52,686,300,96,`<span class="t20 soft">Calls David's cell</span><span class="t32" style="font-weight:600">Test again</span>`)}
+    ${key(376,686,320,96,`<span class="t20 soft">AT&amp;T doesn't publish these</span><span class="t32" style="font-weight:600">Why these codes?</span>`)}
+    ${key(720,686,296,96,`<span class="t20">Then Samantha</span><span class="disp" style="font-size:40px;font-weight:600;line-height:1">Next</span>`,o.answer||'cream')}
+    ${hs(false)}`;
+  } else if(o.screen==='morning'){
+    const hours=[["7 am","34°"],["9","38°"],["11","43°"],["1 pm","46°"],["3","45°"]];
+    inner=`<div class="well" style="left:44px;top:44px;width:760px;height:626px"></div>
+    <div class="glass" style="left:52px;top:52px;width:744px;height:610px;padding:32px 40px;display:flex;flex-direction:column">
+     <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div><div class="t24" style="color:#BDB6AA">Good morning</div><div class="disp" style="font-size:120px;line-height:1;margin-top:6px">7:05</div></div>
+      <div style="text-align:right"><div class="disp" style="font-size:88px;line-height:1">34°</div><div class="t24" style="color:#BDB6AA;margin-top:6px">Frosty, sunny later. High 46°</div></div></div>
+     <div style="display:flex;justify-content:space-between;margin-top:28px;padding:18px 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -1px 0 rgba(255,255,255,.1)">
+      ${hours.map(([h,d])=>`<div style="text-align:center"><div class="t20" style="color:#8F897F">${h}</div><div class="t32" style="font-weight:600;margin-top:4px">${d}</div></div>`).join('')}</div>
+     <div class="t20" style="color:#8F897F;margin-top:24px">Today</div>
+     <div class="t32" style="color:#EFEADF;margin-top:8px"><span style="display:inline-block;width:120px;color:#8F897F">8:15</span>Mia, school bus</div>
+     <div class="t32" style="color:#EFEADF;margin-top:10px"><span style="display:inline-block;width:120px;color:#8F897F">5:30</span>Leo, swim practice</div>
+     <div class="t24" style="color:#8F897F;margin-top:auto">Quiet hours ended at 7. Nothing came in overnight.</div></div>
+    ${key(820,52,196,160,`<b class="t24" style="font-weight:600">Texts</b><div><span class="disp" style="font-size:43px">0</span> <span class="t24 soft" style="margin-left:6px">new</span></div>`)}
+    ${key(820,228,196,160,`<b class="t24" style="font-weight:600">Timers</b><div class="t24 soft">Tap to start</div>`)}
+    ${key(820,404,196,160,`<b class="t24" style="font-weight:600">Headlines</b><div class="t20 soft">Off. Turn on in Settings</div>`)}
+    ${card}${lines()}${ringer(false)}${hs(false)}`;
   } else if(o.screen==='call'){
     inner=`<div class="well" style="left:44px;top:44px;width:980px;height:448px"></div>
     <div class="glass" style="left:52px;top:52px;width:964px;height:432px;padding:40px 48px">
@@ -96,5 +183,7 @@ all.push({id:'call-red-gloss-two',screen:'call',body:'red',keys:'cream',sheen:'g
 all.push({id:'call-teal-satin-two',screen:'call',body:'teal',keys:'cream',sheen:'satin',answer:'cream'});
 all.push({id:'call-black-gloss-solid',screen:'call',body:'black',sheen:'gloss',answer:'almond'});
 all.push({id:'home-almond-satin-solid-night',body:'almond',sheen:'satin',night:true});
+for(const [s,c,sh,k,a] of [['texts','almond','satin','almond'],['voicemail','black','gloss','almond'],['keypad','white','gloss','black','cream'],['timer','red','gloss','cream','cream'],['setup','teal','satin','cream','cream'],['morning','almond','gloss','walnut']])
+  all.push({id:`${s}-${c}-${sh}`,screen:s,body:c,keys:k,sheen:sh,answer:a});
 document.getElementById('mount').outerHTML=all.map(ipad).join('');
 </script></body></html>

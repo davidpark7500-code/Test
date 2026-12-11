@@ -103,6 +103,17 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:3px}
 .voice .idea{color:var(--muted)}
 .empty{color:var(--muted);padding:14px 0}
 
+.tour{margin-top:56px}
+.tour h2{font:400 44px/1 var(--shout);margin-bottom:6px}
+.tour>p{margin:0 0 18px;color:var(--muted)}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.tgrid figure{margin:0;padding:0;overflow:hidden}
+.tgrid img{display:block;width:100%;aspect-ratio:1180/820;object-fit:cover;background:#111}
+.tgrid figcaption{padding:10px 12px 12px;border-top:3px solid var(--ink);font-size:15px;line-height:1.35;text-wrap:pretty}
+.tgrid figcaption b{display:block;font:400 22px/1 var(--shout);letter-spacing:.03em;margin-bottom:3px}
+@media (max-width:900px){.tgrid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.tgrid{grid-template-columns:1fr}}
+
 .board{margin-top:48px}
 .board summary{font:400 28px/1 var(--shout);cursor:pointer;width:max-content}
 .board img{display:block;width:100%;max-width:760px;margin-top:16px;border:3px solid var(--ink);border-radius:14px}
@@ -174,7 +185,26 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:3px}
     <div><h2>What people said</h2><div class="voices ink" id="voices"><p class="empty" id="voices-empty">Loading answers…</p></div></div>
   </section>
 
-  <details class="board">
+  <section class="tour" aria-label="Screen tour">
+    <h2>Take the tour</h2>
+    <p>Concept screens, not the finished app. Same layout in every plastic color.</p>
+    <div class="tgrid">
+      <figure class="ink"><img src="img/tour/call-red-gloss-two.jpg" alt="Concept screen: Ring ring!" loading="lazy"><figcaption><b>Ring ring!</b>"For Samantha, from Mom." Answer is the big one. You can hit it with a spatula.</figcaption></figure>
+      <figure class="ink"><img src="img/tour/oncall-teal-satin-two.jpg" alt="Concept screen: On a call" loading="lazy"><figcaption><b>On a call</b>Handset off the hook means somebody's talking.</figcaption></figure>
+      <figure class="ink"><img src="img/tour/texts-almond-satin.jpg" alt="Concept screen: Texts to the house" loading="lazy"><figcaption><b>Texts to the house</b>Coach texts the family number. Whoever's closest answers.</figcaption></figure>
+      <figure class="ink"><img src="img/tour/voicemail-black-gloss.jpg" alt="Concept screen: Voicemail, transcribed" loading="lazy"><figcaption><b>Voicemail, transcribed</b>Read Grandma's soup report without pressing play.</figcaption></figure>
+      <figure class="ink"><img src="img/tour/keypad-white-gloss.jpg" alt="Concept screen: Pick up to dial" loading="lazy"><figcaption><b>Pick up to dial</b>Calls go out from the house number, so your cell stays private.</figcaption></figure>
+      <figure class="ink"><img src="img/tour/timer-red-gloss.jpg" alt="Concept screen: Kitchen timers" loading="lazy"><figcaption><b>Kitchen timers</b>Pasta's done. The phone yells so you don't have to.</figcaption></figure>
+      <figure class="ink"><img src="img/tour/morning-almond-gloss.jpg" alt="Concept screen: Good morning" loading="lazy"><figcaption><b>Good morning</b>Weather, today's plans, and a quiet report on the night.</figcaption></figure>
+      <figure class="ink"><img src="img/tour/home-almond-satin-solid-night.jpg" alt="Concept screen: Quiet hours" loading="lazy"><figcaption><b>Quiet hours</b>After 10 pm it dims and only favorites ring.</figcaption></figure>
+      <figure class="ink"><img src="img/tour/setup-teal-satin.jpg" alt="Concept screen: Five-minute setup" loading="lazy"><figcaption><b>Five-minute setup</b>Exact codes for AT&amp;T, Verizon and T-Mobile, then a real test call.</figcaption></figure>
+      <figure class="ink"><img src="img/tour/home-black-gloss-two.jpg" alt="Concept screen: Black &amp; almond" loading="lazy"><figcaption><b>Black &amp; almond</b>Very 1987 office. Very serious about dinner plans.</figcaption></figure>
+      <figure class="ink"><img src="img/tour/home-white-gloss-two.jpg" alt="Concept screen: White &amp; black" loading="lazy"><figcaption><b>White &amp; black</b>The princess-phone look, minus the princess.</figcaption></figure>
+      <figure class="ink"><img src="img/tour/home-almond-satin-solid.jpg" alt="Concept screen: Classic almond" loading="lazy"><figcaption><b>Classic almond</b>The color of your grandparents' kitchen. On purpose.</figcaption></figure>
+    </div>
+  </section>
+
+  <details class="board" open>
     <summary>See the full mood board</summary>
     <img src="img/board.jpg" alt="Pop-art mood board for It's For You with comic panels, app screens and phone colors" loading="lazy">
   </details>
