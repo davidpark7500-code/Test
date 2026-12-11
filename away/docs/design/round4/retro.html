@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Away: retro wall phone</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;600&family=Hanken+Grotesk:wght@400;500;600;700&display=block" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#555;padding:24px;display:flex;flex-direction:column;gap:24px;align-items:center}
+.ipad{width:1194px;height:834px;position:relative;overflow:hidden;font-family:"Hanken Grotesk"}
+/* finishes: only the plastic changes; the display window stays dark for legibility */
+.black {--b1:#2C2A28;--b2:#1C1B1A;--k1:#3A3734;--k2:#2B2927;--edge:#111010;--kt:#ECE6DB;--ks:#A39C90;--seam:rgba(0,0,0,.45);--hi:rgba(255,255,255,.07)}
+.white {--b1:#F7F7F4;--b2:#E2E2DD;--k1:#FFFFFF;--k2:#EDEDE9;--edge:#C4C4BD;--kt:#1D1D1B;--ks:#5A5A55;--seam:rgba(0,0,0,.12);--hi:rgba(255,255,255,.9)}
+.almond{--b1:#E4DCCB;--b2:#D3C8B2;--k1:#F1EADC;--k2:#E2D8C4;--edge:#B3A487;--kt:#3A3128;--ks:#5E5244;--seam:rgba(60,40,10,.14);--hi:rgba(255,255,255,.7)}
+.body{position:absolute;inset:0;background:linear-gradient(180deg,var(--b1),var(--b2));}
+.body:after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");pointer-events:none}
+/* molded seam around the faceplate */
+.plate{position:absolute;left:22px;top:22px;right:22px;bottom:22px;border-radius:46px;box-shadow:inset 0 2px 0 var(--hi),inset 0 -2px 0 var(--seam),0 0 0 2px var(--seam)}
+.win{position:absolute;left:58px;top:58px;width:716px;height:531px;border-radius:26px;background:#141312;
+ box-shadow:inset 0 4px 12px rgba(0,0,0,.8),0 0 0 6px var(--edge),0 0 0 8px var(--seam),0 2px 0 9px var(--hi);padding:38px 44px;color:#ECE6DB;overflow:hidden}
+.win:before{content:"";position:absolute;left:-20%;top:-60%;width:80%;height:120%;background:linear-gradient(115deg,rgba(255,255,255,.045),rgba(255,255,255,0) 60%);transform:rotate(8deg);pointer-events:none}
+.top{display:flex;justify-content:space-between;font-size:22px;color:#B8B0A3}
+.clock{font-family:Unbounded;font-weight:300;font-size:150px;line-height:1;letter-spacing:-6px;margin:10px 0 0}
+.wx{font-size:26px;margin-top:6px}.wx b{font-family:Unbounded;font-weight:500}
+.list{margin-top:26px}
+.it{display:flex;align-items:center;gap:18px;font-size:31px;padding:11px 0}
+.it small{margin-left:auto;font-size:24px;color:#B3AC9F}
+.lamp{width:18px;height:18px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#5a5550,#2a2724);box-shadow:inset 0 -1px 1px rgba(0,0,0,.5)}
+.lamp.on{background:radial-gradient(circle at 35% 30%,#FFE2A8,#F2A93B 45%,#C47812);box-shadow:0 0 10px 2px rgba(242,169,59,.5)}
+/* keys: chunky molded touch-tone keys with travel */
+.key{position:absolute;border-radius:12px;background:linear-gradient(180deg,var(--k1),var(--k2));color:var(--kt);
+ box-shadow:inset 0 1px 0 var(--hi),inset 0 0 0 1px var(--seam),0 4px 0 var(--edge),0 6px 10px rgba(0,0,0,.22)}
+.key .l{font-family:Unbounded;font-weight:500}
+.key .s{color:var(--ks);font-size:19px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+/* line keys = one per household member, like a multi-line phone */
+.lines{position:absolute;left:58px;top:613px;width:716px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.lines .key{position:relative;height:161px;padding:20px 20px;display:flex;flex-direction:column;justify-content:space-between}
+.lines .key .n{font-size:27px;font-weight:600}
+.lines .row{display:flex;justify-content:space-between;align-items:center}
+.lines .key.away .n{color:var(--ks)}
+.fn{position:absolute;left:798px;width:224px;height:161px;padding:18px 22px;display:flex;flex-direction:column;justify-content:space-between}
+.fn .l{font-size:40px;display:flex;justify-content:space-between;align-items:center}
+/* handset on its cradle */
+.handset{position:absolute;right:44px;top:58px;width:112px;height:720px}
+.hlabel{position:absolute;right:30px;width:140px;top:712px;text-align:center;font-size:19px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--ks)}
+.grille{position:absolute;left:58px;top:604px;width:716px;display:none}
+.night{--b1:#151413;--b2:#0F0E0E;--k1:#1E1D1C;--k2:#191817;--edge:#0A0A0A;--kt:#8D867B;--ks:#6E685F;--seam:rgba(0,0,0,.5);--hi:rgba(255,255,255,.03)}
+.lamp.home{background:radial-gradient(circle at 35% 30%,#FFFFFF,#E8E4DA 50%,#B9B3A7);box-shadow:0 0 6px 1px rgba(255,255,255,.25)}
+.key.go{background:linear-gradient(180deg,#3E9A63,#2C7D4C);color:#F3FFF6;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 0 #1C5532,0 6px 10px rgba(0,0,0,.25)}
+.key.go .s{color:#D5EEDD}
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+ <symbol id="hs" viewBox="0 0 112 720">
+  <!-- cradle recess -->
+  <rect x="6" y="20" width="100" height="560" rx="50" fill="rgba(0,0,0,.18)"/>
+  <!-- handset: earpiece, grip, mouthpiece -->
+  <path d="M56 8c30 0 50 16 50 46v58c0 22-12 34-26 40v316c14 6 26 18 26 40v58c0 30-20 46-50 46S6 596 6 566v-58c0-22 12-34 26-40V152C18 146 6 134 6 112V54C6 24 26 8 56 8z" style="fill:var(--k1)"/>
+  <path d="M86 30c12 8 16 20 16 30v46c0 14-8 24-20 30v330c12 6 20 16 20 30v46c0 12-4 22-16 30" fill="none" style="stroke:var(--edge)" stroke-width="10" opacity=".35"/>
+  <path d="M56 8c30 0 50 16 50 46v58c0 22-12 34-26 40v316c14 6 26 18 26 40v58c0 30-20 46-50 46S6 596 6 566v-58c0-22 12-34 26-40V152C18 146 6 134 6 112V54C6 24 26 8 56 8z" fill="none" style="stroke:var(--edge)" stroke-width="2"/>
+  <g style="fill:var(--ks)" opacity=".8"><circle cx="56" cy="62" r="4"/><circle cx="42" cy="76" r="4"/><circle cx="70" cy="76" r="4"/><circle cx="56" cy="90" r="4"/><circle cx="56" cy="532" r="4"/><circle cx="42" cy="546" r="4"/><circle cx="70" cy="546" r="4"/><circle cx="56" cy="560" r="4"/></g>
+  </symbol>
+</defs></svg>
+
+<!-- HOME template written by script below -->
+<div id="mount"></div>
+
+<script>
+const hsGrad = id => `<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="hsg" x1="0" x2="1"><stop offset="0" stop-color="var(--k1)"/><stop offset=".55" stop-color="var(--k1)"/><stop offset="1" stop-color="var(--k2)"/></linearGradient></defs></svg>`;
+const members = [["David",1,1],["Samantha",1,0],["Leo",1,0],["Mia",0,0]];
+const handset = (lift) => `<svg class="handset" ${lift?'style="transform:translate(-14px,-18px) rotate(-6deg)"':''}><use href="#hs"/></svg>`;
+function home(finish,extra=''){
+  return `<div class="ipad ${finish} ${extra}" id="home-${finish}${extra?'-'+extra:''}"><div class="body"></div><div class="plate"></div>
+  <div class="win" ${extra?'style="color:#9A9388"':''}>
+   <div class="top"><span>Thursday, December 11</span><span>House (415) 555-0142</span></div>
+   <div class="clock">${extra?'11:48':'4:12'}</div>
+   <div class="wx">${extra?'Quiet until 7 · favorites still ring':'<b>41°</b>&nbsp; clear until morning · low 33°'}</div>
+   <div class="list">
+    <div class="it"><span class="lamp on"></span>Mom called for Samantha<small>3:40</small></div>
+    <div class="it"><span class="lamp on"></span>Voicemail for David<small>2:15</small></div>
+    <div class="it"><span class="lamp on"></span>2 texts to the house<small>1:58</small></div>
+   </div>
+  </div>
+  <div class="lines">${members.map(([n,home])=>`<div class="key ${home?'':'away'}"><div class="row"><span class="s">${home?'Home':'Out'}</span><span class="lamp ${home?'home':''}"></span></div><div class="n">${n}</div></div>`).join('')}</div>
+  <div class="key fn" style="top:58px"><span class="s">Texts</span><span class="l">2<span class="lamp on"></span></span></div>
+  <div class="key fn" style="top:243px"><span class="s">Voicemail</span><span class="l">1<span class="lamp on"></span></span></div>
+  <div class="key fn" style="top:428px"><span class="s">Pasta timer</span><span class="l">6:12</span></div>
+  <div class="key fn" style="top:613px"><span class="s">Quiet hours</span><span class="l" style="font-size:30px">${extra?'On':'Off'}</span></div>
+  ${handset(false)}<div class="hlabel">Lift to dial</div>
+  </div>`;
+}
+function call(finish){
+  return `<div class="ipad ${finish}" id="call-${finish}"><div class="body"></div><div class="plate"></div>${hsGrad()}
+  <div class="win" style="width:930px;height:430px">
+   <div class="it" style="font-family:Unbounded;font-size:22px;letter-spacing:3px;color:#F2A93B;text-transform:uppercase;padding:0"><span class="lamp on"></span>Ringing for Samantha</div>
+   <div class="clock" style="font-weight:500;font-size:200px;margin-top:26px">Mom</div>
+   <div class="wx" style="color:#ECE6DB;font-size:32px;margin-top:22px">(415) 555-0199 · forwarded from Samantha's cell</div>
+  </div>
+  <div class="key" style="left:58px;top:560px;width:300px;height:200px;padding:28px;display:flex;flex-direction:column;justify-content:space-between"><span class="s">Not now</span><span class="l" style="font-size:44px">Decline</span></div>
+  <div class="key go" style="left:396px;top:560px;width:592px;height:200px;padding:28px 34px;display:flex;flex-direction:column;justify-content:space-between"><span class="s">On speaker</span><span class="l" style="font-size:64px">Answer</span></div>
+  ${handset(true)}
+  <div class="hlabel">or lift</div>
+  </div>`;
+}
+function keypad(finish){
+  const keys=[["1",""],["2","ABC"],["3","DEF"],["4","GHI"],["5","JKL"],["6","MNO"],["7","PQRS"],["8","TUV"],["9","WXYZ"],["*",""],["0","+"],["#",""]];
+  return `<div class="ipad ${finish}" id="keypad-${finish}"><div class="body"></div><div class="plate"></div>${hsGrad()}
+  <div class="win" style="width:520px;height:718px">
+   <div class="top"><span>Calling from the house number</span></div>
+   <div class="clock" style="font-size:58px;letter-spacing:-1px;margin-top:40px;font-weight:300">(415) 555-01</div>
+   <div style="margin-top:60px;font-size:20px;letter-spacing:2px;color:#A39C90;text-transform:uppercase">Favorites</div>
+   ${["Mom","Grandpa Joe","Dr. Ruiz","School office","The Kims, next door","Pizza Roma"].map(n=>`<div class="it" style="font-size:28px;padding:12px 0;border-bottom:1px solid #2A2826">${n}</div>`).join('')}
+  </div>
+  ${keys.map(([d,s],i)=>`<div class="key" style="left:${612+(i%3)*134}px;top:${58+Math.floor(i/3)*132}px;width:116px;height:108px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><span class="l" style="font-size:40px">${d}</span><span class="s" style="font-size:14px;min-height:18px">${s}</span></div>`).join('')}
+  <div class="key go" style="left:612px;top:600px;width:384px;height:176px;display:flex;align-items:center;justify-content:center"><span class="l" style="font-size:46px">Call</span></div>
+  ${handset(false)}
+  </div>`;
+}
+document.getElementById('mount').outerHTML = home('black')+home('white')+home('almond')+home('almond','night')+call('black')+call('almond')+keypad('white');
+</script>
+</body></html>
