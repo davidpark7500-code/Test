@@ -29,6 +29,9 @@ Never: [e.g. accent as a background, accent on supporting]
 - Licence: [source + licence]
 
 ## Logo
+- Type: [pictorial / lettermark / wordmark / combination / emblem / abstract / mascot]. Why: [one line]
+- Responsive set: full lockup [path] → compact [path] → mark-only [path] → app icon/favicon [path]
+- Architecture: [branded house / sub-brands / endorsed / house of brands]. Shared: [type, grid, voice]. Varies per product: [accent colour, icon]. Naming pattern: [e.g. "[Master] [Product]"]
 - Files: [paths]
 - Clear space: [n × element]; minimum size: [px]
 - Use mono or reversed on photos; never on busy areas

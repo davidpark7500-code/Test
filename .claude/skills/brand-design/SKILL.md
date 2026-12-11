@@ -1,6 +1,6 @@
 ---
 name: brand-design
-description: Build a distinctive brand identity or app UI that does not look AI-generated. Runs a 7-stage process (ban list, borrowed brand-book structure, mood board read, two-font pairing, logo and image briefs, brand motion video, brand book plus brand.md design system, critic design loop). Use whenever the user asks for branding, a brand book or brand guidelines, a logo direction, a visual identity, a named design style (Art Deco, Japandi, Y2K, neo-brutalism and others), a design system, a landing page, an app UI or screen design, social graphics, a brand video, reel or animated social post, or says something "looks like AI made it", "looks generic" or "looks like every other app". Also use before designing any new app screen or marketing asset when a brand.md exists in the project, so the asset follows it.
+description: Build a distinctive brand identity or app UI that does not look AI-generated. Runs a 7-stage process (ban list, borrowed brand-book structure, mood board read, two-font pairing, logo and image briefs, brand motion video, brand book plus brand.md design system, critic design loop). Use whenever the user asks for branding, a brand book or brand guidelines, a logo direction, a visual identity, logo types (wordmark, lettermark, emblem, mascot and others), brand architecture for multiple products or sub-brands, a named design style (Art Deco, Japandi, Y2K, neo-brutalism and others), a design system, a landing page, an app UI or screen design, social graphics, a brand video, reel or animated social post, or says something "looks like AI made it", "looks generic" or "looks like every other app". Also use before designing any new app screen or marketing asset when a brand.md exists in the project, so the asset follows it.
 ---
 
 # Brand & App Design
@@ -46,7 +46,9 @@ Exactly two families: a **display font with personality** for headings (the bran
 
 ## Stage 5: Logo and imagery
 
-**Logo:** ask for 3–5 logos they like the *style* of (Logo System, logosystem.co, sorts by style). Produce **9 concepts** across at least three types: wordmark, symbol plus wordmark, and monogram/badge. Build them as clean SVG using the brand fonts and palette. Test each at 16px, 32px and 512px, in one colour, and reversed. If the `anthropic-skills:logo-design` skill is available, use it for construction and the file set.
+**Brand architecture first:** if the user has, or plans, more than one product, app or service, decide the architecture before designing any logo (branded house, sub-brands, endorsed, or house of brands; see `references/logo-types.md`). This decides whether you're designing one logo or a system.
+
+**Logo:** ask for 3–5 logos they like the *style* of (Logo System, logosystem.co, sorts by style). Use `references/logo-types.md` to recommend which of the 7 types fit the name and the job, with reasons. Produce **9 concepts** across **at least 4 of the 7 types** (pictorial, lettermark, wordmark, combination, emblem, abstract, mascot). Don't default to a combination mark. Build them as clean SVG using the brand fonts and palette. Test each at 16px, 32px and 512px, in one colour, and reversed. Deliver a responsive set for the winner: full lockup, compact lockup, mark-only, and favicon/app icon. If a `logo-design` skill is available, use it for construction and the file set.
 
 **Photos and illustrations:** Claude doesn't make raster images itself. Use one of these two tools, in this order:
 
@@ -94,7 +96,8 @@ Watch for this failure: **more polish can read as more AI.** If the critic says 
 
 - [ ] `brand.md` (AI-readable rules), saved in the project
 - [ ] `brand-book.html` (human/client-facing)
-- [ ] Logo SVGs (full, mark-only, mono, reversed) when a logo was in scope
+- [ ] Logo SVGs (full lockup, compact, mark-only, app icon, mono, reversed) when a logo was in scope
+- [ ] Brand architecture recorded in brand.md, when there are multiple products
 - [ ] Brand clips (Happy Wan) with type added in the brand font, when video was in scope
 - [ ] Design tokens file (for app work)
 - [ ] Three-asset consistency test, passed
