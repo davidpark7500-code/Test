@@ -2,6 +2,8 @@
 
 Read this before designing anything. If you're about to use one of these, stop, pick something that suits the business, and tell the user what you picked and why.
 
+**Exception:** the bans target *defaults*: things reached for because nothing else was specified. If the user deliberately chose a style from `design-styles.md` that needs a banned element (glassmorphism needs frosted glass; synthwave needs neon on black; vaporwave needs purple gradients), the style wins. Execute it with full commitment and note the exception in `brand.md`. A half-hearted version is worse than either option.
+
 ## From the source video (Prompt 1, verbatim intent)
 
 - Inter, Roboto, Poppins, Montserrat, Open Sans or system fonts

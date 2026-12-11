@@ -1,6 +1,6 @@
 ---
 name: brand-design
-description: Build a distinctive brand identity or app UI that does not look AI-generated. Runs a 7-stage process (ban list, borrowed brand-book structure, mood board read, two-font pairing, logo and image briefs, brand motion video, brand book plus brand.md design system, critic design loop). Use whenever the user asks for branding, a brand book or brand guidelines, a logo direction, a visual identity, a design system, a landing page, an app UI or screen design, social graphics, a brand video, reel or animated social post, or says something "looks like AI made it", "looks generic" or "looks like every other app". Also use before designing any new app screen or marketing asset when a brand.md exists in the project, so the asset follows it.
+description: Build a distinctive brand identity or app UI that does not look AI-generated. Runs a 7-stage process (ban list, borrowed brand-book structure, mood board read, two-font pairing, logo and image briefs, brand motion video, brand book plus brand.md design system, critic design loop). Use whenever the user asks for branding, a brand book or brand guidelines, a logo direction, a visual identity, a named design style (Art Deco, Japandi, Y2K, neo-brutalism and others), a design system, a landing page, an app UI or screen design, social graphics, a brand video, reel or animated social post, or says something "looks like AI made it", "looks generic" or "looks like every other app". Also use before designing any new app screen or marketing asset when a brand.md exists in the project, so the asset follows it.
 ---
 
 # Brand & App Design
@@ -32,7 +32,9 @@ When you get the images, don't just extract colours. Report:
 - **Brand direction**: 2–3 sentences that become the brand's visual thesis.
 - **Draft palette**: 1 dominant, 1–2 supporting, 1 accent, 2 neutrals, as hex codes sampled from the images and adjusted for contrast.
 
-If the user can't supply images, offer three named directions with contrasting moods and let them pick. Don't invent one silently.
+**Pick a named style.** Match the mood-board findings against `references/design-styles.md` (50 named styles, from Art Deco to neo-brutalism). Suggest 2–3 that fit, with one line each on why. The user picks one primary style and, at most, one accent style. Translate the style's principles to this business; don't make a period costume. Record the choice in `brand.md`.
+
+If the user can't supply images, offer three contrasting styles from `references/design-styles.md` and let them pick. Don't invent one silently.
 
 ## Stage 4: Two fonts
 

@@ -7,6 +7,7 @@
 - What we are: [one line]
 - Who it's for: [one line]
 - Personality: [trait], not [overdone version]; [trait], not [...]; [trait], not [...]
+- Style: [primary style from design-styles.md] (+ accent: [style], used only for [layer]). For this brand it means: [2–3 concrete principles]
 - Visual thesis: [2–3 sentences from the mood-board read, e.g. "Moody, like a flower shop lit up at night. Wild, imperfect stems. One bright pink against deep berry."]
 
 ## Colour
