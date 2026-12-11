@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Away: round 3 directions</title>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Work+Sans:wght@400;500;600&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Figtree:wght@500;700&family=Unbounded:wght@300;500;700&family=Hanken+Grotesk:wght@400;500;700&display=block" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#333;padding:24px;display:flex;flex-direction:column;gap:24px;align-items:center}
+.ipad{width:1194px;height:834px;position:relative;overflow:hidden}
+svg.defs{position:absolute;width:0;height:0}
+
+/* ================= D. DELFT (Gzhel: cobalt on glazed white) ================= */
+.d{background:#F5F7FA;color:#16307E;font-family:"Work Sans"}
+.d .g{font-family:Gloock}
+.d .date{position:absolute;left:64px;top:48px;font-size:26px;font-weight:500}
+.d .house{position:absolute;left:64px;top:84px;font-size:20px;color:#3B4F8F}
+.d .plate{position:absolute;left:28px;top:128px;width:490px;height:490px}
+.d .plate .t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.d .plate .t b{font-family:Gloock;font-weight:400;font-size:190px;line-height:1;letter-spacing:-3px}
+.d .plate .t span{font-size:22px;margin-top:6px;letter-spacing:2px}
+.d .people{position:absolute;left:64px;bottom:44px;display:flex;gap:26px}
+.d .pp{text-align:center;font-size:19px;font-weight:500}
+.d .pp i{display:flex;width:72px;height:72px;border-radius:50%;border:3px solid #16307E;align-items:center;justify-content:center;font-family:Gloock;font-style:normal;font-size:34px;margin:0 auto 6px;background:#fff}
+.d .pp.away{color:#5D6EA8}.d .pp.away i{border-color:#7F8FC0;color:#5D6EA8;background:none;border-style:dashed}
+.d .right{position:absolute;left:560px;right:56px;top:56px;bottom:44px;display:flex;flex-direction:column}
+.d h2{font-family:Gloock;font-weight:400;font-size:44px;line-height:1}
+.d .wait{margin-top:20px}
+.d .row{display:flex;align-items:baseline;gap:20px;font-size:35px;font-weight:500;padding:12px 0}
+.d .row .dot{width:16px;height:16px;flex:none;align-self:center}
+.d .row small{margin-left:auto;font-size:21px;color:#3B4F8F;font-weight:400}
+.d .wash{height:26px;margin:18px 0 10px}
+.d .two{display:grid;grid-template-columns:1.6fr 1fr;gap:34px;margin-top:6px}
+.d h3{font-family:Gloock;font-weight:400;font-size:30px;margin-bottom:10px}
+.d .ev{font-size:25px;white-space:nowrap;padding:5px 0;display:flex;gap:14px}.d .ev b{font-weight:600;width:62px}
+.d .timer{font-size:24px}.d .timer b{font-family:Gloock;font-weight:400;font-size:52px;display:block;line-height:1.05}
+.d .wx{margin-top:auto;display:flex;align-items:center;gap:18px;font-size:24px}
+.d .wx b{font-family:Gloock;font-weight:400;font-size:64px}
+/* call */
+.dc{background:#16307E;color:#F5F7FA;font-family:"Work Sans"}
+.dc .for{position:absolute;left:76px;top:72px;font-size:34px;font-weight:500;color:#C9D3F0;letter-spacing:.5px}
+.dc .who{position:absolute;left:66px;top:118px;font-family:Gloock;font-size:230px;line-height:1;letter-spacing:-4px}
+.dc .num{position:absolute;left:74px;top:370px;font-size:28px;color:#C9D3F0;line-height:1.5}
+.dc .sprig{position:absolute;right:-40px;top:-30px;width:560px;height:560px;opacity:.9}
+.dc .btns{position:absolute;left:72px;right:340px;bottom:64px;display:flex;justify-content:space-between;align-items:center}
+.dc .dec{font-size:32px;font-weight:500;color:#C9D3F0;border-bottom:3px solid #5C76C4;padding:8px 4px}
+.dc .ans{display:flex;align-items:center;gap:26px;background:#F5F7FA;color:#16307E;border-radius:100px;height:168px;padding:0 64px 0 40px;font-family:Gloock;font-size:64px}
+.dc .tiles{position:absolute;right:0;top:0;bottom:0;width:300px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:150px}
+.dc .tiles svg{width:150px;height:150px}
+
+/* ================= E. FRIDGE POSTER (risograph: blue + yellow + black ink) ================= */
+.e{background:#F3F3EF;color:#161616;font-family:Figtree}
+.e .grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.3}
+.e .bg{font-family:"Bricolage Grotesque";font-variation-settings:"wdth" 75}
+.e .sun{position:absolute;right:-40px;top:-70px;width:340px;height:340px;border-radius:50%;background:#FFE800;mix-blend-mode:multiply}
+.e .sunt{position:absolute;right:48px;top:40px;text-align:right;color:#0078BF}
+.e .sunt b{display:block;font-family:"Bricolage Grotesque";font-weight:800;font-size:96px;line-height:.9}
+.e .sunt span{font-size:24px;font-weight:700;color:#161616}
+.e .date{position:absolute;left:58px;top:50px;font-size:24px;font-weight:700;letter-spacing:.5px}
+.e .clock{position:absolute;left:46px;top:72px;font-family:"Bricolage Grotesque";font-weight:800;font-variation-settings:"wdth" 75,"opsz" 96;font-size:300px;line-height:1;letter-spacing:-8px;color:#0078BF}
+.e .clock.y{color:#FFE800;left:53px;top:79px;mix-blend-mode:multiply}
+.e .stk{position:absolute;font-weight:700;font-size:27px;padding:16px 22px;line-height:1.15}
+.e .stk small{display:block;font-size:19px;font-weight:500;margin-top:4px}
+.e .stk{width:430px;background:#0078BF;color:#fff;box-shadow:5px 4px 0 #FFE800}
+.e .s1{left:600px;top:330px;transform:rotate(-1.5deg)}
+.e .s2{left:630px;top:440px;transform:rotate(1.2deg)}
+.e .s3{left:600px;top:550px;transform:rotate(-1.5deg)}
+.e .stk small{color:#D6EBF7}
+.e .s1 small{color:#D6EBF7}
+.e .people{position:absolute;left:58px;bottom:48px;display:flex;gap:20px}
+.e .pp{text-align:center;font-weight:700;font-size:19px}
+.e .pp i{display:flex;width:86px;height:86px;border-radius:50%;background:#0078BF;color:#fff;align-items:center;justify-content:center;font-style:normal;font-family:"Bricolage Grotesque";font-weight:800;font-size:44px;margin:0 auto 6px;box-shadow:4px 3px 0 #FFE800}
+.e .pp.away i{background:none;color:#0078BF;border:3px dashed #0078BF;box-shadow:none}
+.e .pp.away{color:#555}
+.e .col{position:absolute;left:58px;top:420px;width:440px}
+.e h3{font-family:"Bricolage Grotesque";font-weight:800;font-size:30px;text-transform:uppercase;color:#0078BF;margin-bottom:8px;letter-spacing:.5px}
+.e .ev{font-size:22px;font-weight:500;padding:4px 0;display:flex;gap:12px}.e .ev b{width:64px}
+.e .tm{margin-top:24px;font-weight:700;font-size:24px;display:flex;justify-content:space-between}
+.e .bar{height:22px;background:#fff;border:3px solid #161616;margin-top:8px;position:relative}
+.e .bar i{position:absolute;left:0;top:0;bottom:0;width:58%;background:#FFE800;mix-blend-mode:multiply}
+/* call */
+.ec{background:#FFE800;color:#161616;font-family:Figtree}
+.ec .dots{position:absolute;right:-60px;top:-60px;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,#0078BF 3.2px,transparent 3.6px) 0 0/16px 16px;mix-blend-mode:multiply;opacity:.9}
+.ec .tag{position:absolute;left:66px;top:70px;background:#161616;color:#FFE800;font-weight:700;font-size:34px;padding:10px 20px;transform:rotate(-2deg)}
+.ec .who{position:absolute;left:46px;top:110px;font-family:"Bricolage Grotesque";font-weight:800;font-variation-settings:"wdth" 75,"opsz" 96;font-size:400px;line-height:1;letter-spacing:-10px;color:#0078BF}
+.ec .num{position:absolute;left:70px;top:500px;font-size:28px;font-weight:700}
+.ec .num span{display:block;font-weight:500;font-size:22px;margin-top:4px}
+.ec .btns{position:absolute;left:66px;right:66px;bottom:56px;display:flex;justify-content:space-between;align-items:flex-end}
+.ec .b{width:230px;height:230px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"Bricolage Grotesque";font-weight:800;font-size:46px;text-transform:uppercase}
+.ec .ans{width:300px;height:300px;background:#0078BF;color:#fff;box-shadow:8px 6px 0 #161616;font-size:54px}
+.ec .dec{width:auto;height:auto;border-radius:0;border:0;border-bottom:5px solid #161616;padding:4px 6px;font-size:40px}
+
+/* ================= F. APPLIANCE (austerburn / quiet luxury: graphite, bone, amber lamp) ================= */
+.f{background:#262422 repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 2px,rgba(0,0,0,.02) 2px 5px);color:#ECE6DB;font-family:"Hanken Grotesk"}
+.f .u{font-family:Unbounded}
+.f .win{position:absolute;left:44px;top:44px;bottom:44px;width:760px;background:#151413;border-radius:30px;box-shadow:inset 0 3px 10px rgba(0,0,0,.7),inset 0 -1px 0 rgba(255,255,255,.05),0 1px 0 rgba(255,255,255,.06);padding:44px 48px}
+.f .top{display:flex;justify-content:space-between;align-items:baseline;font-size:23px;color:#B8B0A3}
+.f .clock{font-family:Unbounded;font-weight:300;font-size:168px;line-height:1;letter-spacing:-6px;margin:14px 0 4px}
+.f .wx{font-size:27px;color:#ECE6DB}.f .wx b{font-family:Unbounded;font-weight:500}
+.f .list{margin-top:34px}
+.f .it{display:flex;align-items:center;gap:20px;font-size:27px;padding:12px 0}
+.f .lamp{width:16px;height:16px;border-radius:50%;background:#3A3632;flex:none}
+.f .lamp.on{background:#F2A93B;box-shadow:0 0 12px 2px rgba(242,169,59,.55)}
+.f .it small{margin-left:auto;color:#9D968A;font-size:21px}
+.f .it.dim{color:#9D968A}
+.f .side{position:absolute;left:840px;right:44px;top:44px;bottom:44px;display:flex;flex-direction:column}
+.f .ppl{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;font-size:20px;letter-spacing:.3px}
+.f .ppl div{display:flex;align-items:center;gap:10px}
+.f .ppl .off{color:#7D776D}
+.f .label{font-family:Unbounded;font-size:13px;letter-spacing:2.5px;color:#9D968A;text-transform:uppercase;margin-bottom:12px}
+.f .keys{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:22px 18px}
+.f .key{text-align:center;font-size:19px;color:#CFC8BC}
+.f .key i{display:flex;width:122px;height:122px;border-radius:50%;margin:0 auto 10px;background:radial-gradient(circle at 50% 35%,#3A3734,#2A2826 70%);box-shadow:0 6px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.09);align-items:center;justify-content:center;font-style:normal;font-family:Unbounded;font-size:34px;color:#ECE6DB;position:relative}
+.f .key i .lamp{position:absolute;top:14px;right:22px;width:12px;height:12px}
+.f .ring{position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(#F2A93B 0 58%,#3A3632 58% 100%);-webkit-mask:radial-gradient(circle,transparent 63px,#000 64px);mask:radial-gradient(circle,transparent 63px,#000 64px)}
+/* call */
+.fc .win{width:auto;right:44px;bottom:290px}
+.fc .for{font-family:Unbounded;font-size:22px;letter-spacing:3px;color:#F2A93B;text-transform:uppercase;display:flex;gap:14px;align-items:center}
+.fc .who{font-family:Unbounded;font-weight:500;font-size:190px;line-height:1;letter-spacing:-7px;margin-top:22px}
+.fc .num{font-size:28px;color:#B8B0A3;margin-top:16px}
+.fc .ctl{position:absolute;left:44px;right:44px;bottom:44px;height:210px;display:flex;justify-content:space-between;align-items:center;padding:0 90px}
+.fc .k{display:flex;align-items:center;gap:28px;font-family:Unbounded;font-size:30px}
+.fc .k i{display:block;width:170px;height:170px;border-radius:50%;box-shadow:0 8px 18px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
+.fc .k.no i{background:radial-gradient(circle at 50% 35%,#3D3A37,#2A2826 70%)}
+.fc .k.yes i{background:radial-gradient(circle at 50% 35%,#F7BC5C,#E39A2C 75%);box-shadow:0 0 0 10px rgba(242,169,59,.16),0 0 0 22px rgba(242,169,59,.07),0 8px 18px rgba(0,0,0,.6)}
+</style></head><body>
+
+<svg class="defs"><defs>
+ <filter id="brush" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter>
+ <filter id="brush2" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 -1.1 .9"/></filter>
+</defs></svg>
+
+<!-- D home -->
+<div class="ipad d" id="d-home">
+ <div class="date">Thursday, December 11</div>
+ <div class="house">The Park house · (415) 555-0142</div>
+ <svg class="plate" viewBox="-12 -12 464 464">
+  <g filter="url(#brush)" fill="none" stroke="#16307E">
+   <circle cx="220" cy="220" r="200" stroke-width="13"/>
+   <circle cx="220" cy="220" r="176" stroke-width="3"/>
+   <circle cx="220" cy="220" r="168" stroke-width="1.5" stroke-dasharray="2 13"/>
+  </g>
+  <g filter="url(#brush2)" fill="#5C76C4" opacity=".55">
+   <path d="M220 52c9 10 9 20 0 30-9-10-9-20 0-30z"/><path d="M220 358c9 10 9 20 0 30-9-10-9-20 0-30z"/>
+   <path d="M52 220c10-9 20-9 30 0-10 9-20 9-30 0z"/><path d="M358 220c10-9 20-9 30 0-10 9-20 9-30 0z"/>
+  </g>
+ </svg>
+ <div class="plate"><div class="t"><b>4:12</b><span>AFTERNOON</span></div></div>
+ <div class="people">
+  <div class="pp"><i>D</i>David</div><div class="pp"><i>S</i>Samantha</div><div class="pp"><i>L</i>Leo</div><div class="pp away"><i>M</i>Mia · out</div>
+ </div>
+ <div class="right">
+  <h2>While you were away</h2>
+  <div class="wait">
+   <div class="row"><svg class="dot" filter="url(#brush2)"><circle cx="8" cy="8" r="7" fill="#16307E"/></svg>Mom called for Samantha</div>
+   <div class="row"><svg class="dot" filter="url(#brush2)"><circle cx="8" cy="8" r="7" fill="#16307E"/></svg>Voicemail for David</div>
+   <div class="row"><svg class="dot" filter="url(#brush2)"><circle cx="8" cy="8" r="7" fill="#16307E"/></svg>2 texts to the house number</div>
+  </div>
+  <svg class="wash" viewBox="0 0 600 26" preserveAspectRatio="none"><path filter="url(#brush)" d="M4 14 C120 6 260 20 420 11 S560 13 596 12" stroke="#8EA2DA" stroke-width="7" fill="none" stroke-linecap="round"/></svg>
+  <div class="two">
+   <div><h3>This evening</h3>
+    <div class="ev"><b>5:30</b>Leo, swim practice</div>
+    <div class="ev"><b>7:00</b>Dinner at the Kims'</div>
+    <div class="ev"><b>8:15</b>Mia home</div></div>
+   <div class="timer"><h3>Pasta</h3><b>6:12</b>left of 11 minutes</div>
+  </div>
+  <div class="wx">
+   <svg width="74" height="74" viewBox="0 0 74 74" filter="url(#brush2)"><circle cx="37" cy="37" r="15" fill="#16307E"/><g stroke="#16307E" stroke-width="4" stroke-linecap="round"><path d="M37 6v9M37 59v9M6 37h9M59 37h9M15 15l6 6M53 53l6 6M15 59l6-6M53 21l6-6"/></g></svg>
+   <b>41°</b><div>Clear until morning<br><span style="color:#3B4F8F">Low 33° · rain Saturday</span></div>
+  </div>
+ </div>
+</div>
+
+<!-- D call -->
+<div class="ipad dc" id="d-call">
+ 
+ <div class="tiles"><svg viewBox="0 0 150 150" filter="url(#brush2)"><rect x="1" y="1" width="148" height="148" fill="none" stroke="#2C4AA6" stroke-width="2"/><g fill="#3E5BB0"><path d="M0 0h26a26 26 0 0 1-26 26z"/><path d="M150 0v26a26 26 0 0 1-26-26z"/><path d="M0 150v-26a26 26 0 0 1 26 26z"/><path d="M150 150h-26a26 26 0 0 1 26-26z"/></g><g fill="none" stroke="#5C76C4" stroke-width="5" stroke-linecap="round"><path d="M75 40c14 12 14 26 0 35-14-9-14-23 0-35z"/><path d="M75 110c14-12 14-26 0-35-14 9-14 23 0 35z"/><path d="M40 75c12-14 26-14 35 0-9 14-23 14-35 0z"/><path d="M110 75c-12-14-26-14-35 0 9 14 23 14 35 0z"/></g><circle cx="75" cy="75" r="6" fill="#8EA2DA"/></svg><svg viewBox="0 0 150 150" filter="url(#brush2)"><rect x="1" y="1" width="148" height="148" fill="none" stroke="#2C4AA6" stroke-width="2"/><g fill="#3E5BB0"><path d="M0 0h26a26 26 0 0 1-26 26z"/><path d="M150 0v26a26 26 0 0 1-26-26z"/><path d="M0 150v-26a26 26 0 0 1 26 26z"/><path d="M150 150h-26a26 26 0 0 1 26-26z"/></g><g fill="none" stroke="#5C76C4" stroke-width="5" stroke-linecap="round"><path d="M75 40c14 12 14 26 0 35-14-9-14-23 0-35z"/><path d="M75 110c14-12 14-26 0-35-14 9-14 23 0 35z"/><path d="M40 75c12-14 26-14 35 0-9 14-23 14-35 0z"/><path d="M110 75c-12-14-26-14-35 0 9 14 23 14 35 0z"/></g><circle cx="75" cy="75" r="6" fill="#8EA2DA"/></svg><svg viewBox="0 0 150 150" filter="url(#brush2)"><rect x="1" y="1" width="148" height="148" fill="none" stroke="#2C4AA6" stroke-width="2"/><g fill="#3E5BB0"><path d="M0 0h26a26 26 0 0 1-26 26z"/><path d="M150 0v26a26 26 0 0 1-26-26z"/><path d="M0 150v-26a26 26 0 0 1 26 26z"/><path d="M150 150h-26a26 26 0 0 1 26-26z"/></g><g fill="none" stroke="#5C76C4" stroke-width="5" stroke-linecap="round"><path d="M75 40c14 12 14 26 0 35-14-9-14-23 0-35z"/><path d="M75 110c14-12 14-26 0-35-14 9-14 23 0 35z"/><path d="M40 75c12-14 26-14 35 0-9 14-23 14-35 0z"/><path d="M110 75c-12-14-26-14-35 0 9 14 23 14 35 0z"/></g><circle cx="75" cy="75" r="6" fill="#8EA2DA"/></svg><svg viewBox="0 0 150 150" filter="url(#brush2)"><rect x="1" y="1" width="148" height="148" fill="none" stroke="#2C4AA6" stroke-width="2"/><g fill="#3E5BB0"><path d="M0 0h26a26 26 0 0 1-26 26z"/><path d="M150 0v26a26 26 0 0 1-26-26z"/><path d="M0 150v-26a26 26 0 0 1 26 26z"/><path d="M150 150h-26a26 26 0 0 1 26-26z"/></g><g fill="none" stroke="#5C76C4" stroke-width="5" stroke-linecap="round"><path d="M75 40c14 12 14 26 0 35-14-9-14-23 0-35z"/><path d="M75 110c14-12 14-26 0-35-14 9-14 23 0 35z"/><path d="M40 75c12-14 26-14 35 0-9 14-23 14-35 0z"/><path d="M110 75c-12-14-26-14-35 0 9 14 23 14 35 0z"/></g><circle cx="75" cy="75" r="6" fill="#8EA2DA"/></svg><svg viewBox="0 0 150 150" filter="url(#brush2)"><rect x="1" y="1" width="148" height="148" fill="none" stroke="#2C4AA6" stroke-width="2"/><g fill="#3E5BB0"><path d="M0 0h26a26 26 0 0 1-26 26z"/><path d="M150 0v26a26 26 0 0 1-26-26z"/><path d="M0 150v-26a26 26 0 0 1 26 26z"/><path d="M150 150h-26a26 26 0 0 1 26-26z"/></g><g fill="none" stroke="#5C76C4" stroke-width="5" stroke-linecap="round"><path d="M75 40c14 12 14 26 0 35-14-9-14-23 0-35z"/><path d="M75 110c14-12 14-26 0-35-14 9-14 23 0 35z"/><path d="M40 75c12-14 26-14 35 0-9 14-23 14-35 0z"/><path d="M110 75c-12-14-26-14-35 0 9 14 23 14 35 0z"/></g><circle cx="75" cy="75" r="6" fill="#8EA2DA"/></svg><svg viewBox="0 0 150 150" filter="url(#brush2)"><rect x="1" y="1" width="148" height="148" fill="none" stroke="#2C4AA6" stroke-width="2"/><g fill="#3E5BB0"><path d="M0 0h26a26 26 0 0 1-26 26z"/><path d="M150 0v26a26 26 0 0 1-26-26z"/><path d="M0 150v-26a26 26 0 0 1 26 26z"/><path d="M150 150h-26a26 26 0 0 1 26-26z"/></g><g fill="none" stroke="#5C76C4" stroke-width="5" stroke-linecap="round"><path d="M75 40c14 12 14 26 0 35-14-9-14-23 0-35z"/><path d="M75 110c14-12 14-26 0-35-14 9-14 23 0 35z"/><path d="M40 75c12-14 26-14 35 0-9 14-23 14-35 0z"/><path d="M110 75c-12-14-26-14-35 0 9 14 23 14 35 0z"/></g><circle cx="75" cy="75" r="6" fill="#8EA2DA"/></svg><svg viewBox="0 0 150 150" filter="url(#brush2)"><rect x="1" y="1" width="148" height="148" fill="none" stroke="#2C4AA6" stroke-width="2"/><g fill="#3E5BB0"><path d="M0 0h26a26 26 0 0 1-26 26z"/><path d="M150 0v26a26 26 0 0 1-26-26z"/><path d="M0 150v-26a26 26 0 0 1 26 26z"/><path d="M150 150h-26a26 26 0 0 1 26-26z"/></g><g fill="none" stroke="#5C76C4" stroke-width="5" stroke-linecap="round"><path d="M75 40c14 12 14 26 0 35-14-9-14-23 0-35z"/><path d="M75 110c14-12 14-26 0-35-14 9-14 23 0 35z"/><path d="M40 75c12-14 26-14 35 0-9 14-23 14-35 0z"/><path d="M110 75c-12-14-26-14-35 0 9 14 23 14 35 0z"/></g><circle cx="75" cy="75" r="6" fill="#8EA2DA"/></svg><svg viewBox="0 0 150 150" filter="url(#brush2)"><rect x="1" y="1" width="148" height="148" fill="none" stroke="#2C4AA6" stroke-width="2"/><g fill="#3E5BB0"><path d="M0 0h26a26 26 0 0 1-26 26z"/><path d="M150 0v26a26 26 0 0 1-26-26z"/><path d="M0 150v-26a26 26 0 0 1 26 26z"/><path d="M150 150h-26a26 26 0 0 1 26-26z"/></g><g fill="none" stroke="#5C76C4" stroke-width="5" stroke-linecap="round"><path d="M75 40c14 12 14 26 0 35-14-9-14-23 0-35z"/><path d="M75 110c14-12 14-26 0-35-14 9-14 23 0 35z"/><path d="M40 75c12-14 26-14 35 0-9 14-23 14-35 0z"/><path d="M110 75c-12-14-26-14-35 0 9 14 23 14 35 0z"/></g><circle cx="75" cy="75" r="6" fill="#8EA2DA"/></svg><svg viewBox="0 0 150 150" filter="url(#brush2)"><rect x="1" y="1" width="148" height="148" fill="none" stroke="#2C4AA6" stroke-width="2"/><g fill="#3E5BB0"><path d="M0 0h26a26 26 0 0 1-26 26z"/><path d="M150 0v26a26 26 0 0 1-26-26z"/><path d="M0 150v-26a26 26 0 0 1 26 26z"/><path d="M150 150h-26a26 26 0 0 1 26-26z"/></g><g fill="none" stroke="#5C76C4" stroke-width="5" stroke-linecap="round"><path d="M75 40c14 12 14 26 0 35-14-9-14-23 0-35z"/><path d="M75 110c14-12 14-26 0-35-14 9-14 23 0 35z"/><path d="M40 75c12-14 26-14 35 0-9 14-23 14-35 0z"/><path d="M110 75c-12-14-26-14-35 0 9 14 23 14 35 0z"/></g><circle cx="75" cy="75" r="6" fill="#8EA2DA"/></svg><svg viewBox="0 0 150 150" filter="url(#brush2)"><rect x="1" y="1" width="148" height="148" fill="none" stroke="#2C4AA6" stroke-width="2"/><g fill="#3E5BB0"><path d="M0 0h26a26 26 0 0 1-26 26z"/><path d="M150 0v26a26 26 0 0 1-26-26z"/><path d="M0 150v-26a26 26 0 0 1 26 26z"/><path d="M150 150h-26a26 26 0 0 1 26-26z"/></g><g fill="none" stroke="#5C76C4" stroke-width="5" stroke-linecap="round"><path d="M75 40c14 12 14 26 0 35-14-9-14-23 0-35z"/><path d="M75 110c14-12 14-26 0-35-14 9-14 23 0 35z"/><path d="M40 75c12-14 26-14 35 0-9 14-23 14-35 0z"/><path d="M110 75c-12-14-26-14-35 0 9 14 23 14 35 0z"/></g><circle cx="75" cy="75" r="6" fill="#8EA2DA"/></svg><svg viewBox="0 0 150 150" filter="url(#brush2)"><rect x="1" y="1" width="148" height="148" fill="none" stroke="#2C4AA6" stroke-width="2"/><g fill="#3E5BB0"><path d="M0 0h26a26 26 0 0 1-26 26z"/><path d="M150 0v26a26 26 0 0 1-26-26z"/><path d="M0 150v-26a26 26 0 0 1 26 26z"/><path d="M150 150h-26a26 26 0 0 1 26-26z"/></g><g fill="none" stroke="#5C76C4" stroke-width="5" stroke-linecap="round"><path d="M75 40c14 12 14 26 0 35-14-9-14-23 0-35z"/><path d="M75 110c14-12 14-26 0-35-14 9-14 23 0 35z"/><path d="M40 75c12-14 26-14 35 0-9 14-23 14-35 0z"/><path d="M110 75c-12-14-26-14-35 0 9 14 23 14 35 0z"/></g><circle cx="75" cy="75" r="6" fill="#8EA2DA"/></svg><svg viewBox="0 0 150 150" filter="url(#brush2)"><rect x="1" y="1" width="148" height="148" fill="none" stroke="#2C4AA6" stroke-width="2"/><g fill="#3E5BB0"><path d="M0 0h26a26 26 0 0 1-26 26z"/><path d="M150 0v26a26 26 0 0 1-26-26z"/><path d="M0 150v-26a26 26 0 0 1 26 26z"/><path d="M150 150h-26a26 26 0 0 1 26-26z"/></g><g fill="none" stroke="#5C76C4" stroke-width="5" stroke-linecap="round"><path d="M75 40c14 12 14 26 0 35-14-9-14-23 0-35z"/><path d="M75 110c14-12 14-26 0-35-14 9-14 23 0 35z"/><path d="M40 75c12-14 26-14 35 0-9 14-23 14-35 0z"/><path d="M110 75c-12-14-26-14-35 0 9 14 23 14 35 0z"/></g><circle cx="75" cy="75" r="6" fill="#8EA2DA"/></svg></div>
+ <div class="for">For Samantha, from</div>
+ <div class="who">Mom</div>
+ <div class="num">(415) 555-0199<br>Forwarded from Samantha's cell</div>
+ <div class="btns">
+  <div class="dec">Decline</div>
+  <div class="ans"><svg width="92" height="92" viewBox="0 0 80 80"><path d="M24 12l9 15-6 6c4 9 11 16 20 20l6-6 15 9-5 12C42 68 12 38 12 17z" fill="#16307E"/></svg>Answer</div>
+ </div>
+</div>
+
+<!-- D night -->
+<div class="ipad" id="d-night" style="background:#0B1538;color:#8FA2D6;font-family:'Work Sans'">
+ <svg style="position:absolute;left:347px;top:117px;width:500px;height:500px" viewBox="-12 -12 464 464"><g filter="url(#brush)" fill="none" stroke="#2A3F86"><circle cx="220" cy="220" r="200" stroke-width="11"/><circle cx="220" cy="220" r="176" stroke-width="2.5"/></g></svg>
+ <div style="position:absolute;left:347px;top:117px;width:500px;height:500px;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-family:Gloock;font-weight:400;font-size:190px;line-height:1;color:#9FB0E0">11:48</b><span style="font-size:24px;letter-spacing:3px;margin-top:8px">QUIET UNTIL 7</span></div>
+ <div style="position:absolute;left:0;right:0;bottom:70px;text-align:center;font-size:30px">1 missed call · 2 texts · favorites still ring</div>
+</div>
+
+<!-- E home -->
+<div class="ipad e" id="e-home">
+ <div class="sun"></div>
+ <div class="sunt"><b>41°</b><span>clear till morning<br>rain Saturday</span></div>
+ <div class="date">THURSDAY · DECEMBER 11 · THE PARKS</div>
+ <div class="clock y">4:12</div><div class="clock">4:12</div>
+ <div class="stk s1">Mom called for Samantha<small>3:40 PM · no voicemail</small></div>
+ <div class="stk s2">2 texts<small>to the house number</small></div>
+ <div class="stk s3">Voicemail for David<small>42 seconds · 2:15 PM</small></div>
+ <div class="people">
+  <div class="pp"><i>D</i>David</div><div class="pp"><i>S</i>Sam</div><div class="pp"><i>L</i>Leo</div><div class="pp away"><i>M</i>Mia, out</div>
+ </div>
+ <div class="col">
+  <h3>Tonight</h3>
+  <div class="ev"><b>5:30</b>Leo, swim practice</div>
+  <div class="ev"><b>7:00</b>Dinner at the Kims'</div>
+  <div class="tm"><span>PASTA</span><span>6:12 left</span></div>
+  <div class="bar"><i></i></div>
+ </div>
+ <svg class="grain" width="1194" height="834"><rect width="100%" height="100%" filter="url(#grain)"/></svg>
+</div>
+
+<!-- E call -->
+<div class="ipad ec e" id="e-call" style="background:#FFE800">
+  <div class="tag">FOR SAMANTHA</div>
+ <div class="who">MOM</div>
+ <div class="num">(415) 555-0199<span>forwarded from Samantha's cell</span></div>
+ <div class="btns"><div class="b dec">Decline</div><div class="b ans">Answer</div></div>
+ <svg class="grain" width="1194" height="834"><rect width="100%" height="100%" filter="url(#grain)"/></svg>
+</div>
+
+<!-- F home -->
+<div class="ipad f" id="f-home">
+ <div class="win">
+  <div class="top"><span>Thursday, December 11</span><span>(415) 555-0142</span></div>
+  <div class="clock">4:12</div>
+  <div class="wx"><b>41°</b>&nbsp; clear until morning · low 33°</div>
+  <div class="list">
+   <div class="it"><span class="lamp on"></span>Mom called for Samantha<small>3:40</small></div>
+   <div class="it"><span class="lamp on"></span>Voicemail for David<small>2:15</small></div>
+   <div class="it"><span class="lamp on"></span>2 texts to the house<small>1:58</small></div>
+   <div class="it dim"><span class="lamp"></span>Leo, swim practice<small>5:30</small></div>
+  </div>
+ </div>
+ <div class="side">
+  <div class="label">Home</div>
+  <div class="ppl">
+   <div><span class="lamp on"></span>David</div><div><span class="lamp on"></span>Samantha</div>
+   <div><span class="lamp on"></span>Leo</div><div class="off"><span class="lamp"></span>Mia</div>
+  </div>
+  <div class="keys">
+   <div class="key"><i style="font-size:22px;letter-spacing:2px">1 2 3</i>Keypad</div>
+   <div class="key"><i>2<span class="lamp on"></span></i>Texts</div>
+   <div class="key"><i>1<span class="lamp on"></span></i>Voicemail</div>
+   <div class="key"><i style="font-size:24px">6:12<span class="ring"></span></i>Pasta timer</div>
+  </div>
+ </div>
+</div>
+
+<!-- F call -->
+<div class="ipad f fc" id="f-call">
+ <div class="win">
+  <div class="for"><span class="lamp on"></span>For Samantha</div>
+  <div class="who">Mom</div>
+  <div class="num">(415) 555-0199 · forwarded from Samantha's cell</div>
+ </div>
+ <div class="ctl">
+  <div class="k no"><i></i>Decline</div>
+  <div class="k yes">Answer<i></i></div>
+ </div>
+</div>
+</body></html>
