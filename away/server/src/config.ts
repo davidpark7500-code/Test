@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import "dotenv/config";
 
 /**
@@ -42,6 +43,18 @@ export interface Config {
 
   databaseUrl: string;
   databaseAuthToken?: string;
+  /** Apple Push Notification service, for lock-screen alerts about texts, voicemail and missed calls. Optional. */
+  apns: { keyId: string; teamId: string; bundleId: string; key: string };
+  /** Contact string sent to api.weather.gov in the User-Agent, as the NWS asks. Optional. */
+  nwsContact: string;
+}
+
+/** The .p8 key, from a file path (preferred) or inline with literal "\\n" line breaks. */
+function readKey(path: string, inline: string): string {
+  if (path) {
+    try { return readFileSync(path, "utf8"); } catch { console.warn(`⚠️  APNS_KEY_PATH ${path} can't be read`); return ""; }
+  }
+  return inline.replace(/\\n/g, "\n");
 }
 
 function str(name: string, fallback?: string): string {
@@ -90,6 +103,13 @@ export function loadConfig(overrides: Partial<Config> = {}): Config {
     validateWebhookSignatures: bool("VALIDATE_WEBHOOK_SIGNATURES", bool("TWILIO_VALIDATE_SIGNATURES", true)),
     databaseUrl: str("DATABASE_URL", "file:./data/away.db"),
     databaseAuthToken: str("DATABASE_AUTH_TOKEN") || undefined,
+    apns: {
+      keyId: str("APNS_KEY_ID"),
+      teamId: str("APNS_TEAM_ID"),
+      bundleId: str("APNS_BUNDLE_ID"),
+      key: readKey(str("APNS_KEY_PATH"), str("APNS_KEY")),
+    },
+    nwsContact: str("NWS_CONTACT"),
     ...overrides,
   };
   return cfg;

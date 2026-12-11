@@ -193,6 +193,45 @@ Things to know:
 - **Caller wait:** a caller hears your cell ring for the delay, then the iPad for `RING_TIMEOUT_SECONDS`. With AT&T at 15 s plus 20 s on the iPad, that's about 35 s before voicemail.
 - **Members with a dedicated number** forward to that number instead; the guide handles it.
 
+## When the iPad sleeps, locks or restarts
+
+| Situation | Calls | Texts, voicemail, missed calls | Timers |
+|---|---|---|---|
+| Away open in front (normal kitchen use) | Away's big ring screen | Live, plus the spoken announcement | Full-screen "Timer done" |
+| Away open, quiet hours, nobody touching it | Screen wakes and rings | Live; dim night clock shows counts | Wakes and rings |
+| iPad locked or Away in the background | Rings with iPadOS's call screen (VoIP push + CallKit) | Lock-screen alert **only if the server has an APNs key**; otherwise nothing until Away is opened | Notification with sound |
+| After a restart, before anyone unlocks it once | **Doesn't ring** [Likely]: iPadOS doesn't start Away until the first unlock | None | None |
+| Wi-Fi down | Caller goes to voicemail after the ring timeout | Saved on the server, shown when Wi-Fi is back | Still work |
+
+What Away does on its own: while it's in front, the screen never auto-locks; during quiet hours, after 5 minutes without a touch, it switches to a dim, drifting night clock and lowers the brightness (Settings → Screen).
+
+What you set on the iPad (also listed in Away → Settings → "Set up the iPad as a kitchen phone"):
+
+1. Keep it plugged in.
+2. **Guided Access** on, with Display Auto-Lock set to Never (Settings → Accessibility → Guided Access; open Away and triple-click the top button). It ends after a restart.
+3. Auto-Lock: Never (Settings → Display & Brightness), as a backup.
+4. No Focus mode on the iPad, or one that allows Away. Use Away's quiet hours instead.
+5. Notifications for Away allowed.
+6. Automatic software updates off, so the iPad doesn't restart overnight and sit unable to ring until someone unlocks it.
+7. Ringer volume up.
+
+### Lock-screen alerts (APNs key)
+
+Calls don't need this. Texts, voicemail and missed calls do, when Away isn't in front:
+
+1. Apple Developer portal → Certificates, IDs & Profiles → **Keys** → + → tick *Apple Push Notifications service (APNs)* → download the `.p8` (you can only download it once).
+2. In `server/.env`: `APNS_KEY_ID` (the key's ID), `APNS_TEAM_ID`, `APNS_BUNDLE_ID` (the app's bundle ID) and `APNS_KEY_PATH` (where you saved the `.p8`, outside the repo).
+3. Restart the server. Away registers automatically; Settings → Lock-screen alerts shows "Server can send them: Yes".
+
+By default the lock screen says only "New text to the house number". Settings → "Show who texted and what they said" turns on previews.
+
+## Home screen extras
+
+- **Weather** from the US National Weather Service: current temperature, the next two forecast periods, and **severe weather alerts** (warnings show as a colored banner). Free, no key. Set the location in setup or Settings ("Use this iPad's location"); it's stored rounded to about 1 km.
+- **Kitchen timers**: several at once, full-screen "Timer done" with a big Stop button, and a notification if the iPad is locked.
+- **Calendar**: today's and tomorrow's events from calendars on the iPad (for example a shared iCloud family calendar). Read on the iPad only.
+- **News headlines** (off by default): NPR, BBC World, BBC US & Canada or the New York Times, from their public RSS feeds.
+
 ## Reliable attribution
 
 If `ForwardedFrom` turns out to be missing on your carriers, the reliable fix is **one extra Twilio number per member**: each person forwards to their own number, and the server knows whose call it is from which number was dialed. It costs about $1-1.15/month per number, depending on provider. The server already supports it (`npm run member -- add "Samantha" +1555… --dedicated +1555…`, then point that number's webhook at the same URL). Away won't buy extra numbers without asking.

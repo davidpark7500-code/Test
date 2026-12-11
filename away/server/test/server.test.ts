@@ -561,3 +561,134 @@ describe("database migrations", () => {
     expect((await upgraded.listCalls())[0].note).toBe("x");
   });
 });
+
+describe("lock-screen alerts (APNs)", () => {
+  const TOKEN = "ab".repeat(32);
+  async function setup(delay = 30) {
+    const sent: { token: string; title: string; body: string; passive: boolean }[] = [];
+    const { startNotifier } = await import("../src/notifier.js");
+    startNotifier(cfg, store, events, async (t, a) => { sent.push({ token: t.token, title: a.title, body: a.body, passive: a.passive }); return { status: 200 }; }, delay);
+    const token = await pairedToken();
+    const r = await request(app).post("/api/devices/apns").set("Authorization", `Bearer ${token}`).send({ token: TOKEN, environment: "development" });
+    expect(r.status).toBe(200);
+    return { sent, token };
+  }
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  it("rejects malformed tokens", async () => {
+    const token = await pairedToken();
+    const r = await request(app).post("/api/devices/apns").set("Authorization", `Bearer ${token}`).send({ token: "nope" });
+    expect(r.status).toBe(400);
+  });
+
+  it("alerts for a new text without the content by default", async () => {
+    const { sent } = await setup();
+    await twilioPost("/webhooks/messaging/inbound", { MessageSid: "SMa1", From: "+13125550100", To: "+15550001111", Body: "Secret plans", NumMedia: "0" });
+    await wait(50);
+    expect(sent).toHaveLength(1);
+    expect(sent[0].title).toBe("New text to the house number");
+    expect(sent[0].body).not.toContain("Secret");
+  });
+
+  it("shows the sender and preview only when the household turns previews on", async () => {
+    const { sent, token } = await setup();
+    await request(app).patch("/api/household").set("Authorization", `Bearer ${token}`).send({ notifyPreviews: true });
+    await twilioPost("/webhooks/messaging/inbound", { MessageSid: "SMa2", From: "+13125550100", To: "+15550001111", Body: "Dinner at 7?", NumMedia: "0" });
+    await wait(50);
+    expect(sent[0]).toMatchObject({ title: "Text from (312) 555-0100", body: "Dinner at 7?" });
+  });
+
+  it("sends one missed-call alert, and none when the caller leaves a voicemail instead", async () => {
+    const { sent } = await setup(40);
+    await twilioPost("/webhooks/voice/inbound", { CallSid: "CAm1", From: "+15553334444", To: "+15550001111" });
+    await twilioPost("/webhooks/voice/dial-complete", { CallSid: "CAm1", DialCallStatus: "no-answer" });
+    await twilioPost("/webhooks/voice/inbound", { CallSid: "CAm2", From: "+15553335555", To: "+15550001111" });
+    await twilioPost("/webhooks/voice/dial-complete", { CallSid: "CAm2", DialCallStatus: "no-answer" });
+    await twilioPost("/webhooks/voice/recording-status", { CallSid: "CAm2", RecordingSid: "REm2", RecordingUrl: "https://api.twilio.com/rec/REm2", RecordingDuration: "9", RecordingStatus: "completed" });
+    await twilioPost("/webhooks/voice/transcription", { CallSid: "CAm2", RecordingSid: "REm2", TranscriptionText: "hi", TranscriptionStatus: "completed" });
+    await wait(150);
+    expect(sent.map((s) => s.title).sort()).toEqual(["Missed call", "New voicemail"]);
+  });
+
+  it("delivers quietly during quiet hours and drops dead tokens", async () => {
+    const sent: boolean[] = [];
+    const { startNotifier } = await import("../src/notifier.js");
+    startNotifier(cfg, store, events, async (_t, a) => { sent.push(a.passive); return { status: 410, reason: "Unregistered" }; }, 10);
+    const token = await pairedToken();
+    await request(app).post("/api/devices/apns").set("Authorization", `Bearer ${token}`).send({ token: TOKEN });
+    await request(app).patch("/api/household").set("Authorization", `Bearer ${token}`)
+      .send({ dnd: { enabled: true, start: "00:00", end: "00:00", allowFavorites: true, allowRepeatCallers: true, quietUntil: null } });
+    await twilioPost("/webhooks/messaging/inbound", { MessageSid: "SMa3", From: "+13125550100", To: "+15550001111", Body: "x", NumMedia: "0" });
+    await wait(50);
+    expect(sent).toEqual([true]);
+    expect(await store.apnsTargets()).toEqual([]);
+  });
+});
+
+describe("weather and news (Home Mode glance)", async () => {
+  const { Glance, parseRss, iconFor } = await import("../src/glance.js");
+  const routes: Record<string, unknown> = {
+    "https://api.weather.gov/points/41.88,-87.63": { properties: {
+      forecast: "https://api.weather.gov/gridpoints/LOT/76,73/forecast",
+      forecastHourly: "https://api.weather.gov/gridpoints/LOT/76,73/forecast/hourly",
+      relativeLocation: { properties: { city: "Chicago", state: "IL" } } } },
+    "https://api.weather.gov/gridpoints/LOT/76,73/forecast": { properties: { periods: [
+      { name: "Tonight", temperature: 31, temperatureUnit: "F", shortForecast: "Light Snow", probabilityOfPrecipitation: { value: 60 } },
+      { name: "Friday", temperature: 38, temperatureUnit: "F", shortForecast: "Mostly Sunny", probabilityOfPrecipitation: { value: null } } ] } },
+    "https://api.weather.gov/gridpoints/LOT/76,73/forecast/hourly": { properties: { periods: [
+      { temperature: 34, temperatureUnit: "F", shortForecast: "Cloudy", isDaytime: false } ] } },
+    "https://api.weather.gov/alerts/active?point=41.88,-87.63": { features: [
+      { properties: { event: "Winter Storm Warning", severity: "Severe", headline: "Winter Storm Warning until 6 AM", ends: "2026-12-12T12:00:00Z" } },
+      { properties: { event: "Special Weather Statement", severity: "Minor", headline: "minor" } } ] },
+  };
+  const rss = `<?xml version="1.0"?><rss><channel><title>NPR</title>
+    <item><title><![CDATA[Storm heads east & north]]></title><link>https://www.npr.org/a</link><pubDate>Thu, 11 Dec 2026 18:00:00 GMT</pubDate></item>
+    <item><title>Second &amp; story</title><link>https://www.npr.org/b</link></item>
+    <item><title>Bad link</title><link>javascript:alert(1)</link></item></channel></rss>`;
+  const calls: string[] = [];
+  const fakeFetch = async (url: string) => {
+    calls.push(url);
+    if (url.includes("npr.org")) return { ok: true, status: 200, json: async () => ({}), text: async () => rss };
+    const body = routes[url];
+    return { ok: Boolean(body), status: body ? 200 : 404, json: async () => body, text: async () => "" };
+  };
+
+  it("parses RSS safely", () => {
+    const items = parseRss(rss, "NPR");
+    expect(items.map((i) => i.title)).toEqual(["Storm heads east & north", "Second & story"]);
+    expect(items[0].publishedAt).toBe("2026-12-11T18:00:00.000Z");
+  });
+
+  it("maps forecasts to icons", () => {
+    expect(iconFor("Chance Rain Showers")).toBe("cloud.rain.fill");
+    expect(iconFor("Partly Cloudy")).toBe("cloud.sun.fill");
+  });
+
+  it("serves weather, severe alerts and headlines from /api/glance, with caching", async () => {
+    const glance = new Glance(cfg, fakeFetch as never);
+    app = createApp(cfg, store, provider, events, glance);
+    const token = await pairedToken();
+    const auth = { Authorization: `Bearer ${token}` };
+
+    let r = await request(app).get("/api/glance").set(auth);
+    expect(r.body.weather).toBeNull();
+    expect(r.body.weatherError).toMatch(/location/);
+
+    r = await request(app).patch("/api/household").set(auth).send({ location: { latitude: 41.8781, longitude: -87.6298 }, glance: { weather: true, news: true, newsSources: ["npr"] } });
+    expect(r.body.location).toEqual({ latitude: 41.88, longitude: -87.63, label: null });
+
+    r = await request(app).get("/api/glance").set(auth);
+    expect(r.body.weather.location).toBe("Chicago, IL");
+    expect(r.body.weather.now).toMatchObject({ temperatureF: 34, summary: "Cloudy" });
+    expect(r.body.weather.periods[0]).toMatchObject({ name: "Tonight", temperatureF: 31, precipitationChance: 60, icon: "cloud.snow.fill" });
+    expect(r.body.weather.alerts).toHaveLength(1);
+    expect(r.body.news).toHaveLength(2);
+
+    const before = calls.length;
+    await request(app).get("/api/glance").set(auth);
+    expect(calls.length).toBe(before); // all cached
+
+    r = await request(app).patch("/api/household").set(auth).send({ glance: { newsSources: ["fox-made-up"] } });
+    expect(r.status).toBe(400);
+  });
+});

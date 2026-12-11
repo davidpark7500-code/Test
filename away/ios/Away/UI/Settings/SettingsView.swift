@@ -4,6 +4,11 @@ struct SettingsView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var calls: CallManager
     @EnvironmentObject private var announcer: Announcer
+    @EnvironmentObject private var calendar: CalendarStore
+    @EnvironmentObject private var nightMode: NightMode
+    @EnvironmentObject private var glanceStore: GlanceStore
+    @State private var locating = false
+    @State private var locationError: String?
     @State private var editing: Member?
     @State private var adding = false
     @State private var forwardingFor: Member?
@@ -91,6 +96,62 @@ struct SettingsView: View {
                         Text("Off by default: reading messages aloud means anyone in the room hears them.")
                     }
 
+                    Section {
+                        LabeledContent("Location", value: h.location?.label ?? (h.location == nil ? "Not set" : "Set"))
+                        Button(locating ? "Finding this iPad…" : "Use this iPad's location") {
+                            Task {
+                                locating = true
+                                do { try await model.setLocationFromThisIPad(); locationError = nil }
+                                catch { locationError = error.localizedDescription }
+                                locating = false
+                            }
+                        }
+                        .disabled(locating)
+                        if let locationError { Text(locationError).foregroundStyle(Theme.decline).font(.callout) }
+                        Toggle("Weather and severe weather alerts", isOn: glanceBinding(\.weather))
+                        Toggle("News headlines", isOn: glanceBinding(\.news))
+                        if h.glance.news {
+                            ForEach(h.newsSources) { source in
+                                Toggle(source.name, isOn: newsSourceBinding(source.id))
+                                    .padding(.leading, 24)
+                            }
+                        }
+                        if calendar.canRead {
+                            Toggle("Calendar (today and tomorrow)", isOn: $calendar.enabled)
+                        } else {
+                            Button("Show calendar events…") { Task { await calendar.requestAccess() } }
+                        }
+                    } header: { Text("Home screen") } footer: {
+                        Text("Weather comes from the US National Weather Service; your location is stored rounded to about 1 km. Headlines are off by default. Calendar events come from calendars on this iPad (for a shared family calendar, sign this iPad into an Apple Account that has it) and never leave the iPad.")
+                    }
+
+                    Section {
+                        LabeledContent("Notifications on this iPad", value: model.notificationsAllowed == false ? "Off" : "On")
+                        if model.notificationsAllowed == false {
+                            Button("Open iPad Settings") {
+                                if let url = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(url) }
+                            }
+                        }
+                        LabeledContent("Server can send them", value: h.lockScreenAlerts ? "Yes" : "No (APNs key not set up)")
+                        Toggle("Show who texted and what they said", isOn: Binding(
+                            get: { h.notifyPreviews },
+                            set: { v in Task { try? await model.updateHousehold(HouseholdPatch(notifyPreviews: v)) } }))
+                    } header: { Text("Lock-screen alerts") } footer: {
+                        Text("Calls always ring, even when the iPad is locked. Texts, voicemail and missed calls only alert on a locked iPad if the server has an Apple push key (see README). With previews off, the lock screen just says \"New text to the house number\".")
+                    }
+
+                    Section {
+                        Toggle("Dim at night", isOn: $nightMode.dimAtNight)
+                        if nightMode.dimAtNight {
+                            VStack(alignment: .leading) {
+                                Text("Night brightness")
+                                Slider(value: $nightMode.nightBrightness, in: 0.0...0.4)
+                            }
+                        }
+                    } header: { Text("Screen") } footer: {
+                        Text("While Away is open the screen never locks. During quiet hours, after 5 minutes without a touch, it switches to a dim clock. Any touch, call or timer wakes it.")
+                    }
+
                     Section("This iPad") {
                         LabeledContent("Calls", value: registrationText)
                         if let url = model.serverURL { LabeledContent("Server", value: url.host() ?? url.absoluteString) }
@@ -98,9 +159,8 @@ struct SettingsView: View {
                         Button("Run setup again") { confirmRerun = true }
                         Button("Unpair this iPad", role: .destructive) { confirmUnpair = true }
                     }
-                    Section("Kiosk tip") {
-                        Text("To lock the iPad to Away: Settings → Accessibility → Guided Access → on. Then open Away and triple-click the top button. Keep the iPad plugged in; Away keeps the screen on while it's open.")
-                            .font(.callout).foregroundStyle(.secondary)
+                    Section("Set up the iPad as a kitchen phone") {
+                        KioskChecklist()
                     }
                 }
             }
@@ -124,6 +184,27 @@ struct SettingsView: View {
         .confirmationDialog("Go through setup again? Nothing is deleted.", isPresented: $confirmRerun) {
             Button("Run setup") { Task { try? await model.updateHousehold(HouseholdPatch(onboardingComplete: false)) } }
         }
+    }
+
+    private func glanceBinding(_ key: WritableKeyPath<GlanceSettings, Bool>) -> Binding<Bool> {
+        Binding(
+            get: { model.household?.glance[keyPath: key] ?? false },
+            set: { v in
+                guard var g = model.household?.glance else { return }
+                g[keyPath: key] = v
+                Task { try? await model.updateHousehold(HouseholdPatch(glance: g)); await glanceStore.refresh() }
+            })
+    }
+
+    private func newsSourceBinding(_ id: String) -> Binding<Bool> {
+        Binding(
+            get: { model.household?.glance.newsSources.contains(id) ?? false },
+            set: { on in
+                guard var g = model.household?.glance else { return }
+                g.newsSources.removeAll { $0 == id }
+                if on { g.newsSources.append(id) }
+                Task { try? await model.updateHousehold(HouseholdPatch(glance: g)); await glanceStore.refresh() }
+            })
     }
 
     private var registrationText: String {

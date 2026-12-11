@@ -1,6 +1,7 @@
 import AVFoundation
 import Foundation
 import UIKit
+import UserNotifications
 
 /// App-wide state: pairing, household, call log, texts, voicemail, live updates.
 @MainActor
@@ -28,6 +29,13 @@ final class AppModel: ObservableObject {
     let callManager = CallManager()
     let contacts = ContactsStore()
     let announcer = Announcer()
+    let glance = GlanceStore()
+    let timers = KitchenTimers()
+    let calendar = CalendarStore()
+    let nightMode = NightMode()
+    /// Whether iOS allows Away's lock-screen alerts (texts, voicemail, missed calls, timers).
+    @Published private(set) var notificationsAllowed: Bool?
+    private var pushToken: String?
     private let eventStream = EventStream()
     private var pollTimer: Timer?
 
@@ -58,13 +66,53 @@ final class AppModel: ObservableObject {
     /// Called at launch from the app delegate, so PushKit is ready even when iOS
     /// launches the app in the background for an incoming call.
     func bootstrap() {
+        nightMode.start(
+            quietNow: { [weak self] in MainActor.assumeIsolated { self?.household?.quietNow ?? false } },
+            callActive: { [weak self] in MainActor.assumeIsolated { self?.callManager.phase != .idle } }
+        )
         guard isPaired else { return }
         callManager.start()
         startLiveUpdates()
+        glance.start(api: { [weak self] in self?.api() ?? APIClient(baseURL: URL(string: "https://invalid.local")!, deviceToken: nil) })
         Task {
             await contacts.load()
+            await calendar.reload()
             await refreshAll()
+            await requestNotifications()
         }
+    }
+
+    // MARK: - Lock-screen alerts
+
+    /// Asks once for permission, then registers with Apple push. Alerts for texts, voicemail and
+    /// missed calls need this plus the APNS_* settings on the server; timers only need permission.
+    func requestNotifications() async {
+        let center = UNUserNotificationCenter.current()
+        let granted = (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+        notificationsAllowed = granted
+        if granted { UIApplication.shared.registerForRemoteNotifications() }
+    }
+
+    func didRegisterPushToken(_ data: Data) {
+        let token = data.map { String(format: "%02x", $0) }.joined()
+        pushToken = token
+        Task { await uploadPushToken() }
+    }
+
+    func uploadPushToken() async {
+        guard isPaired, let pushToken else { return }
+        #if DEBUG
+        let environment = "development"
+        #else
+        let environment = "production"
+        #endif
+        try? await api().registerPushToken(pushToken, environment: environment)
+    }
+
+    func setLocationFromThisIPad() async throws {
+        let loc = try await LocationFinder().current()
+        try await updateHousehold(HouseholdPatch(location: loc))
+        await glance.refresh()
     }
 
     func api() -> APIClient {
@@ -92,13 +140,18 @@ final class AppModel: ObservableObject {
             _ = await AVAudioApplication.requestRecordPermission()
             callManager.start()
             startLiveUpdates()
+            glance.start(api: { [weak self] in self?.api() ?? APIClient(baseURL: URL(string: "https://invalid.local")!, deviceToken: nil) })
             await refreshAll()
+            await requestNotifications()
+            await uploadPushToken()
         } catch {
             lastError = error.localizedDescription
         }
     }
 
     func unpair() {
+        let client = api()
+        Task { try? await client.registerPushToken(nil, environment: "development") }
         callManager.stop()
         eventStream.stop()
         pollTimer?.invalidate()

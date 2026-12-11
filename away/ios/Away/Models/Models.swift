@@ -40,6 +40,13 @@ struct Household: Codable {
     let dnd: DndSettings
     let quietNow: Bool
     let onboardingComplete: Bool
+    let location: HouseLocation?
+    let glance: GlanceSettings
+    let newsSources: [NewsSource]
+    /// Show sender and first words of texts on the lock screen.
+    let notifyPreviews: Bool
+    /// Whether the server has Apple push keys, i.e. whether lock-screen alerts can work at all.
+    let lockScreenAlerts: Bool
     let ringTimeoutSeconds: Int
     let maxMembers: Int
     let members: [Member]
@@ -50,6 +57,60 @@ struct HouseholdPatch: Encodable {
     var timezone: String?
     var dnd: DndSettings?
     var onboardingComplete: Bool?
+    var location: HouseLocation?
+    var glance: GlanceSettings?
+    var notifyPreviews: Bool?
+}
+
+struct HouseLocation: Codable, Equatable {
+    var latitude: Double
+    var longitude: Double
+    var label: String?
+}
+
+struct GlanceSettings: Codable, Equatable {
+    var weather: Bool
+    var news: Bool
+    var newsSources: [String]
+}
+
+struct NewsSource: Codable, Hashable, Identifiable {
+    let id: String
+    let name: String
+}
+
+// MARK: - Weather and news
+
+struct Weather: Codable, Equatable {
+    struct Now: Codable, Equatable { let temperatureF: Int?; let summary: String; let icon: String; let isDaytime: Bool }
+    struct Period: Codable, Equatable, Identifiable {
+        let name: String; let temperatureF: Int; let summary: String; let icon: String; let precipitationChance: Int?
+        var id: String { name }
+    }
+    struct Alert: Codable, Equatable, Identifiable {
+        let event: String; let severity: String; let headline: String; let ends: Date?
+        var id: String { event + headline }
+    }
+    let location: String?
+    let now: Now?
+    let periods: [Period]
+    let alerts: [Alert]
+    let updatedAt: Date
+    let attribution: String
+}
+
+struct Headline: Codable, Equatable, Identifiable {
+    let title: String
+    let source: String
+    let url: URL
+    let publishedAt: Date?
+    var id: URL { url }
+}
+
+struct GlanceResponse: Codable, Equatable {
+    let weather: Weather?
+    let weatherError: String?
+    let news: [Headline]?
 }
 
 struct Summary: Codable, Equatable {

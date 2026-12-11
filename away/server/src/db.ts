@@ -113,6 +113,11 @@ const MIGRATIONS: string[][] = [
        finished_at TEXT
      )`,
   ],
+  // 3: lock-screen notifications (APNs token per paired iPad)
+  [
+    `ALTER TABLE devices ADD COLUMN apns_token TEXT`,
+    `ALTER TABLE devices ADD COLUMN apns_env TEXT`,
+  ],
 ];
 
 async function migrate(db: Client) {

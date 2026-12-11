@@ -7,66 +7,65 @@ struct HomeModeView: View {
     @State private var showQuietMenu = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 32) {
-            HStack(alignment: .top) {
-                TimelineView(.everyMinute) { ctx in
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(ctx.date, format: .dateTime.hour().minute())
-                            .font(.system(size: 150, weight: .semibold, design: .rounded)).monospacedDigit()
-                            .foregroundStyle(Theme.textPrimary)
-                        Text(ctx.date, format: .dateTime.weekday(.wide).month(.wide).day())
-                            .font(Theme.title).foregroundStyle(Theme.textSecondary)
-                    }
+        HStack(alignment: .top, spacing: 32) {
+        VStack(alignment: .leading, spacing: 26) {
+            TimelineView(.everyMinute) { ctx in
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(ctx.date, format: .dateTime.hour().minute())
+                        .font(.system(size: 124, weight: .semibold, design: .rounded)).monospacedDigit()
+                        .foregroundStyle(Theme.textPrimary).lineLimit(1).minimumScaleFactor(0.6)
+                    Text(ctx.date, format: .dateTime.weekday(.wide).month(.wide).day())
+                        .font(Theme.title).foregroundStyle(Theme.textSecondary)
                 }
-                Spacer()
-                VStack(alignment: .trailing, spacing: 16) {
-                    quietBadge
-                    RegistrationBadge(state: calls.registration) { calls.registerForCalls() }
-                    if let number = model.household?.sharedNumber {
-                        Text("House number  \(PhoneFormat.display(number) ?? number)")
-                            .font(Theme.headline).foregroundStyle(Theme.textSecondary)
-                    }
-                }
+            }
+            HStack(spacing: 14) {
+                quietBadge
+                RegistrationBadge(state: calls.registration) { calls.registerForCalls() }
+            }
+            if let number = model.household?.sharedNumber {
+                Text("House number  \(PhoneFormat.display(number) ?? number)")
+                    .font(Theme.caption).foregroundStyle(Theme.textSecondary)
             }
 
             if let members = model.household?.members, !members.isEmpty {
-                VStack(alignment: .leading, spacing: 14) {
-                    Text("Who's home").font(Theme.headline).foregroundStyle(Theme.textSecondary)
-                    HStack(spacing: 28) {
-                        ForEach(members) { m in
-                            Button { Task { await model.toggleHome(m) } } label: {
-                                VStack(spacing: 8) {
-                                    MemberAvatar(member: m, size: 104, dimmed: !m.isHome)
-                                        .overlay(alignment: .bottomTrailing) {
-                                            Circle().fill(m.isHome ? Theme.answer : Color(white: 0.4))
-                                                .frame(width: 26, height: 26)
-                                                .overlay(Circle().stroke(Theme.background, lineWidth: 4))
-                                        }
-                                    Text(m.name).font(Theme.headline).foregroundStyle(m.isHome ? Theme.textPrimary : Theme.textSecondary)
-                                    Text(m.isHome ? "Home" : "Away").font(Theme.caption).foregroundStyle(Theme.textSecondary)
-                                }
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 16)], alignment: .leading, spacing: 16) {
+                    ForEach(members) { m in
+                        Button { Task { await model.toggleHome(m) } } label: {
+                            VStack(spacing: 6) {
+                                MemberAvatar(member: m, size: 84, dimmed: !m.isHome)
+                                    .overlay(alignment: .bottomTrailing) {
+                                        Circle().fill(m.isHome ? Theme.answer : Color(white: 0.4))
+                                            .frame(width: 24, height: 24)
+                                            .overlay(Circle().stroke(Theme.background, lineWidth: 4))
+                                    }
+                                Text(m.name).font(Theme.body.weight(.semibold)).foregroundStyle(m.isHome ? Theme.textPrimary : Theme.textSecondary).lineLimit(1)
+                                Text(m.isHome ? "Home" : "Away").font(Theme.caption).foregroundStyle(Theme.textSecondary)
                             }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel("\(m.name), \(m.isHome ? "home" : "away"). Tap to change.")
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("\(m.name), \(m.isHome ? "home" : "away"). Tap to change.")
                     }
                 }
             }
 
-            HStack(spacing: 24) {
-                CountTile(title: "Missed calls", count: model.summary.missedCalls, systemImage: "phone.arrow.down.left.fill", highlight: Theme.decline) {
+            Spacer(minLength: 0)
+            HStack(spacing: 16) {
+                CountTile(title: "Missed", count: model.summary.missedCalls, systemImage: "phone.arrow.down.left.fill", highlight: Theme.decline) {
                     model.selectedTab = .calls
                 }
-                CountTile(title: "Unread texts", count: model.summary.unreadTexts, systemImage: "message.fill", highlight: Theme.answer) {
+                CountTile(title: "Texts", count: model.summary.unreadTexts, systemImage: "message.fill", highlight: Theme.answer) {
                     model.selectedTab = .messages
                 }
-                CountTile(title: "New voicemail", count: model.summary.newVoicemails, systemImage: "recordingtape", highlight: Theme.warning) {
+                CountTile(title: "Voicemail", count: model.summary.newVoicemails, systemImage: "recordingtape", highlight: Theme.warning) {
                     model.selectedTab = .voicemail
                 }
             }
-            Spacer(minLength: 0)
         }
-        .padding(48)
+        .frame(maxWidth: .infinity, alignment: .leading)
+
+        GlanceColumn().frame(width: 390)
+        }
+        .padding(40)
     }
 
     @ViewBuilder private var quietBadge: some View {

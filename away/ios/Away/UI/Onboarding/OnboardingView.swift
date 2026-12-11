@@ -122,6 +122,8 @@ private struct HouseholdStep: View {
     @EnvironmentObject private var model: AppModel
     @State private var name = ""
     @State private var saved = false
+    @State private var locating = false
+    @State private var locationError: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 28) {
@@ -132,6 +134,17 @@ private struct HouseholdStep: View {
                 .frame(maxWidth: 600)
             Text("Time zone: \(TimeZone.current.identifier) (from this iPad). Quiet hours use it.")
                 .font(Theme.body).foregroundStyle(Theme.textSecondary)
+            HStack(spacing: 16) {
+                BigButton(title: model.household?.location == nil ? "Use this iPad's location for weather" : "Weather: \(model.household?.location?.label ?? "location set")",
+                          systemImage: "location.fill", color: Theme.surface, foreground: Theme.textPrimary, isWorking: locating) {
+                    Task {
+                        locating = true
+                        do { try await model.setLocationFromThisIPad(); locationError = nil } catch { locationError = error.localizedDescription }
+                        locating = false
+                    }
+                }
+            }
+            if let locationError { Text(locationError).font(Theme.caption).foregroundStyle(Theme.warning) }
             BigButton(title: saved ? "Saved" : "Save", systemImage: saved ? "checkmark" : nil) {
                 Task {
                     try? await model.updateHousehold(HouseholdPatch(householdName: name, timezone: TimeZone.current.identifier))

@@ -89,7 +89,16 @@ export interface HouseholdSettings {
   timezone: string;
   dnd: DndSettings;
   onboardingComplete: boolean;
+  /** For weather. Set from the iPad's location (rounded to ~1 km) or by hand. */
+  location: Location | null;
+  glance: GlanceSettings;
+  /** Show who texted / the first words on the lock screen. Off: "New text to the house number". */
+  notifyPreviews: boolean;
 }
+
+export interface Location { latitude: number; longitude: number; label: string | null }
+export interface GlanceSettings { weather: boolean; news: boolean; newsSources: string[] }
+export const DEFAULT_GLANCE: GlanceSettings = { weather: true, news: false, newsSources: ["npr"] };
 
 export interface ForwardingTest {
   id: string;
@@ -188,8 +197,8 @@ export class Store {
   }
 
   async getSettings(): Promise<HouseholdSettings> {
-    const [name, number, tz, dnd, done] = await Promise.all(
-      ["householdName", "sharedNumber", "timezone", "dnd", "onboardingComplete"].map((k) => this.getSetting(k)),
+    const [name, number, tz, dnd, done, loc, glance, previews] = await Promise.all(
+      ["householdName", "sharedNumber", "timezone", "dnd", "onboardingComplete", "location", "glance", "notifyPreviews"].map((k) => this.getSetting(k)),
     );
     return {
       householdName: name ?? this.defaults.householdName,
@@ -197,6 +206,9 @@ export class Store {
       timezone: tz ?? this.defaults.timezone,
       dnd: dnd ? validateDnd(JSON.parse(dnd)) : { ...DEFAULT_DND },
       onboardingComplete: done === "true",
+      location: loc ? (JSON.parse(loc) as Location) : null,
+      glance: glance ? { ...DEFAULT_GLANCE, ...(JSON.parse(glance) as GlanceSettings) } : { ...DEFAULT_GLANCE },
+      notifyPreviews: previews === "true",
     };
   }
 
@@ -226,6 +238,9 @@ export class Store {
       }
     }
     if (patch.onboardingComplete !== undefined) await this.setSetting("onboardingComplete", String(Boolean(patch.onboardingComplete)));
+    if (patch.location !== undefined) await this.setSetting("location", patch.location === null ? null : JSON.stringify(validateLocation(patch.location)));
+    if (patch.glance !== undefined) await this.setSetting("glance", JSON.stringify(validateGlance(patch.glance)));
+    if (patch.notifyPreviews !== undefined) await this.setSetting("notifyPreviews", String(Boolean(patch.notifyPreviews)));
     return this.getSettings();
   }
 
@@ -357,6 +372,20 @@ export class Store {
     if (!row) return null;
     await this.db.execute({ sql: "UPDATE devices SET last_seen_at = ? WHERE id = ?", args: [now(), row.id] });
     return { id: String(row.id), name: String(row.name) };
+  }
+
+  /** The iPad's Apple push token for lock-screen alerts. `env` is "development" (Xcode builds) or "production". */
+  async setDeviceApns(deviceId: string, token: string | null, env: "development" | "production") {
+    await this.db.execute({ sql: "UPDATE devices SET apns_token = ?, apns_env = ? WHERE id = ?", args: [token, token ? env : null, deviceId] });
+  }
+
+  async apnsTargets(): Promise<{ deviceId: string; token: string; env: "development" | "production" }[]> {
+    const r = await this.db.execute("SELECT id, apns_token, apns_env FROM devices WHERE apns_token IS NOT NULL");
+    return r.rows.map((x) => ({ deviceId: String(x.id), token: String(x.apns_token), env: x.apns_env === "production" ? "production" : "development" }));
+  }
+
+  async clearApnsToken(token: string) {
+    await this.db.execute({ sql: "UPDATE devices SET apns_token = NULL, apns_env = NULL WHERE apns_token = ?", args: [token] });
   }
 
   async listDevices() {
@@ -679,4 +708,30 @@ export class Store {
       newVoicemails: Number(vms.rows[0].c),
     };
   }
+}
+
+export const NEWS_SOURCE_IDS = ["npr", "bbc-world", "bbc-us", "nyt"] as const;
+
+function validateLocation(l: unknown): Location {
+  const x = (l ?? {}) as Record<string, unknown>;
+  const lat = Number(x.latitude), lon = Number(x.longitude);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+    throw new ValidationError("location needs latitude and longitude");
+  }
+  // ~1 km precision is plenty for weather and keeps the exact address out of the database.
+  const round = (n: number) => Math.round(n * 100) / 100;
+  const label = typeof x.label === "string" ? x.label.trim().slice(0, 60) || null : null;
+  return { latitude: round(lat), longitude: round(lon), label };
+}
+
+function validateGlance(g: unknown): GlanceSettings {
+  const x = (g ?? {}) as Record<string, unknown>;
+  const sources = Array.isArray(x.newsSources) ? x.newsSources.map(String) : DEFAULT_GLANCE.newsSources;
+  const bad = sources.filter((s) => !(NEWS_SOURCE_IDS as readonly string[]).includes(s));
+  if (bad.length) throw new ValidationError(`Unknown news source: ${bad.join(", ")}. Choose from ${NEWS_SOURCE_IDS.join(", ")}.`);
+  return {
+    weather: x.weather === undefined ? DEFAULT_GLANCE.weather : Boolean(x.weather),
+    news: x.news === undefined ? DEFAULT_GLANCE.news : Boolean(x.news),
+    newsSources: [...new Set(sources)],
+  };
 }

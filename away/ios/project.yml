@@ -34,6 +34,8 @@ targets:
         UIStatusBarHidden: true
         UIBackgroundModes: [voip, audio]
         NSMicrophoneUsageDescription: Away uses the microphone so you can talk on calls answered on this iPad.
+        NSCalendarsFullAccessUsageDescription: Away shows today's and tomorrow's events from this iPad's calendars on the Home screen. Events never leave the iPad.
+        NSLocationWhenInUseUsageDescription: Away uses this iPad's approximate location once, to show local weather. It is stored rounded to about 1 km.
         NSContactsUsageDescription: Away shows your contacts' names for calls and texts and lets you pick favorites. Contacts stay on this iPad; only favorites you choose are sent to your Away server.
         UISupportedInterfaceOrientations~ipad:
           - UIInterfaceOrientationLandscapeLeft
@@ -46,6 +48,8 @@ targets:
       properties:
         # "development" for builds run from Xcode (APNs sandbox). Xcode switches it for distribution builds.
         aps-environment: development
+        # Lets finished kitchen timers break through Focus like an alarm would.
+        com.apple.developer.usernotifications.time-sensitive: true
     settings:
       base:
         TARGETED_DEVICE_FAMILY: "2"

@@ -86,16 +86,19 @@ export function voiceRouter(cfg: Config, store: Store, provider: TelephonyProvid
   // Ringing the iPad finished: answered and hung up, declined, or nobody picked up.
   r.post("/dial-complete", async (req, res) => {
     const result = provider.parseDialResult(req.body);
-    events.emit({ type: "call.updated", callId: result.callId });
+    const updated = () => events.emit({ type: "call.updated", callId: result.callId });
     switch (result.outcome) {
       case "answered":
         await store.updateCallStatus(result.callId, "completed", result.durationSeconds);
+        updated();
         return send(res, provider.hangup());
       case "caller-hung-up":
         await store.updateCallStatus(result.callId, "missed");
+        updated();
         return send(res, provider.empty());
       default: {
         await store.updateCallStatus(result.callId, result.outcome === "declined" ? "declined" : "missed");
+        updated();
         const row = await store.getCall(result.callId);
         const member = row?.member_id ? await store.getMember(String(row.member_id)) : null;
         const settings = await store.getSettings();

@@ -5,6 +5,8 @@ import type { Config } from "../config.js";
 import { checkDestination } from "../dialing.js";
 import { isQuietNow } from "../dnd.js";
 import type { EventBus } from "../events.js";
+import { Glance, NEWS_SOURCES } from "../glance.js";
+import { apnsConfigured } from "../notifier.js";
 import { toE164 } from "../phone.js";
 import { ValidationError, type Message, type Store } from "../store.js";
 import type { TelephonyProvider } from "../telephony/index.js";
@@ -32,7 +34,7 @@ function decodeBase64(data: unknown, label: string, max: number): Buffer {
 }
 
 /** JSON API used by the iPad app. Everything except /pair requires a paired device token. */
-export function apiRouter(cfg: Config, store: Store, provider: TelephonyProvider, events: EventBus): Router {
+export function apiRouter(cfg: Config, store: Store, provider: TelephonyProvider, events: EventBus, glance = new Glance(cfg)): Router {
   const r = Router();
   const hooks = () => ({
     voiceUrl: `${cfg.publicBaseUrl}/webhooks/voice/inbound`,
@@ -59,6 +61,31 @@ export function apiRouter(cfg: Config, store: Store, provider: TelephonyProvider
   r.use(wrap(async (req, res, next) => requireDevice(store)(req, res, next)));
 
   r.get("/me", (req, res) => { res.json({ device: req.device }); });
+  // Apple push token for lock-screen alerts (texts, voicemail, missed calls). null turns them off for this iPad.
+  r.post("/devices/apns", wrap(async (req, res) => {
+    const token = req.body?.token;
+    if (token !== null && !(typeof token === "string" && /^[0-9a-f]{64,200}$/i.test(token))) throw new ValidationError("token must be a hex APNs device token or null");
+    const env = req.body?.environment === "production" ? "production" : "development";
+    await store.setDeviceApns(req.device!.id, token, env);
+    res.json({ ok: true, lockScreenAlerts: apnsConfigured(cfg) });
+  }));
+
+  // Weather and headlines for Home Mode. Each part fails on its own.
+  r.get("/glance", wrap(async (_req, res) => {
+    const s = await store.getSettings();
+    const [weather, news] = await Promise.all([
+      s.glance.weather && s.location
+        ? glance.weather(s.location).then((w) => ({ ok: true as const, data: w }), (e) => ({ ok: false as const, error: (e as Error).message }))
+        : null,
+      s.glance.news ? glance.news(s.glance) : null,
+    ]);
+    res.json({
+      weather: weather?.ok ? weather.data : null,
+      weatherError: weather && !weather.ok ? weather.error : s.glance.weather && !s.location ? "Set the household location in Settings to show weather." : null,
+      news,
+    });
+  }));
+
   r.get("/devices", wrap(async (_req, res) => { res.json({ devices: await store.listDevices() }); }));
   r.delete("/devices/:id", wrap(async (req, res) => { res.sendStatus((await store.revokeDevice(String(req.params.id))) ? 204 : 404); }));
 
@@ -92,6 +119,11 @@ export function apiRouter(cfg: Config, store: Store, provider: TelephonyProvider
       dnd: settings.dnd,
       quietNow: isQuietNow(settings.dnd, settings.timezone),
       onboardingComplete: settings.onboardingComplete,
+      location: settings.location,
+      glance: settings.glance,
+      newsSources: Object.entries(NEWS_SOURCES).map(([id, s]) => ({ id, name: s.name })),
+      notifyPreviews: settings.notifyPreviews,
+      lockScreenAlerts: apnsConfigured(cfg),
       ringTimeoutSeconds: cfg.ringTimeoutSeconds,
       maxMembers: store.maxMembers,
       members: await store.listMembers(),
@@ -101,8 +133,8 @@ export function apiRouter(cfg: Config, store: Store, provider: TelephonyProvider
   r.get("/household", wrap(async (_req, res) => { res.json(await household()); }));
 
   r.patch("/household", wrap(async (req, res) => {
-    const { householdName, timezone, dnd, onboardingComplete } = req.body ?? {};
-    await store.updateSettings({ householdName, timezone, dnd, onboardingComplete });
+    const { householdName, timezone, dnd, onboardingComplete, location, glance: glanceSettings, notifyPreviews } = req.body ?? {};
+    await store.updateSettings({ householdName, timezone, dnd, onboardingComplete, location, glance: glanceSettings, notifyPreviews });
     events.emit({ type: "household.updated" });
     res.json(await household());
   }));

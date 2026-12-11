@@ -132,6 +132,15 @@ struct APIClient {
         return r.favorites
     }
 
+    // MARK: Lock-screen alerts, weather and news
+
+    /// `environment` is "development" for Xcode builds and "production" for Ad Hoc/TestFlight/App Store.
+    func registerPushToken(_ token: String?, environment: String) async throws {
+        try await sendNoContent("POST", "/api/devices/apns", body: PushTokenBody(token: token, environment: environment))
+    }
+
+    func glance() async throws -> GlanceResponse { try await send("GET", "/api/glance") }
+
     // MARK: Raw data (photos, attachments, voicemail audio)
 
     func data(path: String) async throws -> Data {
@@ -153,6 +162,16 @@ struct APIClient {
     private struct MemberBody: Encodable { let name: String; let cellNumber: String; let carrier: String? }
     private struct SendBody: Encodable { let body: String; let attachments: [OutgoingAttachment] }
     private struct Empty: Encodable {}
+    private struct PushTokenBody: Encodable {
+        let token: String?
+        let environment: String
+        func encode(to encoder: Encoder) throws {
+            var c = encoder.container(keyedBy: CodingKeys.self)
+            try c.encode(token, forKey: .token) // explicit null turns alerts off
+            try c.encode(environment, forKey: .environment)
+        }
+        enum CodingKeys: String, CodingKey { case token, environment }
+    }
 
     private func pathNumber(_ number: String) -> String {
         number.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? number
