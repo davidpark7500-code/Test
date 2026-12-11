@@ -41,6 +41,8 @@ body{background:#555;padding:24px;display:flex;flex-direction:column;gap:24px;al
 .handset{position:absolute;right:44px;top:58px;width:112px;height:720px}
 .hlabel{position:absolute;right:30px;width:140px;top:712px;text-align:center;font-size:19px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--ks)}
 .grille{position:absolute;left:58px;top:604px;width:716px;display:none}
+.red{--b1:#B8292C;--b2:#9A1F23;--k1:#C93A37;--k2:#AE2A2B;--edge:#5E1013;--kt:#FFF4EF;--ks:#FFD9CF;--seam:rgba(60,0,0,.35);--hi:rgba(255,255,255,.22)}
+.teal{--b1:#5AAFAB;--b2:#44948F;--k1:#6BBDB8;--k2:#52A39E;--edge:#2A6662;--kt:#0E2B2A;--ks:#173F3D;--seam:rgba(0,40,40,.25);--hi:rgba(255,255,255,.35)}
 .night{--b1:#151413;--b2:#0F0E0E;--k1:#1E1D1C;--k2:#191817;--edge:#0A0A0A;--kt:#8D867B;--ks:#6E685F;--seam:rgba(0,0,0,.5);--hi:rgba(255,255,255,.03)}
 .lamp.home{background:radial-gradient(circle at 35% 30%,#FFFFFF,#E8E4DA 50%,#B9B3A7);box-shadow:0 0 6px 1px rgba(255,255,255,.25)}
 .key.go{background:linear-gradient(180deg,#3E9A63,#2C7D4C);color:#F3FFF6;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 0 #1C5532,0 6px 10px rgba(0,0,0,.25)}
@@ -113,6 +115,6 @@ function keypad(finish){
   ${handset(false)}
   </div>`;
 }
-document.getElementById('mount').outerHTML = home('black')+home('white')+home('almond')+home('almond','night')+call('black')+call('almond')+keypad('white');
+document.getElementById('mount').outerHTML = home('black')+home('white')+home('almond')+home('almond','night')+home('red')+home('teal')+call('black')+call('almond')+call('red')+call('teal')+keypad('white')+keypad('teal');
 </script>
 </body></html>
