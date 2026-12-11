@@ -218,6 +218,10 @@ extension CallManager: PKPushRegistryDelegate {
 
 extension CallManager: VoiceProviderDelegate {
     func voiceProvider(didReceiveIncoming info: IncomingCallInfo) {
+        // With several people forwarding to one iPad, a second call can arrive while one is ringing
+        // or in progress. The iPad handles one call at a time: the second caller goes to voicemail.
+        // iOS still requires us to report it to CallKit before ending it.
+        let busy = phase != .idle
         infos[info.id] = info
 
         let update = CXCallUpdate()
@@ -236,6 +240,12 @@ extension CallManager: VoiceProviderDelegate {
                 NSLog("[Away] CallKit refused incoming call: \(error.localizedDescription)")
                 self.voice.reject(info.id)
                 self.cleanUp(info.id)
+            } else if busy {
+                NSLog("[Away] already on a call; sending \(info.callerDisplay) to voicemail")
+                self.provider.reportCall(with: info.id, endedAt: Date(), reason: .unanswered)
+                self.voice.reject(info.id)
+                self.infos.removeValue(forKey: info.id)
+                self.onCallEnded?()
             } else {
                 self.phase = .ringing(info)
             }

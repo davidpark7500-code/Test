@@ -13,7 +13,7 @@ if (problems.length) {
 }
 
 const db = await openDatabase(cfg.databaseUrl, cfg.databaseAuthToken);
-const app = createApp(cfg, new Store(db), provider);
+const app = createApp(cfg, new Store(db, { maxMembers: cfg.maxMembers, sharedNumber: cfg.sharedNumber }), provider);
 app.listen(cfg.port, () => {
   console.log(`Away server (${provider.name}) listening on http://localhost:${cfg.port}`);
   if (cfg.publicBaseUrl) console.log(`Incoming-call webhook: POST ${cfg.publicBaseUrl}/webhooks/voice/inbound`);

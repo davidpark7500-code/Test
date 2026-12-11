@@ -32,7 +32,7 @@ let store: Store;
 let app: ReturnType<typeof createApp>;
 
 beforeEach(async () => {
-  store = new Store(await openDatabase("file::memory:"));
+  store = new Store(await openDatabase("file::memory:"), { maxMembers: 6, sharedNumber: cfg.sharedNumber });
   app = createApp(cfg, store, new TwilioProvider(cfg));
 });
 
@@ -212,5 +212,36 @@ describe("provider neutrality", () => {
     expect(p.parseDialResult({ CallSid: "CA1", DialCallStatus: "busy" }).outcome).toBe("declined");
     expect(p.parseDialResult({ CallSid: "CA1", DialCallStatus: "canceled" }).outcome).toBe("caller-hung-up");
     expect(p.parseDialResult({ CallSid: "CA1", DialCallStatus: "completed", DialCallDuration: "5" })).toMatchObject({ outcome: "answered", durationSeconds: 5 });
+  });
+});
+
+describe("households of 1 to 6 people", () => {
+  it("allows up to 6 members, each with their own number, and no more", async () => {
+    for (let i = 1; i <= 6; i++) await store.addMember({ name: `Person ${i}`, cellNumber: `+1555200000${i}` });
+    await expect(store.addMember({ name: "Seventh", cellNumber: "+15552000007" })).rejects.toThrow(/at most 6/);
+  });
+
+  it("rejects numbers that would make attribution ambiguous", async () => {
+    await store.addMember({ name: "Samantha", cellNumber: "+15551110000", dedicatedNumber: "+15559990001" });
+    await expect(store.addMember({ name: "X", cellNumber: "+15550001111" })).rejects.toThrow(/house number/);
+    await expect(store.addMember({ name: "X", cellNumber: "+15551110000" })).rejects.toThrow(/Samantha's cell/);
+    await expect(store.addMember({ name: "X", cellNumber: "+15553330000", dedicatedNumber: "+15559990001" })).rejects.toThrow(/Samantha's dedicated/);
+    await expect(store.addMember({ name: "X", cellNumber: "+15553330000", dedicatedNumber: "+15553330000" })).rejects.toThrow(/must be different/);
+  });
+
+  it("attributes each of 6 members' forwarded calls correctly", async () => {
+    const names = ["Ana", "Ben", "Cam", "Dee", "Eli", "Fay"];
+    for (const [i, name] of names.entries()) await store.addMember({ name, cellNumber: `+1555300000${i}` });
+    for (const [i, name] of names.entries()) {
+      const res = await twilioPost("/webhooks/voice/inbound", { CallSid: `CA9${i}`, From: "+15554440000", To: "+15550001111", ForwardedFrom: `+1555300000${i}` });
+      expect(res.text).toContain(`<Parameter name="memberName" value="${name}"/>`);
+    }
+  });
+
+  it("attributes by dedicated number when the carrier sends no forwarding info", async () => {
+    await store.addMember({ name: "Ben", cellNumber: "+15553000001", dedicatedNumber: "+15559990002" });
+    const res = await twilioPost("/webhooks/voice/inbound", { CallSid: "CA77", From: "+15554440000", To: "+15559990002" });
+    expect(res.text).toContain('<Parameter name="memberName" value="Ben"/>');
+    expect(res.text).toContain('<Parameter name="attribution" value="dedicated"/>');
   });
 });

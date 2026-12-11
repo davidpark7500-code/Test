@@ -9,7 +9,7 @@ Confidence tags: **[Certain]** from the provider's own docs, **[Likely]** strong
 2. **The phone number isn't locked in either.** US numbers can be ported between providers, so the house number can move with you. [Likely]
 3. **Price doesn't decide this.** At household volume, roughly 100-300 minutes a month, every API provider below costs a few dollars a month. Pick on reliability of the iOS SDK.
 4. **Recommendation:** stay on Twilio for the MVP, because its iOS SDK is the most mature and is already integrated. **Telnyx** is the best second adapter if you want to cut cost or need an alternative.
-5. **Before building more, try two no-code options:** Apple's built-in relay (free, if one Apple Account covers your needs) and Quo (paid app, works today). Both are described below. If either is good enough, Away may not be worth the effort.
+5. **Households have 1-6 people, each with their own Apple ID**, so Apple's built-in relay is out as the main solution: it only works for the one Apple ID on the iPad. The only no-code option that covers everyone is Quo (paid, about $15-19/month); Google Voice is unverified on iPad.
 
 ## A. Cloud phone APIs (what Away is built on)
 
@@ -31,7 +31,7 @@ All of these give you a shared number, send calls to a native iPad app through V
 
 | Option | Cost | Rings the iPad for everyone? | Texts to real cell numbers? | Catch |
 |---|---|---|---|---|
-| **Apple Calls on Other Devices + Text Message Forwarding** | Free | Only for the person whose Apple Account is on the iPad [Likely] | **Yes**, for that person | Same Apple Account required; Away can't see those calls or texts |
+| **Apple Calls on Other Devices + Text Message Forwarding** | Free | **No.** Only the one person whose Apple Account is on the iPad, so it doesn't fit a household with several Apple IDs [Likely] | **Yes**, for that person | Same Apple Account required; Away can't see those calls or texts |
 | **Quo (formerly OpenPhone)**, shared number, iPad app | ~$15-19/month per user [Likely] | Yes: forward cells to the Quo number, the same way Away works | No (house number only) | Business product: no kiosk screen, no "For Samantha" attribution. Handles text registration for you [Guessing] |
 | **Google Voice** (personal) | Free | Unclear: older third-party listings say the iPad can't take normal calls, while the official app may now support Wi-Fi calling [Guessing] | No | Worth a 10-minute test before ruling it out; no attribution, no kiosk mode |
 | **Ooma Telo** + a cordless phone in the kitchen | ~$80-120 device, basic service $0/month plus taxes [Likely] | Yes: forward cells to the Ooma number; any cordless handset rings | No texting | Not an iPad. Very simple, but stops when internet or power is down |

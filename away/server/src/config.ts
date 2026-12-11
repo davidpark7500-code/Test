@@ -11,6 +11,8 @@ export interface Config {
   /** Public HTTPS base URL Twilio uses to reach this server (your ngrok URL in dev). No trailing slash. */
   publicBaseUrl: string;
   householdName: string;
+  /** Household size limit (default 6). */
+  maxMembers: number;
   /** The shared household number, E.164, e.g. +15551234567. Owned by whichever provider is active. */
   sharedNumber: string;
 
@@ -67,6 +69,7 @@ export function loadConfig(overrides: Partial<Config> = {}): Config {
     port: int("PORT", 3000),
     publicBaseUrl: str("PUBLIC_BASE_URL").replace(/\/+$/, ""),
     householdName: str("HOUSEHOLD_NAME", "our"),
+    maxMembers: int("MAX_MEMBERS", 6),
     sharedNumber: str("SHARED_PHONE_NUMBER", str("TWILIO_PHONE_NUMBER")),
     twilio: {
       accountSid: str("TWILIO_ACCOUNT_SID"),

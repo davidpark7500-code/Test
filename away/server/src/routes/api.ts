@@ -33,6 +33,7 @@ export function apiRouter(cfg: Config, store: Store, provider: TelephonyProvider
       provider: provider.name,
       sharedNumber: cfg.sharedNumber || null,
       ringTimeoutSeconds: cfg.ringTimeoutSeconds,
+      maxMembers: store.maxMembers,
       members: await store.listMembers(),
     });
   }));

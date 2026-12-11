@@ -24,6 +24,16 @@ away/
 
 All provider credentials live in `server/.env`. The iPad holds only a device token issued at pairing, which it uses to fetch 12-hour voice credentials from the server. The server tells the iPad which provider is active, so switching providers needs no app settings.
 
+## Households of 1 to 6 people
+
+Away assumes everyone has their own iPhone, Apple ID and cell number, on any mix of carriers.
+
+- **Apple's built-in relay doesn't cover this.** Calls on Other Devices and Text Message Forwarding only work for the one Apple ID signed in on the iPad. That's why Away uses a shared cloud number.
+- **Each person sets up forwarding on their own phone once.** Up to 6 members; every number in the household must be distinct (the server rejects duplicates).
+- **One call at a time.** If a second call arrives while the iPad is ringing or on a call, that caller goes straight to voicemail, attributed to the right person, and it shows in the call log.
+- **Attribution with several people:** if the forwarding test shows your carriers don't pass `ForwardedFrom`, give each person a dedicated number (about $1-1.15/month each, so up to about $7/month for 6). `npm run twilio:configure` points every dedicated number at the server. You can mix: dedicated numbers only for the people whose carrier drops the information.
+- **Carrier mix:** AT&T, T-Mobile and Verizon codes are below. Prepaid and MVNO carriers (Mint, Visible, Cricket, Google Fi, US Mobile...) vary, and some may not offer conditional forwarding at all. [Likely] Onboarding (milestone 5) will include a per-person test call that confirms forwarding works before relying on it.
+
 ## Not locked to Twilio
 
 Twilio is the first provider, not the only one. See [docs/providers.md](docs/providers.md) for the comparison (Telnyx, Plivo, Vonage, SignalWire) and the no-code alternatives worth trying first (Apple's built-in relay, Quo, Google Voice, Ooma). The shared number can be ported between providers.

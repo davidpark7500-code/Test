@@ -62,8 +62,44 @@ function toMember(r: Row): Member {
 const s = (v: unknown) => (v == null ? null : String(v));
 const n = (v: unknown) => (v == null ? null : Number(v));
 
+export interface StoreOptions {
+  /** Household size limit. Away is designed for 1-6 people, each with their own Apple ID and number. */
+  maxMembers?: number;
+  /** The shared house number. A member's cell or dedicated number can't be the same number. */
+  sharedNumber?: string | null;
+}
+
+export const DEFAULT_MAX_MEMBERS = 6;
+
 export class Store {
-  constructor(readonly db: Client) {}
+  readonly maxMembers: number;
+  private readonly sharedNumber: string | null;
+
+  constructor(readonly db: Client, opts: StoreOptions = {}) {
+    this.maxMembers = opts.maxMembers ?? DEFAULT_MAX_MEMBERS;
+    this.sharedNumber = toE164(opts.sharedNumber ?? null);
+  }
+
+  /**
+   * Every number in the household must be distinct: the house number, each member's cell,
+   * and each member's optional dedicated number. Otherwise attribution would be ambiguous.
+   */
+  private async assertNumbersFree(numbers: (string | null)[], exceptMemberId: string | null) {
+    const others = (await this.listMembers()).filter((m) => m.id !== exceptMemberId);
+    const taken = new Map<string, string>();
+    if (this.sharedNumber) taken.set(this.sharedNumber, "the house number");
+    for (const m of others) {
+      taken.set(m.cellNumber, `${m.name}'s cell`);
+      if (m.dedicatedNumber) taken.set(m.dedicatedNumber, `${m.name}'s dedicated number`);
+    }
+    const seen = new Set<string>();
+    for (const n of numbers) {
+      if (!n) continue;
+      if (taken.has(n)) throw new ValidationError(`${n} is already used as ${taken.get(n)}`);
+      if (seen.has(n)) throw new ValidationError("A member's cell and dedicated number must be different");
+      seen.add(n);
+    }
+  }
 
   // ---------- members ----------
 
@@ -84,6 +120,10 @@ export class Store {
     if (input.dedicatedNumber && !dedicated) throw new ValidationError("dedicatedNumber is not a valid phone number");
     const name = input.name?.trim();
     if (!name) throw new ValidationError("name is required");
+    if ((await this.listMembers()).length >= this.maxMembers) {
+      throw new ValidationError(`A household can have at most ${this.maxMembers} members`);
+    }
+    await this.assertNumbersFree([cell, dedicated], null);
     const id = randomUUID();
     try {
       await this.db.execute({
@@ -104,6 +144,8 @@ export class Store {
     const cell = patch.cellNumber !== undefined ? toE164(patch.cellNumber) : m.cellNumber;
     if (!cell) throw new ValidationError("cellNumber must be a valid US phone number");
     const dedicated = patch.dedicatedNumber !== undefined ? (patch.dedicatedNumber ? toE164(patch.dedicatedNumber) : null) : m.dedicatedNumber;
+    if (patch.dedicatedNumber && !dedicated) throw new ValidationError("dedicatedNumber is not a valid phone number");
+    await this.assertNumbersFree([cell, dedicated], id);
     await this.db.execute({
       sql: "UPDATE members SET name = ?, cell_number = ?, dedicated_number = ?, carrier = ?, rings_ipad = ? WHERE id = ?",
       args: [patch.name?.trim() || m.name, cell, dedicated, patch.carrier !== undefined ? patch.carrier : m.carrier, (patch.ringsIpad ?? m.ringsIpad) ? 1 : 0, id],

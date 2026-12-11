@@ -9,7 +9,7 @@ import { openDatabase } from "../db.js";
 import { Store } from "../store.js";
 
 const cfg = loadConfig();
-const store = new Store(await openDatabase(cfg.databaseUrl, cfg.databaseAuthToken));
+const store = new Store(await openDatabase(cfg.databaseUrl, cfg.databaseAuthToken), { maxMembers: cfg.maxMembers, sharedNumber: cfg.sharedNumber });
 const [cmd, ...rest] = process.argv.slice(2);
 
 function flag(name: string): string | undefined {

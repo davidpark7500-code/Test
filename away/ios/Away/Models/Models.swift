@@ -14,6 +14,7 @@ struct Household: Codable {
     let provider: String
     let sharedNumber: String?
     let ringTimeoutSeconds: Int
+    let maxMembers: Int
     let members: [Member]
 }
 
