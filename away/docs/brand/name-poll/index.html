@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Name the house phone</title>
+<meta name="claude:search" content="Poll to pick a name for a kitchen iPad house-phone app: It's For You, The House Line, Phone Home, Home Base. Vote and comment.">
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/*
+VOICE   A friend asking for your honest take, with a wink. Short lines, real jokes, no marketing.
+IDEA    The poll is the comic strip: each name is a panel you can slap a sticker on.
+PICTURE 1960s pop-art print: Ben-Day dots, thick ink outlines, hard offset shadows.
+COLOUR  Newsprint cream, ink black, phone red, teal, one yellow highlight for "your pick".
+TYPE    Bangers for shouts, Archivo Black for names, Libre Franklin for reading.
+LAYOUT  One column on phones; panels in a 2x2 grid on wider screens; results under the vote.
+*/
+@font-face{font-family:Bangers;src:url(fonts/bangers.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Archivo Black";src:url(fonts/archivo-black.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Libre Franklin";src:url(fonts/libre-franklin.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  color-scheme:light dark;
+  --paper:light-dark(#FFF4DC,#1E1B17);
+  --panel:light-dark(#FFFDF6,#2A2621);
+  --ink:light-dark(#141414,#FFF4DC);
+  --muted:light-dark(#4A4540,#CFC6B6);
+  --dot:light-dark(rgba(20,20,20,.07),rgba(255,244,220,.06));
+  --red:#D7263D; --teal:#2BA8A0; --yellow:#FFD23F; --onbright:#141414;
+  --shout:Bangers,Impact,sans-serif;
+  --name:"Archivo Black","Arial Black",sans-serif;
+  --body:"Libre Franklin",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper) radial-gradient(var(--dot) 1.6px,transparent 1.7px) 0 0/12px 12px;color:var(--ink);font:400 17px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+main{max-width:1040px;margin:0 auto;padding:32px 20px 64px}
+h1,h2,h3{margin:0}
+.ink{border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);border-radius:14px;background:var(--panel)}
+
+header{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;margin-bottom:28px}
+header img{width:120px;height:120px;border:3px solid var(--ink);border-radius:26px;box-shadow:6px 6px 0 var(--ink)}
+.kicker{font:400 26px/1 var(--shout);letter-spacing:.02em;color:var(--red);transform:rotate(-2deg);display:inline-block}
+header h1{font:400 clamp(44px,7vw,76px)/.95 var(--shout);letter-spacing:.01em}
+header p{margin:10px 0 0;max-width:60ch;color:var(--muted);text-wrap:pretty}
+
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0 0 36px}
+.strip figure{margin:0;overflow:hidden;padding:0}
+.strip img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.strip figcaption{font:600 14px/1.3 var(--body);padding:8px 10px;border-top:3px solid var(--ink)}
+.strip .wide img{object-fit:cover;object-position:center}
+
+.ask{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 16px}
+.ask h2{font:400 44px/1 var(--shout)}
+.ask span{color:var(--muted)}
+
+.names{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;border:0;padding:0;margin:0}
+.names legend{position:absolute;left:-9999px}
+.card{position:relative;display:block;padding:20px 20px 18px;cursor:pointer;transition:transform .14s cubic-bezier(.23,1,.32,1),box-shadow .14s cubic-bezier(.23,1,.32,1)}
+.card:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}
+.card:active{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--ink)}
+.card input{position:absolute;opacity:0;pointer-events:none}
+.card:has(input:focus-visible){outline:4px solid var(--teal);outline-offset:4px}
+.card:has(input:checked){background:var(--yellow);color:var(--onbright)}
+.card:has(input:checked) .line{color:var(--onbright)}
+.card h3{font:400 clamp(28px,3.6vw,36px)/1.05 var(--name);letter-spacing:-.01em}
+.card .line{margin:8px 0 14px;color:var(--muted);text-wrap:pretty}
+.check{display:inline-flex;gap:8px;align-items:center;font:600 14px/1.3 var(--body);padding:5px 10px;border:2px solid currentColor;border-radius:999px}
+.check b{font:400 17px/1 var(--shout);letter-spacing:.03em}
+.ok{color:light-dark(#1E7A72,#7FD6CE)} .warn{color:light-dark(#8A5A00,#FFD23F)} .no{color:light-dark(#B21E31,#FF8A97)}
+.card:has(input:checked) .check{color:var(--onbright)}
+.sticker{position:absolute;top:-16px;right:-10px;font:400 22px/1 var(--shout);background:var(--red);color:#FFF4DC;border:3px solid var(--ink);padding:6px 12px 4px;border-radius:10px;transform:rotate(6deg) scale(.95);opacity:0;transition:opacity .16s,transform .16s cubic-bezier(.23,1,.32,1)}
+.card:has(input:checked) .sticker{opacity:1;transform:rotate(6deg) scale(1)}
+
+.more{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:22px 0 0}
+.more label{display:block;font:600 15px/1.3 var(--body);margin-bottom:6px}
+.more textarea,.more input{width:100%;font:400 17px/1.45 var(--body);color:var(--ink);background:light-dark(#F6EBD2,#171512);border:3px solid var(--ink);border-radius:10px;padding:10px 12px}
+.more textarea{min-height:92px;resize:vertical}
+.more :focus-visible{outline:4px solid var(--teal);outline-offset:2px}
+
+.go{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:24px 0 0}
+button{font:400 30px/1 var(--shout);letter-spacing:.03em;color:#FFF4DC;background:var(--red);border:3px solid var(--ink);border-radius:12px;padding:14px 28px 11px;box-shadow:6px 6px 0 var(--ink);cursor:pointer;transition:transform .12s cubic-bezier(.23,1,.32,1),box-shadow .12s cubic-bezier(.23,1,.32,1)}
+button:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.quiet{font:600 15px/1.2 var(--body);letter-spacing:0;background:transparent;color:var(--ink);box-shadow:none;border-width:2px;padding:9px 14px}
+button:focus-visible{outline:4px solid var(--teal);outline-offset:3px}
+#status{font-weight:600;min-height:1.5em}
+.fine{color:var(--muted);font-size:14px;margin:10px 0 0;max-width:70ch}
+
+.results{margin-top:48px;display:grid;grid-template-columns:1fr 1.2fr;gap:24px;align-items:start}
+.results h2{font:400 40px/1 var(--shout);margin-bottom:14px}
+.tally{padding:20px}
+.bar{margin:0 0 14px}
+.bar .top{display:flex;justify-content:space-between;font:400 17px/1.2 var(--name)}
+.bar .top span:last-child{font-variant-numeric:tabular-nums}
+.track{height:18px;border:2px solid var(--ink);border-radius:6px;margin-top:6px;overflow:hidden;background:var(--paper)}
+.fill{height:100%;width:0;background:var(--teal);transition:width .3s cubic-bezier(.23,1,.32,1)}
+.bar.lead .fill{background:var(--red)}
+.voices{padding:8px 20px}
+.voice{padding:14px 0;border-bottom:2px dashed color-mix(in srgb,var(--ink) 25%,transparent)}
+.voice:last-child{border-bottom:0}
+.voice .who{font-weight:600}
+.voice .pick{font:400 15px/1 var(--name);background:var(--yellow);color:var(--onbright);padding:3px 8px;border-radius:6px;margin-left:6px}
+.voice p{margin:6px 0 0;text-wrap:pretty}
+.voice .idea{color:var(--muted)}
+.empty{color:var(--muted);padding:14px 0}
+
+.board{margin-top:48px}
+.board summary{font:400 28px/1 var(--shout);cursor:pointer;width:max-content}
+.board img{display:block;width:100%;max-width:760px;margin-top:16px;border:3px solid var(--ink);border-radius:14px}
+
+@media (max-width:760px){
+  header{grid-template-columns:1fr}
+  header img{width:88px;height:88px;border-radius:20px}
+  .strip{grid-template-columns:1fr 1fr}
+  .names,.more,.results{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="img/logo.svg" alt="Concept logo: a phone handset inside a yellow speech bubble on a red tile">
+    <div>
+      <span class="kicker">Ring ring! Your opinion, please.</span>
+      <h1>Help name the house phone</h1>
+      <p>It's an iPad on the kitchen wall that rings for the whole family, so everyone's cell can stay in a drawer. Calls forward to it, it shows who each call is for ("For Samantha, from Mom"), and it takes texts and voicemail for the house. Basically the family landline, minus the curly cord wrapped around your little brother.</p>
+    </div>
+  </header>
+
+  <section class="strip" aria-label="What it looks like">
+    <figure class="ink"><img src="img/call.jpg" alt="Concept screen: a red retro phone showing an incoming call For Samantha from Mom" loading="lazy"><figcaption>Every call says who it's for.</figcaption></figure>
+    <figure class="ink"><img src="img/home.jpg" alt="Concept screen: a teal retro phone home screen with who's home and messages" loading="lazy"><figcaption>Five phone colors. Pick your era.</figcaption></figure>
+    <figure class="ink"><img src="img/yell.jpg" alt="Pop-art panel of a mom shouting It's for you" loading="lazy"><figcaption>Remember yelling this?</figcaption></figure>
+    <figure class="ink"><img src="img/bowl.jpg" alt="Pop-art panel of a family laughing with their phones piled in a fruit bowl" loading="lazy"><figcaption>Phones in the bowl. Calls on the wall.</figcaption></figure>
+  </section>
+
+  <form id="vote">
+    <div class="ask"><h2>Which name would you pick?</h2><span>Tap one. You can change your mind later.</span></div>
+    <fieldset class="names">
+      <legend>Name options</legend>
+      <label class="card ink"><input type="radio" name="pick" value="its-for-you"><span class="sticker">My pick!</span>
+        <h3>It's For You</h3>
+        <p class="line">What everyone yelled down the hall when the phone rang. Also exactly what the app does.</p>
+        <span class="check ok"><b>Clear</b> No trademark or app with this name found</span></label>
+      <label class="card ink"><input type="radio" name="pick" value="house-line"><span class="sticker">My pick!</span>
+        <h3>The House Line</h3>
+        <p class="line">The household's own phone line. Plain, clear, a little less playful.</p>
+        <span class="check warn"><b>Caution</b> Someone has a pending "House Line" trademark</span></label>
+      <label class="card ink"><input type="radio" name="pick" value="phone-home"><span class="sticker">My pick!</span>
+        <h3>Phone Home</h3>
+        <p class="line">E.T. would approve. The phone is literally at home.</p>
+        <span class="check no"><b>Taken</b> An app called "Phone Home" already does this</span></label>
+      <label class="card ink"><input type="radio" name="pick" value="home-base"><span class="sticker">My pick!</span>
+        <h3>Home Base</h3>
+        <p class="line">Where everyone checks in. Friendly and sporty.</p>
+        <span class="check no"><b>Crowded</b> 10+ trademarks and apps already use it</span></label>
+    </fieldset>
+
+    <div class="more">
+      <div><label for="why">Why that one? (optional)</label><textarea id="why" maxlength="500" placeholder="Gut reaction is fine. &quot;Made me laugh&quot; counts."></textarea></div>
+      <div><label for="idea">Got a better name? (optional)</label><input id="idea" maxlength="60" placeholder="Your genius idea here"></div>
+    </div>
+
+    <div class="go">
+      <button type="submit" id="send" disabled>Lock it in!</button>
+      <span id="status" role="status" aria-live="polite"></span>
+    </div>
+    <p class="fine" id="who-note">Your name shows next to your answer for everyone who opens this page.</p>
+    <p class="fine" id="fallback" hidden>Can't vote here? <button type="button" class="quiet" id="copy">Copy my answer</button> and text it to whoever sent you this.</p>
+  </form>
+
+  <section class="results" aria-label="Results so far">
+    <div><h2>Scoreboard</h2><div class="tally ink" id="tally"></div></div>
+    <div><h2>What people said</h2><div class="voices ink" id="voices"><p class="empty" id="voices-empty">Loading answers…</p></div></div>
+  </section>
+
+  <details class="board">
+    <summary>See the full mood board</summary>
+    <img src="img/board.jpg" alt="Pop-art mood board for It's For You with comic panels, app screens and phone colors" loading="lazy">
+  </details>
+</main>
+
+<script>
+const NAMES = [
+  {id:"its-for-you", name:"It's For You"},
+  {id:"house-line", name:"The House Line"},
+  {id:"phone-home", name:"Phone Home"},
+  {id:"home-base", name:"Home Base"},
+];
+const nameOf = id => (NAMES.find(n => n.id === id) || {}).name || "Something else";
+const $ = s => document.querySelector(s);
+const form = $("#vote"), send = $("#send"), statusEl = $("#status");
+let db = null, user = null, me = null, rows = new Map(), mine = null, gotData = false;
+
+function picked(){ const r = form.querySelector("input[name=pick]:checked"); return r ? r.value : null; }
+function answerText(){
+  const p = picked(), why = $("#why").value.trim(), idea = $("#idea").value.trim();
+  let t = "My pick for the house phone name: " + (p ? nameOf(p) : "(none)");
+  if (why) t += "\nWhy: " + why;
+  if (idea) t += "\nMy idea: " + idea;
+  return t;
+}
+function refreshButton(){
+  const p = picked();
+  send.disabled = !p || !db || !me;
+  if (mine && p === mine.pick && $("#why").value.trim() === (mine.why||"") && $("#idea").value.trim() === (mine.idea||"")) send.textContent = "Locked in!";
+  else send.textContent = mine ? "Update my answer" : "Lock it in!";
+}
+form.addEventListener("input", refreshButton);
+form.addEventListener("change", refreshButton);
+
+function showFallback(msg){
+  $("#fallback").hidden = false;
+  $("#who-note").hidden = true;
+  if (msg) statusEl.textContent = msg;
+}
+$("#copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(answerText()); statusEl.textContent = "Copied. Paste it in a text."; }
+  catch { statusEl.textContent = "Couldn't copy. Screenshot your pick instead."; }
+});
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  const p = picked(); if (!p || !db || !me) return;
+  const data = {pick:p, why:$("#why").value.trim().slice(0,500), idea:$("#idea").value.trim().slice(0,60), at:Date.now()};
+  send.disabled = true; statusEl.textContent = "Saving…";
+  try {
+    await db.doc("votes/" + me).set(data);
+    mine = data; statusEl.textContent = "Got it. Thanks!";
+  } catch (err) {
+    statusEl.textContent = "This page won't take your vote (you may only have view access).";
+    showFallback();
+  }
+  refreshButton();
+});
+
+async function render(){
+  const counts = Object.fromEntries(NAMES.map(n => [n.id, 0]));
+  let total = 0;
+  for (const r of rows.values()) { if (r.pick in counts) { counts[r.pick]++; total++; } }
+  const max = Math.max(0, ...Object.values(counts));
+  const tally = $("#tally"); tally.replaceChildren();
+  for (const n of NAMES) {
+    const c = counts[n.id], bar = document.createElement("div");
+    bar.className = "bar" + (c && c === max ? " lead" : "");
+    const top = document.createElement("div"); top.className = "top";
+    const a = document.createElement("span"); a.textContent = n.name;
+    const b = document.createElement("span"); b.textContent = c + (c === 1 ? " vote" : " votes");
+    top.append(a, b);
+    const track = document.createElement("div"); track.className = "track";
+    const fill = document.createElement("div"); fill.className = "fill";
+    track.append(fill); bar.append(top, track); tally.append(bar);
+    requestAnimationFrame(() => fill.style.width = (total ? c / total * 100 : 0) + "%");
+  }
+  const said = [...rows.entries()].filter(([, r]) => r.why || r.idea).sort((x, y) => (y[1].at||0) - (x[1].at||0));
+  const voices = $("#voices"); voices.replaceChildren();
+  if (!said.length) {
+    const p = document.createElement("p"); p.className = "empty";
+    p.textContent = gotData ? (total ? "Votes are in, but nobody's explained themselves yet." : "No votes yet. Be the first!") : "Loading answers…";
+    voices.append(p); return;
+  }
+  let profiles = {};
+  try { profiles = user && user.profiles ? await user.profiles(said.map(([id]) => id)) : {}; } catch {}
+  for (const [id, r] of said) {
+    const v = document.createElement("div"); v.className = "voice";
+    const who = document.createElement("div");
+    const nm = document.createElement("span"); nm.className = "who";
+    nm.textContent = (id === me ? "You" : (profiles[id] && profiles[id].name) || "Someone");
+    const pk = document.createElement("span"); pk.className = "pick"; pk.textContent = nameOf(r.pick);
+    who.append(nm, pk); v.append(who);
+    if (r.why) { const p = document.createElement("p"); p.textContent = r.why; v.append(p); }
+    if (r.idea) { const p = document.createElement("p"); p.className = "idea"; p.textContent = "Suggests: " + r.idea; v.append(p); }
+    voices.append(v);
+  }
+}
+render();
+
+(async () => {
+  const use = window.claude && window.claude.use;
+  if (!use) { showFallback(); $("#voices").replaceChildren(Object.assign(document.createElement("p"), {className:"empty", textContent:"Open this page on claude.ai to see everyone's answers."})); return; }
+  [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+  if (!db) { showFallback("Sign in on claude.ai to vote here."); $("#voices").replaceChildren(Object.assign(document.createElement("p"), {className:"empty", textContent:"Sign in to see everyone's answers."})); return; }
+  try { me = user ? await user.id() : null; } catch { me = null; }
+  if (!me) showFallback();
+  const timer = setTimeout(() => { if (!gotData) { const e = $("#voices .empty"); if (e) e.textContent = "Answers are slow to load. They'll appear here when they arrive."; } }, 10000);
+  db.collection("votes").onSnapshot(snap => {
+    clearTimeout(timer);
+    gotData = true;
+    rows = new Map(snap.docs.map(d => [d.id, d.data()]));
+    if (me && rows.has(me) && !mine) {
+      mine = rows.get(me);
+      const r = form.querySelector(`input[name=pick][value="${mine.pick}"]`);
+      if (r && !picked()) r.checked = true;
+      if (!$("#why").value) $("#why").value = mine.why || "";
+      if (!$("#idea").value) $("#idea").value = mine.idea || "";
+    }
+    refreshButton(); render();
+  }, () => { clearTimeout(timer); const e = $("#voices .empty"); if (e) e.textContent = "Couldn't load answers right now."; });
+  refreshButton();
+})();
+</script>
+</body>
+</html>
