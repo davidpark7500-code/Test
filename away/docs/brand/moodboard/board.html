@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Archivo+Black&family=Libre+Franklin:wght@400;500;600;700;800&display=block" rel="stylesheet">
+<style>
+:root{--red:#D7263D;--teal:#2BA8A0;--yellow:#FFD23F;--cream:#FFF4DC;--ink:#141414;--pink:#FF7EB6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#222}
+#board{width:1600px;height:2480px;position:relative;overflow:hidden;background:var(--cream);font-family:"Libre Franklin";color:var(--ink)}
+.dots{background-image:radial-gradient(var(--c,rgba(215,38,61,.18)) 28%,transparent 30%);background-size:18px 18px}
+.panel{position:absolute;border:7px solid var(--ink);box-shadow:12px 12px 0 var(--ink);background:#fff;overflow:hidden}
+.panel img{display:block;width:100%;height:100%;object-fit:cover}
+.bang{font-family:Bangers;letter-spacing:.04em;line-height:.95}
+.tag{position:absolute;font-family:Bangers;font-size:34px;letter-spacing:.05em;padding:8px 18px;border:5px solid var(--ink);background:var(--yellow);box-shadow:6px 6px 0 var(--ink);white-space:nowrap}
+.burst{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Bangers;color:var(--ink);
+ clip-path:polygon(50% 0,61% 18%,80% 6%,78% 28%,100% 26%,86% 44%,100% 60%,79% 66%,86% 90%,64% 80%,52% 100%,40% 81%,18% 94%,22% 70%,0 64%,15% 48%,2% 28%,24% 30%,20% 6%,40% 18%)}
+.shot{position:absolute;border:8px solid var(--ink);border-radius:30px;background:var(--ink);box-shadow:12px 12px 0 var(--ink);overflow:hidden}
+.shot img{display:block;width:100%;border-radius:20px}
+.cap{position:absolute;background:#fff;border:5px solid var(--ink);padding:12px 18px;font-weight:700;font-size:22px;line-height:1.25;box-shadow:6px 6px 0 var(--ink)}
+.cap b{font-family:Bangers;font-weight:400;font-size:34px;letter-spacing:.04em;display:block;line-height:1;margin-bottom:4px}
+.feat{display:flex;gap:16px;align-items:flex-start;padding:14px 0;border-top:4px dashed rgba(20,20,20,.25)}
+.feat:first-child{border-top:none}
+.feat .ic{flex:none;width:58px;height:58px;border:5px solid var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:Bangers;font-size:30px;box-shadow:4px 4px 0 var(--ink)}
+.feat h4{font-family:Bangers;font-weight:400;font-size:32px;letter-spacing:.04em;line-height:1}
+.feat p{font-size:20px;font-weight:500;line-height:1.35;margin-top:4px}
+.sw{width:118px;height:118px;border:6px solid var(--ink);box-shadow:6px 6px 0 var(--ink);display:flex;align-items:flex-end;padding:8px;font-family:Bangers;font-size:22px;letter-spacing:.04em}
+</style></head><body>
+<div id="board">
+ <!-- header -->
+ <div class="dots" style="position:absolute;inset:0 0 auto 0;height:560px;background-color:var(--red);--c:rgba(0,0,0,.14)"></div>
+ <img src="logo.svg" style="position:absolute;left:70px;top:64px;width:300px;filter:drop-shadow(10px 10px 0 #141414)">
+ <div style="position:absolute;left:410px;top:58px;color:#fff">
+  <div class="bang" style="font-size:176px;color:var(--yellow);-webkit-text-stroke:6px var(--ink);text-shadow:10px 10px 0 var(--ink);transform:rotate(-2deg)">IT'S FOR YOU!</div>
+  <div style="font-family:'Archivo Black';font-size:40px;margin-top:22px;text-shadow:4px 4px 0 var(--ink)">The house phone for phone‑free families.</div>
+ </div>
+ <div class="cap" style="left:410px;top:360px;width:760px;transform:rotate(.6deg)">
+  Put everyone's phones in a drawer. Their calls still ring on one iPad on the kitchen wall, and it tells you who each call is for. Like the family phone you grew up with, minus the curly cord tangled around your little brother.
+ </div>
+ <div class="burst" style="left:1240px;top:40px;width:330px;height:330px;background:var(--yellow);font-size:58px;transform:rotate(10deg)"><span>RING<br>RING!</span></div>
+ <div class="tag" style="left:1250px;top:410px;background:var(--teal);color:#fff;transform:rotate(-4deg)">Working title · Concept</div>
+
+ <!-- hero comic + screenshot row 1 -->
+ <div class="panel" style="left:70px;top:620px;width:720px;height:540px;transform:rotate(-1.2deg)"><img src="art-0.jpg"></div>
+ <div class="shot" style="left:850px;top:640px;width:680px;transform:rotate(1.5deg)"><img src="call-red-gloss-two.png"></div>
+ <div class="cap" style="left:880px;top:1150px;width:620px;transform:rotate(-1deg)"><b>"For Samantha, from Mom."</b>Everyone forwards their cell to the house line. The iPad knows whose phone it came from.</div>
+
+ <!-- features column -->
+ <div style="position:absolute;left:70px;top:1220px;width:720px;background:#fff;border:7px solid var(--ink);box-shadow:12px 12px 0 var(--ink);padding:22px 30px">
+  <div class="bang" style="font-size:54px;color:var(--red);-webkit-text-stroke:2px var(--ink);margin-bottom:6px">WHAT IT DOES</div>
+  <div class="feat"><div class="ic" style="background:var(--yellow)">1</div><div><h4>Rings for everyone</h4><p>Up to 6 people's calls on one wall phone. Big buttons you can hit from across the kitchen with a spatula.</p></div></div>
+  <div class="feat"><div class="ic" style="background:var(--teal);color:#fff">2</div><div><h4>Knows who it's for</h4><p>A light on each person's key flashes for their call. No more yelling "WHO IS IT FOR?" (You still get to yell "IT'S FOR YOU.")</p></div></div>
+  <div class="feat"><div class="ic" style="background:var(--pink)">3</div><div><h4>A house number for texts</h4><p>Give out one family number. Texts land in a shared inbox. Your personal texts stay on your personal phone.</p></div></div>
+  <div class="feat"><div class="ic" style="background:var(--red);color:#fff">4</div><div><h4>Voicemail &amp; quiet hours</h4><p>Missed it? Voicemail with transcripts. After 10 pm only favorites get through. Telemarketers get the dial tone of your disapproval.</p></div></div>
+  <div class="feat"><div class="ic" style="background:var(--cream)">5</div><div><h4>Pick your plastic</h4><p>Almond, white, black, red or teal. Glossy or satin. Two-tone if you're feeling fancy.</p></div></div>
+ </div>
+
+ <!-- screenshot row 2 -->
+ <div class="shot" style="left:850px;top:1330px;width:680px;transform:rotate(-1.4deg)"><img src="home-teal-satin-two.png"></div>
+ <div class="cap" style="left:1110px;top:1830px;width:420px;transform:rotate(2deg);background:var(--yellow)"><b>Home screen</b>What's waiting, who's home, what's for dinner.</div>
+
+ <!-- bottom comics -->
+ <div class="panel" style="left:850px;top:2040px;width:330px;height:330px;transform:rotate(2deg);border-radius:0;background:var(--teal)"><img src="art-2.jpg"></div>
+ <div class="panel" style="left:1210px;top:2030px;width:330px;height:248px;transform:rotate(-2deg)"><img src="art-3.jpg"></div>
+ <div class="tag" style="left:1222px;top:2310px;transform:rotate(-3deg);background:var(--red);color:#fff;font-size:26px">Hang up. Literally.</div>
+
+ <div class="panel" style="left:70px;top:2070px;width:420px;height:316px;transform:rotate(1deg)"><img src="art-1.jpg"></div>
+
+ <!-- palette -->
+ <div style="position:absolute;left:540px;top:2050px;width:300px">
+  <div class="bang" style="font-size:36px;margin-bottom:12px">THE PLASTICS</div>
+  <div style="display:grid;grid-template-columns:repeat(2,118px);gap:18px 24px">
+   <div class="sw" style="background:#E2D3B4">Almond</div><div class="sw" style="background:#B3222A;color:#fff">Red</div>
+   <div class="sw" style="background:#5EA69E">Teal</div><div class="sw" style="background:#2B2927;color:#fff">Black</div>
+  </div>
+ </div>
+</div>
+</body></html>

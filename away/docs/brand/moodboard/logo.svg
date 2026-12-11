@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="It's For You logo: a speech bubble holding a phone handset">
+  <defs>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="3.2" fill="#E8B800"/></pattern>
+    <clipPath id="bubble"><path d="M256 52c118 0 210 74 210 170s-92 170-210 170c-22 0-43-2-63-7l-92 63 24-92C76 324 46 276 46 222 46 126 138 52 256 52z"/></clipPath>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#D7263D"/>
+  <!-- bubble with offset shadow -->
+  <path transform="translate(14 14)" d="M256 52c118 0 210 74 210 170s-92 170-210 170c-22 0-43-2-63-7l-92 63 24-92C76 324 46 276 46 222 46 126 138 52 256 52z" fill="#141414"/>
+  <path d="M256 52c118 0 210 74 210 170s-92 170-210 170c-22 0-43-2-63-7l-92 63 24-92C76 324 46 276 46 222 46 126 138 52 256 52z" fill="#FFD23F"/>
+  <rect width="512" height="512" fill="url(#dots)" clip-path="url(#bubble)" opacity=".55"/>
+  <path d="M256 52c118 0 210 74 210 170s-92 170-210 170c-22 0-43-2-63-7l-92 63 24-92C76 324 46 276 46 222 46 126 138 52 256 52z" fill="none" stroke="#141414" stroke-width="16" stroke-linejoin="round"/>
+  <!-- handset, tilted: two cups joined by a grip -->
+  <g transform="rotate(-32 256 222)" stroke="#141414" stroke-width="14" stroke-linejoin="round">
+    <rect x="150" y="196" width="212" height="52" rx="26" fill="#FFF4DC"/>
+    <circle cx="160" cy="222" r="52" fill="#FFF4DC"/>
+    <circle cx="352" cy="222" r="52" fill="#FFF4DC"/>
+    <rect x="150" y="196" width="212" height="52" rx="26" fill="#FFF4DC" stroke="none"/>
+    <g fill="#141414" stroke="none"><circle cx="160" cy="222" r="6"/><circle cx="144" cy="210" r="5"/><circle cx="176" cy="210" r="5"/><circle cx="144" cy="234" r="5"/><circle cx="176" cy="234" r="5"/>
+    <circle cx="352" cy="222" r="6"/><circle cx="336" cy="210" r="5"/><circle cx="368" cy="210" r="5"/><circle cx="336" cy="234" r="5"/><circle cx="368" cy="234" r="5"/></g>
+  </g>
+</svg>
