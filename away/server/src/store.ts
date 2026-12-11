@@ -1,5 +1,6 @@
 import type { Client, Row } from "@libsql/client";
 import { createHash, randomBytes, randomInt, randomUUID } from "node:crypto";
+import { parseCarrier } from "./carriers.js";
 import { toE164 } from "./phone.js";
 
 export interface Member {
@@ -124,12 +125,13 @@ export class Store {
       throw new ValidationError(`A household can have at most ${this.maxMembers} members`);
     }
     await this.assertNumbersFree([cell, dedicated], null);
+    const carrier = normalizeCarrier(input.carrier);
     const id = randomUUID();
     try {
       await this.db.execute({
         sql: `INSERT INTO members (id, name, cell_number, dedicated_number, carrier, rings_ipad, created_at)
               VALUES (?, ?, ?, ?, ?, 1, ?)`,
-        args: [id, name, cell, dedicated, input.carrier ?? null, now()],
+        args: [id, name, cell, dedicated, carrier, now()],
       });
     } catch (e) {
       if (String(e).includes("UNIQUE")) throw new ValidationError("A member with that number already exists");
@@ -148,7 +150,7 @@ export class Store {
     await this.assertNumbersFree([cell, dedicated], id);
     await this.db.execute({
       sql: "UPDATE members SET name = ?, cell_number = ?, dedicated_number = ?, carrier = ?, rings_ipad = ? WHERE id = ?",
-      args: [patch.name?.trim() || m.name, cell, dedicated, patch.carrier !== undefined ? patch.carrier : m.carrier, (patch.ringsIpad ?? m.ringsIpad) ? 1 : 0, id],
+      args: [patch.name?.trim() || m.name, cell, dedicated, patch.carrier !== undefined ? normalizeCarrier(patch.carrier) : m.carrier, (patch.ringsIpad ?? m.ringsIpad) ? 1 : 0, id],
     });
     return this.getMember(id);
   }
@@ -310,3 +312,11 @@ export class Store {
 }
 
 export class ValidationError extends Error {}
+
+/** Carrier is optional; when given it must be one we have forwarding instructions for. */
+function normalizeCarrier(input: string | null | undefined): string | null {
+  if (input == null || input === "") return null;
+  const c = parseCarrier(input);
+  if (!c) throw new ValidationError("carrier must be AT&T, Verizon or T-Mobile");
+  return c;
+}

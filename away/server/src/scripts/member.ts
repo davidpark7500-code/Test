@@ -1,11 +1,13 @@
 /**
  * Manage household members from the command line (the in-app onboarding arrives in milestone 5).
  *   npm run member -- list
- *   npm run member -- add "Samantha" +15551234567 [--carrier verizon] [--dedicated +15557654321]
+ *   npm run member -- add "Samantha" +15551234567 --carrier att|verizon|tmobile [--dedicated +15557654321]
+ *   npm run member -- forwarding "Samantha" [--ring 15]   (prints the exact codes to dial on her phone)
  *   npm run member -- remove <id>
  */
 import { loadConfig } from "../config.js";
 import { openDatabase } from "../db.js";
+import { forwardingGuide, parseCarrier } from "../carriers.js";
 import { Store } from "../store.js";
 
 const cfg = loadConfig();
@@ -26,6 +28,31 @@ switch (cmd) {
     }
     const m = await store.addMember({ name, cellNumber: cell, carrier: flag("carrier") ?? null, dedicatedNumber: flag("dedicated") ?? null });
     console.log("Added:", m);
+    break;
+  }
+  case "forwarding": {
+    const key = (rest[0] ?? "").toLowerCase();
+    const m = (await store.listMembers()).find((x) => x.id === rest[0] || x.name.toLowerCase() === key);
+    if (!m) { console.error("No member with that name or id. Try: npm run member -- list"); process.exit(1); }
+    const carrier = parseCarrier(m.carrier);
+    if (!carrier) { console.error(`Set ${m.name}'s carrier first (remove and re-add with --carrier att|verizon|tmobile).`); process.exit(1); }
+    const g = forwardingGuide(carrier, m.dedicatedNumber ?? cfg.sharedNumber, {
+      ringDelaySeconds: flag("ring") ? Number(flag("ring")) : undefined,
+      iPadRingSeconds: cfg.ringTimeoutSeconds,
+    });
+    console.log(`\n${m.name} (${g.carrierName}) → forward to ${g.houseNumber}\n`);
+    console.log("Turn on (dial each on " + m.name + "'s phone, press Call):");
+    for (const s of g.enable) console.log(`  ${s.dial.padEnd(26)} ${s.label}`);
+    if (g.check.length) {
+      console.log("\nCheck it's on:");
+      for (const s of g.check) console.log(`  ${s.dial.padEnd(26)} ${s.label}`);
+    }
+    console.log("\nTurn off:");
+    for (const s of g.disable) console.log(`  ${s.dial.padEnd(26)} ${s.label}`);
+    console.log(`\nRing delay: ${g.ringDelay.note}`);
+    console.log(`A caller waits up to about ${g.estimatedCallerWaitSeconds}s before voicemail (${g.ringDelay.seconds}s on the cell + ${cfg.ringTimeoutSeconds}s on the iPad).`);
+    for (const n of g.notes) console.log(`- ${n}`);
+    console.log("\nThen test: call this cell from another phone, don't answer, and confirm the iPad rings.\n");
     break;
   }
   case "remove": {

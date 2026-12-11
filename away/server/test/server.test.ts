@@ -245,3 +245,46 @@ describe("households of 1 to 6 people", () => {
     expect(res.text).toContain('<Parameter name="attribution" value="dedicated"/>');
   });
 });
+
+describe("carrier forwarding guides", async () => {
+  const { forwardingGuide, parseCarrier } = await import("../src/carriers.js");
+
+  it("understands common carrier spellings and rejects others", async () => {
+    expect(parseCarrier("AT&T")).toBe("att");
+    expect(parseCarrier("T-Mobile")).toBe("tmobile");
+    expect(parseCarrier("Verizon Wireless")).toBe("verizon");
+    expect(parseCarrier("Mint")).toBeNull();
+    await expect(store.addMember({ name: "X", cellNumber: "+15556660000", carrier: "Sprint" })).rejects.toThrow(/AT&T, Verizon or T-Mobile/);
+    expect((await store.addMember({ name: "Y", cellNumber: "+15556660001", carrier: "AT&T" })).carrier).toBe("att");
+  });
+
+  it("builds GSM codes for AT&T and T-Mobile", () => {
+    const g = forwardingGuide("att", "(555) 000-1111", { ringDelaySeconds: 10, iPadRingSeconds: 20 });
+    expect(g.enable.map((s) => s.dial)).toEqual(["**61*15550001111**10#", "**62*15550001111#", "**67*15550001111#"]);
+    expect(g.disable.map((s) => s.dial)).toEqual(["##61#", "##62#", "##67#"]);
+    expect(g.estimatedCallerWaitSeconds).toBe(30);
+    const t = forwardingGuide("tmobile", "+15550001111", { ringDelaySeconds: 7, iPadRingSeconds: 20 });
+    expect(t.ringDelay.seconds).toBe(15); // invalid delay falls back to the default
+    expect(t.notes.join(" ")).toMatch(/\*\*004\*/);
+  });
+
+  it("builds *71 for Verizon with a fixed ring delay", () => {
+    const g = forwardingGuide("verizon", "+15550001111", { iPadRingSeconds: 20 });
+    expect(g.enable).toEqual([expect.objectContaining({ dial: "*715550001111" })]);
+    expect(g.disable[0].dial).toBe("*73");
+    expect(g.ringDelay.configurable).toBe(false);
+  });
+
+  it("serves a member's guide, targeting their dedicated number when they have one", async () => {
+    const token = await pairedToken();
+    const auth = { Authorization: `Bearer ${token}` };
+    const a = await store.addMember({ name: "Ana", cellNumber: "+15557770000", carrier: "att" });
+    const b = await store.addMember({ name: "Ben", cellNumber: "+15557770001", carrier: "tmobile", dedicatedNumber: "+15559990005" });
+    const c = await store.addMember({ name: "Cy", cellNumber: "+15557770002" });
+    const ra = await request(app).get(`/api/members/${a.id}/forwarding?ringDelay=20`).set(auth);
+    expect(ra.body.enable[0].dial).toBe("**61*15550001111**20#");
+    const rb = await request(app).get(`/api/members/${b.id}/forwarding`).set(auth);
+    expect(rb.body.houseNumber).toBe("+15559990005");
+    expect((await request(app).get(`/api/members/${c.id}/forwarding`).set(auth)).status).toBe(400);
+  });
+});

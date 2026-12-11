@@ -32,7 +32,7 @@ Away assumes everyone has their own iPhone, Apple ID and cell number, on any mix
 - **Each person sets up forwarding on their own phone once.** Up to 6 members; every number in the household must be distinct (the server rejects duplicates).
 - **One call at a time.** If a second call arrives while the iPad is ringing or on a call, that caller goes straight to voicemail, attributed to the right person, and it shows in the call log.
 - **Attribution with several people:** if the forwarding test shows your carriers don't pass `ForwardedFrom`, give each person a dedicated number (about $1-1.15/month each, so up to about $7/month for 6). `npm run twilio:configure` points every dedicated number at the server. You can mix: dedicated numbers only for the people whose carrier drops the information.
-- **Carrier mix:** AT&T, T-Mobile and Verizon codes are below. Prepaid and MVNO carriers (Mint, Visible, Cricket, Google Fi, US Mobile...) vary, and some may not offer conditional forwarding at all. [Likely] Onboarding (milestone 5) will include a per-person test call that confirms forwarding works before relying on it.
+- **Carriers:** AT&T, Verizon and T-Mobile are supported (codes below). Other carriers are rejected for now; prepaid and MVNO carriers vary and some may not offer conditional forwarding. [Likely] Onboarding (milestone 5) adds a per-person test call that confirms forwarding works.
 
 ## Not locked to Twilio
 
@@ -139,17 +139,34 @@ npm run member -- list
 2. Lock the iPad or switch to another app and call again. It should ring with the system call screen (that's the VoIP push + CallKit path, the one that matters for a kitchen iPad).
 3. Let it ring out. After `RING_TIMEOUT_SECONDS` (default 20) the caller hears the voicemail greeting, including the notice that the message will be recorded. The call shows in Recent calls as voicemail. Voicemail playback in the app arrives with a later milestone; the server already stores it at `GET /api/voicemails`.
 4. Tap **Decline** on a ringing call. The caller goes straight to voicemail.
-5. **Forwarding test**: on one member's cell, set *forward if no answer* to the house number (codes below), then call that cell from another phone and don't pick up. After the cell's ring delay the iPad rings. If the carrier passes the forwarding info it says **For Samantha**; if it says **House number**, your carrier didn't send `ForwardedFrom` (check the server log line `[voice] inbound … forwardedFrom=…`).
+5. **Forwarding test**: on one member's cell, turn on forwarding with the codes from `npm run member -- forwarding <name>`, then call that cell from another phone and don't pick up. After the cell's ring delay the iPad rings. If the carrier passes the forwarding info it says **For Samantha**; if it says **House number**, your carrier didn't send `ForwardedFrom` (check the server log line `[voice] inbound … forwardedFrom=…`).
 
-Temporary forwarding codes for the test (the guided version comes in milestone 5; dial on the member's phone, replace `5550001111` with the house number):
+### Carrier forwarding codes
 
-| Carrier | Forward if no answer | Forward if unreachable | Turn off |
-|---|---|---|---|
-| AT&T | `**61*15550001111**20#` (the `20` is seconds of ringing first, 5-30) | `**62*15550001111#` | `##61#`, `##62#` |
-| T-Mobile | `**61*15550001111**20#` (same ring-time rule) | `**62*15550001111#` | `##61#`, `##62#` |
-| Verizon | `*71` + `5550001111` (covers busy and no answer) | covered by `*71` | `*73` |
+Supported carriers: **AT&T, Verizon and T-Mobile**. The server generates each person's exact codes with the house number filled in:
 
-Codes vary by plan; check with your carrier if one doesn't confirm. While forwarding is on, unanswered calls go to the house voicemail instead of the person's carrier voicemail.
+```bash
+npm run member -- add "David" +15552220000 --carrier att      # att | verizon | tmobile
+npm run member -- forwarding david --ring 15                   # prints the codes to dial on David's phone
+```
+
+The same guide is at `GET /api/members/:id/forwarding` for the in-app setup in milestone 5. For reference (house number `+1 555 000 1111`):
+
+| | AT&T and T-Mobile | Verizon |
+|---|---|---|
+| Forward if no answer | `**61*15550001111**15#` (`15` = seconds your phone rings first, 5-30) | `*715550001111` (also covers busy) |
+| Forward if off / no signal | `**62*15550001111#` | not documented; the test call checks it |
+| Forward if on another call | `**67*15550001111#` | covered by `*71` |
+| Check status | `*#61#`, `*#62#`, `*#67#` | none |
+| Turn off | `##61#`, `##62#`, `##67#` | `*73` |
+| Ring delay | You choose 5-30 s | Fixed, about 3-6 rings |
+
+Things to know:
+- **Confidence:** T-Mobile's codes are on T-Mobile's own page and Verizon's `*71`/`*73` are on Verizon's. AT&T doesn't publish its wireless codes, but as a GSM network it uses the same codes as T-Mobile. [Likely] The test call settles it.
+- **T-Mobile:** set the three codes separately. There are reports that the combined `**004*` code can show success without working.
+- **Voicemail:** while forwarding is on, missed calls go to the house voicemail instead of carrier voicemail. On AT&T and T-Mobile, voicemail is itself a forwarding setting, so turning these codes off can leave you with no voicemail until the carrier restores it (call 611).
+- **Caller wait:** a caller hears your cell ring for the delay, then the iPad for `RING_TIMEOUT_SECONDS`. With AT&T at 15 s plus 20 s on the iPad, that's about 35 s before voicemail.
+- **Members with a dedicated number** forward to that number instead; the guide handles it.
 
 ## Reliable attribution
 

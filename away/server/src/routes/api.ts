@@ -1,6 +1,7 @@
 import { Router, type NextFunction, type Request, type Response } from "express";
 import { rateLimit, requireDevice } from "../auth.js";
 import type { Config } from "../config.js";
+import { forwardingGuide, parseCarrier } from "../carriers.js";
 import { ValidationError, type Store } from "../store.js";
 import type { TelephonyProvider } from "../telephony/index.js";
 
@@ -45,6 +46,20 @@ export function apiRouter(cfg: Config, store: Store, provider: TelephonyProvider
     if (!m) return res.status(404).json({ error: "not_found" });
     res.json(m);
   }));
+  // Exact codes this member dials on their own phone to forward unanswered calls to the house.
+  r.get("/members/:id/forwarding", wrap(async (req, res) => {
+    const m = await store.getMember(String(req.params.id));
+    if (!m) return res.status(404).json({ error: "not_found" });
+    const carrier = parseCarrier(String(req.query.carrier ?? "")) ?? parseCarrier(m.carrier);
+    if (!carrier) return res.status(400).json({ error: "Set this member's carrier (AT&T, Verizon or T-Mobile) first" });
+    // A member with a dedicated number forwards to that number, which identifies them reliably.
+    const target = m.dedicatedNumber ?? cfg.sharedNumber;
+    res.json(forwardingGuide(carrier, target, {
+      ringDelaySeconds: req.query.ringDelay ? Number(req.query.ringDelay) : undefined,
+      iPadRingSeconds: cfg.ringTimeoutSeconds,
+    }));
+  }));
+
   r.delete("/members/:id", wrap(async (req, res) => {
     res.sendStatus((await store.removeMember(String(req.params.id))) ? 204 : 404);
   }));
