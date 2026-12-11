@@ -6,6 +6,7 @@ import UserNotifications
 struct AwayApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @Environment(\.scenePhase) private var scenePhase
+    @StateObject private var finish = FinishStore()
 
     var body: some Scene {
         WindowGroup {
@@ -18,6 +19,7 @@ struct AwayApp: App {
                 .environmentObject(appDelegate.model.timers)
                 .environmentObject(appDelegate.model.calendar)
                 .environmentObject(appDelegate.model.nightMode)
+                .environmentObject(finish)
                 .preferredColorScheme(.dark)
                 .persistentSystemOverlays(.hidden)
         }

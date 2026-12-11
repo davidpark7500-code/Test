@@ -54,6 +54,7 @@ struct SettingsView: View {
                         }
                     } header: { Text("People (\(h.members.count) of \(h.maxMembers))") }
 
+                    FinishPicker()
                     Section {
                         Toggle("Quiet hours", isOn: $dnd.enabled)
                         if dnd.enabled {
