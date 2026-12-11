@@ -20,3 +20,9 @@ An animated, high-energy promo video about David Park, built entirely in JavaScr
 | 43–49s | And he didn't stop: Sponsor Onboarding, Attest, Back Forty, Claude in Chrome… |
 | 49–54s | DREAM IT. PROMPT IT. BUILD IT. SHIP IT. REPEAT. |
 | 54–60s | Finale: *Build the future. One prompt at a time.* #KeepShipping |
+
+---
+
+## Away (household iPad phone)
+
+A separate project lives in [`away/`](away/README.md): a shared kitchen iPad that rings for the household's calls while phones charge elsewhere.

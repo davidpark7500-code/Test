@@ -1,0 +1,6 @@
+Away.xcodeproj/
+Away/Info.plist
+Away/Away.entitlements
+xcuserdata/
+DerivedData/
+*.xcuserstate

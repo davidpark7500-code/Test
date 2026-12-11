@@ -1,0 +1,197 @@
+import request from "supertest";
+import twilio from "twilio";
+import { beforeEach, describe, expect, it } from "vitest";
+import { attributeCall } from "../src/attribution.js";
+import { createApp } from "../src/app.js";
+import { loadConfig, type Config } from "../src/config.js";
+import { openDatabase } from "../src/db.js";
+import { toE164 } from "../src/phone.js";
+import { Store } from "../src/store.js";
+
+const BASE = "https://away-test.ngrok.app";
+const cfg: Config = loadConfig({
+  publicBaseUrl: BASE,
+  householdName: "Park",
+  twilio: {
+    accountSid: "AC" + "a".repeat(32),
+    authToken: "test-auth-token",
+    apiKeySid: "SK" + "b".repeat(32),
+    apiKeySecret: "test-api-secret",
+    twimlAppSid: "AP" + "c".repeat(32),
+    pushCredentialSid: "CR" + "d".repeat(32),
+    phoneNumber: "+15550001111",
+  },
+  clientIdentity: "away-household",
+  ringTimeoutSeconds: 20,
+  validateTwilioSignatures: true,
+  databaseUrl: ":memory:",
+});
+
+let store: Store;
+let app: ReturnType<typeof createApp>;
+
+beforeEach(async () => {
+  store = new Store(await openDatabase("file::memory:"));
+  app = createApp(cfg, store);
+});
+
+/** Sends a form POST signed exactly the way Twilio signs it. */
+function twilioPost(path: string, params: Record<string, string>) {
+  const sig = twilio.getExpectedTwilioSignature(cfg.twilio.authToken, BASE + path, params);
+  return request(app).post(path).set("X-Twilio-Signature", sig).type("form").send(params);
+}
+
+async function pairedToken() {
+  const { code } = await store.createPairingCode();
+  const res = await request(app).post("/api/pair").send({ code, deviceName: "Kitchen iPad" });
+  expect(res.status).toBe(201);
+  return res.body.deviceToken as string;
+}
+
+describe("phone normalization", () => {
+  it("normalizes US formats", () => {
+    expect(toE164("(555) 123-4567")).toBe("+15551234567");
+    expect(toE164("1-555-123-4567")).toBe("+15551234567");
+    expect(toE164("+15551234567")).toBe("+15551234567");
+    expect(toE164("tel:+15551234567")).toBe("+15551234567");
+    expect(toE164("anonymous")).toBeNull();
+    expect(toE164("client:away")).toBeNull();
+  });
+});
+
+describe("attribution", () => {
+  const members = [
+    { id: "1", name: "Samantha", cellNumber: "+15551110000", dedicatedNumber: null, carrier: null, ringsIpad: true },
+    { id: "2", name: "David", cellNumber: "+15552220000", dedicatedNumber: "+15559990000", carrier: null, ringsIpad: true },
+  ];
+  it("matches ForwardedFrom to a member's cell", () => {
+    const r = attributeCall({ From: "+15553334444", To: "+15550001111", ForwardedFrom: "5551110000" }, members);
+    expect(r.attribution).toBe("forwarded");
+    expect(r.member?.name).toBe("Samantha");
+  });
+  it("prefers a dedicated number over ForwardedFrom", () => {
+    const r = attributeCall({ From: "+15553334444", To: "+15559990000" }, members);
+    expect(r.attribution).toBe("dedicated");
+    expect(r.member?.name).toBe("David");
+  });
+  it("reports an unknown forwarder", () => {
+    const r = attributeCall({ From: "+15553334444", To: "+15550001111", ForwardedFrom: "+15557777777" }, members);
+    expect(r).toMatchObject({ attribution: "unknown-forward", member: null, forwardedFrom: "+15557777777" });
+  });
+  it("treats no forwarding info as a direct call to the house number", () => {
+    expect(attributeCall({ From: "+15553334444", To: "+15550001111" }, members).attribution).toBe("direct");
+  });
+});
+
+describe("pairing and tokens", () => {
+  it("rejects API calls without a device token", async () => {
+    expect((await request(app).post("/api/token")).status).toBe(401);
+    expect((await request(app).post("/api/token").set("Authorization", "Bearer nope")).status).toBe(401);
+  });
+
+  it("pairing codes are single-use", async () => {
+    const { code } = await store.createPairingCode();
+    expect((await request(app).post("/api/pair").send({ code })).status).toBe(201);
+    expect((await request(app).post("/api/pair").send({ code })).status).toBe(401);
+  });
+
+  it("issues a Voice access token with the household identity and grants", async () => {
+    const token = await pairedToken();
+    const res = await request(app).post("/api/token").set("Authorization", `Bearer ${token}`);
+    expect(res.status).toBe(200);
+    expect(res.body.identity).toBe("away-household");
+    const payload = JSON.parse(Buffer.from(res.body.token.split(".")[1], "base64url").toString());
+    expect(payload.iss).toBe(cfg.twilio.apiKeySid);
+    expect(payload.sub).toBe(cfg.twilio.accountSid);
+    expect(payload.grants.identity).toBe("away-household");
+    expect(payload.grants.voice.incoming.allow).toBe(true);
+    expect(payload.grants.voice.push_credential_sid).toBe(cfg.twilio.pushCredentialSid);
+    expect(payload.grants.voice.outgoing.application_sid).toBe(cfg.twilio.twimlAppSid);
+    // The secret itself is never in the response.
+    expect(JSON.stringify(res.body)).not.toContain(cfg.twilio.apiKeySecret);
+  });
+
+  it("manages members over the API", async () => {
+    const token = await pairedToken();
+    const auth = { Authorization: `Bearer ${token}` };
+    const add = await request(app).post("/api/members").set(auth).send({ name: "Samantha", cellNumber: "(555) 111-0000" });
+    expect(add.status).toBe(201);
+    expect(add.body.cellNumber).toBe("+15551110000");
+    const bad = await request(app).post("/api/members").set(auth).send({ name: "X", cellNumber: "12" });
+    expect(bad.status).toBe(400);
+    const hh = await request(app).get("/api/household").set(auth);
+    expect(hh.body.members).toHaveLength(1);
+    expect(hh.body.sharedNumber).toBe("+15550001111");
+  });
+});
+
+describe("inbound call webhook", () => {
+  it("rejects requests without a valid Twilio signature", async () => {
+    const res = await request(app).post("/twilio/voice/inbound").type("form").send({ CallSid: "CA1" });
+    expect(res.status).toBe(403);
+  });
+
+  it("rings the iPad with member attribution", async () => {
+    await store.addMember({ name: "Samantha", cellNumber: "+15551110000" });
+    const res = await twilioPost("/twilio/voice/inbound", {
+      CallSid: "CA100", From: "+15553334444", To: "+15550001111", ForwardedFrom: "+15551110000",
+    });
+    expect(res.status).toBe(200);
+    expect(res.type).toBe("text/xml");
+    expect(res.text).toContain('<Dial timeout="20" answerOnBridge="true"');
+    expect(res.text).toContain(`action="${BASE}/twilio/voice/dial-complete"`);
+    expect(res.text).toContain("<Identity>away-household</Identity>");
+    expect(res.text).toContain('<Parameter name="memberName" value="Samantha"/>');
+    expect(res.text).toContain('<Parameter name="attribution" value="forwarded"/>');
+    expect(res.text).toContain('<Parameter name="callerNumber" value="+15553334444"/>');
+    expect(res.text).not.toContain("<Record");
+
+    const calls = await store.listCalls();
+    expect(calls[0]).toMatchObject({ sid: "CA100", memberName: "Samantha", status: "ringing", attribution: "forwarded" });
+  });
+
+  it("sends a member's calls straight to voicemail when they don't ring the iPad", async () => {
+    const m = await store.addMember({ name: "David", cellNumber: "+15552220000" });
+    await store.updateMember(m.id, { ringsIpad: false });
+    const res = await twilioPost("/twilio/voice/inbound", { CallSid: "CA101", From: "+15553334444", To: "+15550001111", ForwardedFrom: "+15552220000" });
+    expect(res.text).not.toContain("<Dial");
+    expect(res.text).toContain("<Record");
+    expect(res.text).toContain("David isn't available");
+  });
+
+  it("goes to voicemail, with a spoken recording notice, when the iPad doesn't answer", async () => {
+    await twilioPost("/twilio/voice/inbound", { CallSid: "CA102", From: "+15553334444", To: "+15550001111" });
+    const res = await twilioPost("/twilio/voice/dial-complete", { CallSid: "CA102", DialCallStatus: "no-answer" });
+    const sayIdx = res.text.indexOf("will be recorded");
+    const recIdx = res.text.indexOf("<Record");
+    expect(sayIdx).toBeGreaterThan(-1);
+    expect(recIdx).toBeGreaterThan(sayIdx); // notice comes BEFORE recording starts
+    expect(res.text).toContain('transcribe="true"');
+    expect(res.text).toContain(`recordingStatusCallback="${BASE}/twilio/voice/recording-status"`);
+    expect((await store.listCalls())[0].status).toBe("missed");
+  });
+
+  it("hangs up cleanly after an answered call and logs duration", async () => {
+    await twilioPost("/twilio/voice/inbound", { CallSid: "CA103", From: "+15553334444", To: "+15550001111" });
+    const res = await twilioPost("/twilio/voice/dial-complete", { CallSid: "CA103", DialCallStatus: "completed", DialCallDuration: "42" });
+    expect(res.text).toContain("<Hangup/>");
+    expect((await store.listCalls())[0]).toMatchObject({ status: "completed", durationSeconds: 42 });
+  });
+
+  it("stores voicemail and transcription", async () => {
+    await twilioPost("/twilio/voice/inbound", { CallSid: "CA104", From: "+15553334444", To: "+15550001111" });
+    await twilioPost("/twilio/voice/dial-complete", { CallSid: "CA104", DialCallStatus: "no-answer" });
+    await twilioPost("/twilio/voice/recording-status", {
+      CallSid: "CA104", RecordingSid: "RE1", RecordingStatus: "completed",
+      RecordingUrl: "https://api.twilio.com/2010-04-01/Accounts/AC/Recordings/RE1", RecordingDuration: "9",
+    });
+    await twilioPost("/twilio/voice/transcription", { RecordingSid: "RE1", TranscriptionText: "Call me back", TranscriptionStatus: "completed" });
+
+    const token = await pairedToken();
+    const res = await request(app).get("/api/voicemails").set("Authorization", `Bearer ${token}`);
+    expect(res.body.voicemails[0]).toMatchObject({ id: "RE1", from: "+15553334444", transcription: "Call me back", durationSeconds: 9 });
+    expect(res.body.voicemails[0].recordingUrl).toBeUndefined();
+    const calls = await request(app).get("/api/calls").set("Authorization", `Bearer ${token}`);
+    expect(calls.body.calls[0]).toMatchObject({ status: "voicemail", hasVoicemail: true });
+  });
+});
