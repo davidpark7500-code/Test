@@ -37,6 +37,97 @@ export interface TelephonyProvider {
 
   /** Fetches voicemail audio using server-side credentials (the iPad never gets provider URLs). */
   fetchRecording(recordingUrl: string): Promise<globalThis.Response>;
+
+  // ---- outgoing calls from the iPad (milestone 3) ----
+  /** The iPad's SDK asked to place a call; parse who it wants to call. */
+  parseOutboundCall(body: Record<string, string>): OutboundCall;
+  /** Connect the iPad's call to `to`, showing the house number as caller ID. */
+  dialOut(opts: DialOutOptions): WebhookResponse;
+  /** Speak a message and hang up. */
+  sayAndHangUp(text: string): WebhookResponse;
+
+  // ---- server-placed calls (forwarding self-test, milestone 5) ----
+  placeCall(opts: PlaceCallOptions): Promise<{ callId: string }>;
+  parseCallStatus(body: Record<string, string>): CallStatusEvent;
+
+  // ---- texting (milestone 4) ----
+  parseInboundMessage(body: Record<string, string>): InboundMessage;
+  parseMessageStatus(body: Record<string, string>): MessageStatusEvent;
+  sendMessage(opts: SendMessageOptions): Promise<{ providerId: string; status: string }>;
+  /** Fetches inbound MMS media using server-side credentials. */
+  fetchMedia(url: string): Promise<globalThis.Response>;
+  /** Response to an inbound-message webhook (no auto-reply). */
+  emptyMessagingResponse(): WebhookResponse;
+
+  // ---- numbers (milestone 5) ----
+  searchNumbers(opts: { areaCode?: string; contains?: string; limit?: number }): Promise<AvailableNumber[]>;
+  /** Buys a number and points its voice and messaging webhooks at this server. Costs money. */
+  purchaseNumber(number: string, hooks: NumberWebhooks): Promise<{ number: string }>;
+  /** Points an existing number on the account at this server. */
+  configureNumber(number: string, hooks: NumberWebhooks): Promise<{ number: string }>;
+}
+
+export interface OutboundCall {
+  callId: string;
+  /** Number the iPad asked to call, as given (normalize before use). */
+  to: string | null;
+}
+
+export interface DialOutOptions {
+  to: string;
+  callerId: string;
+  afterDialUrl: string;
+  timeoutSeconds: number;
+}
+
+export interface PlaceCallOptions {
+  from: string;
+  to: string;
+  /** Webhook that controls the call once the far end answers. */
+  answerUrl: string;
+  statusUrl: string;
+  timeoutSeconds: number;
+}
+
+export interface CallStatusEvent {
+  callId: string;
+  /** queued | ringing | in-progress | completed | busy | no-answer | failed | canceled */
+  status: string;
+  durationSeconds: number | null;
+}
+
+export interface InboundMessage {
+  providerId: string;
+  from: string | null;
+  to: string | null;
+  body: string;
+  media: { url: string; contentType: string }[];
+}
+
+export interface MessageStatusEvent {
+  providerId: string;
+  /** queued | sent | delivered | undelivered | failed | received ... */
+  status: string;
+  error: string | null;
+}
+
+export interface SendMessageOptions {
+  from: string;
+  to: string;
+  body: string;
+  mediaUrls: string[];
+  statusUrl: string;
+}
+
+export interface AvailableNumber {
+  number: string;
+  locality: string | null;
+  region: string | null;
+}
+
+export interface NumberWebhooks {
+  voiceUrl: string;
+  messagingUrl: string;
 }
 
 export type ProviderName = "twilio";

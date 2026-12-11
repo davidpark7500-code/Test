@@ -3,11 +3,12 @@ import twilio from "twilio";
 import type { Config } from "../config.js";
 import { toE164 } from "../phone.js";
 import type {
-  ClientCredentials, DialOutcome, DialResult, InboundCall, RecordingReady, RingOptions,
-  TelephonyProvider, TranscriptionReady, VoicemailOptions, WebhookResponse,
+  AvailableNumber, CallStatusEvent, ClientCredentials, DialOutcome, DialOutOptions, DialResult, InboundCall,
+  InboundMessage, MessageStatusEvent, NumberWebhooks, OutboundCall, PlaceCallOptions, RecordingReady, RingOptions,
+  SendMessageOptions, TelephonyProvider, TranscriptionReady, VoicemailOptions, WebhookResponse,
 } from "./types.js";
 
-const { VoiceResponse } = twilio.twiml;
+const { VoiceResponse, MessagingResponse } = twilio.twiml;
 const { AccessToken } = twilio.jwt;
 const { VoiceGrant } = AccessToken;
 
@@ -21,7 +22,19 @@ const num = (v: string | undefined) => (v == null || v === "" || !Number.isFinit
 export class TwilioProvider implements TelephonyProvider {
   readonly name = "twilio" as const;
 
+  private restClient: ReturnType<typeof twilio> | null = null;
+
   constructor(private readonly cfg: Config) {}
+
+  /** REST client, created on first use so tests and token-only setups never need it. */
+  protected rest() {
+    this.restClient ??= twilio(this.cfg.twilio.apiKeySid, this.cfg.twilio.apiKeySecret, { accountSid: this.cfg.twilio.accountSid });
+    return this.restClient;
+  }
+
+  private basicAuth() {
+    return `Basic ${Buffer.from(`${this.cfg.twilio.apiKeySid}:${this.cfg.twilio.apiKeySecret}`).toString("base64")}`;
+  }
 
   configProblems(): string[] {
     const p: string[] = [];
@@ -119,7 +132,100 @@ export class TwilioProvider implements TelephonyProvider {
   }
 
   fetchRecording(recordingUrl: string) {
-    const auth = Buffer.from(`${this.cfg.twilio.apiKeySid}:${this.cfg.twilio.apiKeySecret}`).toString("base64");
-    return fetch(`${recordingUrl}.mp3`, { headers: { Authorization: `Basic ${auth}` } });
+    return fetch(`${recordingUrl}.mp3`, { headers: { Authorization: this.basicAuth() } });
+  }
+
+  // ---- outgoing calls ----
+
+  parseOutboundCall(b: Record<string, string>): OutboundCall {
+    return { callId: b.CallSid, to: b.To ?? null };
+  }
+
+  dialOut(o: DialOutOptions): WebhookResponse {
+    const twiml = new VoiceResponse();
+    const dial = twiml.dial({ callerId: o.callerId, timeout: o.timeoutSeconds, action: o.afterDialUrl, method: "POST", answerOnBridge: true });
+    dial.number(o.to);
+    return xml(twiml);
+  }
+
+  sayAndHangUp(text: string): WebhookResponse {
+    const twiml = new VoiceResponse();
+    twiml.say({ voice: "Polly.Joanna" }, text);
+    twiml.hangup();
+    return xml(twiml);
+  }
+
+  // ---- server-placed calls ----
+
+  async placeCall(o: PlaceCallOptions) {
+    const call = await this.rest().calls.create({
+      from: o.from, to: o.to, url: o.answerUrl, method: "POST",
+      statusCallback: o.statusUrl, statusCallbackMethod: "POST",
+      statusCallbackEvent: ["completed"], timeout: o.timeoutSeconds,
+    });
+    return { callId: call.sid };
+  }
+
+  parseCallStatus(b: Record<string, string>): CallStatusEvent {
+    return { callId: b.CallSid, status: b.CallStatus ?? "unknown", durationSeconds: num(b.CallDuration) };
+  }
+
+  // ---- texting ----
+
+  parseInboundMessage(b: Record<string, string>): InboundMessage {
+    const count = Math.min(Number(b.NumMedia ?? 0) || 0, 10);
+    const media = Array.from({ length: count }, (_, i) => ({ url: b[`MediaUrl${i}`], contentType: b[`MediaContentType${i}`] ?? "application/octet-stream" }))
+      .filter((m) => m.url);
+    return { providerId: b.MessageSid ?? b.SmsSid, from: toE164(b.From) ?? b.From ?? null, to: toE164(b.To), body: b.Body ?? "", media };
+  }
+
+  parseMessageStatus(b: Record<string, string>): MessageStatusEvent {
+    const error = b.ErrorCode ? `Error ${b.ErrorCode}${b.ErrorMessage ? `: ${b.ErrorMessage}` : ""}` : null;
+    return { providerId: b.MessageSid ?? b.SmsSid, status: b.MessageStatus ?? b.SmsStatus ?? "unknown", error };
+  }
+
+  async sendMessage(o: SendMessageOptions) {
+    const msg = await this.rest().messages.create({
+      from: o.from, to: o.to,
+      ...(o.body ? { body: o.body } : {}),
+      ...(o.mediaUrls.length ? { mediaUrl: o.mediaUrls } : {}),
+      statusCallback: o.statusUrl,
+    });
+    return { providerId: msg.sid, status: msg.status };
+  }
+
+  fetchMedia(url: string) {
+    return fetch(url, { headers: { Authorization: this.basicAuth() }, redirect: "follow" });
+  }
+
+  emptyMessagingResponse(): WebhookResponse {
+    return { contentType: "text/xml", body: new MessagingResponse().toString() };
+  }
+
+  // ---- numbers ----
+
+  async searchNumbers(o: { areaCode?: string; contains?: string; limit?: number }): Promise<AvailableNumber[]> {
+    const list = await this.rest().availablePhoneNumbers("US").local.list({
+      ...(o.areaCode ? { areaCode: Number(o.areaCode) } : {}),
+      ...(o.contains ? { contains: o.contains } : {}),
+      voiceEnabled: true, smsEnabled: true, mmsEnabled: true,
+      limit: Math.min(o.limit ?? 20, 30),
+    });
+    return list.map((x) => ({ number: x.phoneNumber, locality: x.locality ?? null, region: x.region ?? null }));
+  }
+
+  async purchaseNumber(number: string, hooks: NumberWebhooks) {
+    const n = await this.rest().incomingPhoneNumbers.create({
+      phoneNumber: number, friendlyName: "Away house number",
+      voiceUrl: hooks.voiceUrl, voiceMethod: "POST", smsUrl: hooks.messagingUrl, smsMethod: "POST",
+    });
+    return { number: n.phoneNumber };
+  }
+
+  async configureNumber(number: string, hooks: NumberWebhooks) {
+    const [n] = await this.rest().incomingPhoneNumbers.list({ phoneNumber: number, limit: 1 });
+    if (!n) throw new Error(`${number} is not on this Twilio account`);
+    await this.rest().incomingPhoneNumbers(n.sid).update({ voiceUrl: hooks.voiceUrl, voiceMethod: "POST", smsUrl: hooks.messagingUrl, smsMethod: "POST" });
+    return { number: n.phoneNumber };
   }
 }

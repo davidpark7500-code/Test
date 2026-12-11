@@ -8,6 +8,7 @@ import { openDatabase } from "../src/db.js";
 import { toE164 } from "../src/phone.js";
 import { TwilioProvider } from "../src/telephony/twilio.js";
 import { Store } from "../src/store.js";
+import { EventBus } from "../src/events.js";
 
 const BASE = "https://away-test.ngrok.app";
 const cfg: Config = loadConfig({
@@ -30,10 +31,32 @@ const cfg: Config = loadConfig({
 
 let store: Store;
 let app: ReturnType<typeof createApp>;
+let provider: FakeTwilio;
+let events: EventBus;
+
+/** Real TwiML/token/signature code; REST calls (which would cost money) are recorded instead. */
+class FakeTwilio extends TwilioProvider {
+  sent: { from: string; to: string; body: string; mediaUrls: string[] }[] = [];
+  placed: { from: string; to: string }[] = [];
+  purchased: string[] = [];
+  async sendMessage(o: { from: string; to: string; body: string; mediaUrls: string[] }) {
+    this.sent.push(o);
+    return { providerId: `SM${this.sent.length}`, status: "queued" };
+  }
+  async placeCall(o: { from: string; to: string }) {
+    this.placed.push(o);
+    return { callId: `CAtest${this.placed.length}` };
+  }
+  async searchNumbers() { return [{ number: "+15557770000", locality: "Springfield", region: "IL" }]; }
+  async purchaseNumber(number: string) { this.purchased.push(number); return { number }; }
+  async configureNumber(number: string) { return { number }; }
+}
 
 beforeEach(async () => {
-  store = new Store(await openDatabase("file::memory:"), { maxMembers: 6, sharedNumber: cfg.sharedNumber });
-  app = createApp(cfg, store, new TwilioProvider(cfg));
+  store = new Store(await openDatabase("file::memory:"), { maxMembers: 6, defaults: { sharedNumber: cfg.sharedNumber, householdName: "Park" } });
+  provider = new FakeTwilio(cfg);
+  events = new EventBus();
+  app = createApp(cfg, store, provider, events);
 });
 
 /** Sends a form POST signed exactly the way Twilio signs it. */
@@ -286,5 +309,255 @@ describe("carrier forwarding guides", async () => {
     const rb = await request(app).get(`/api/members/${b.id}/forwarding`).set(auth);
     expect(rb.body.houseNumber).toBe("+15559990005");
     expect((await request(app).get(`/api/members/${c.id}/forwarding`).set(auth)).status).toBe(400);
+  });
+});
+
+const authed = async () => ({ Authorization: `Bearer ${await pairedToken()}` });
+
+describe("milestone 3: outgoing calls", () => {
+  it("dials US numbers with the house number as caller ID and logs the call", async () => {
+    const res = await twilioPost("/webhooks/voice/outbound", { CallSid: "CAout1", To: "(312) 555-0100", From: "client:away-household" });
+    expect(res.text).toContain('<Dial callerId="+15550001111"');
+    expect(res.text).toContain("<Number>+13125550100</Number>");
+    const calls = await store.listCalls();
+    expect(calls[0]).toMatchObject({ sid: "CAout1", direction: "outbound", to: "+13125550100", seen: true });
+    await twilioPost("/webhooks/voice/outbound-complete", { CallSid: "CAout1", DialCallStatus: "completed", DialCallDuration: "61" });
+    expect((await store.listCalls())[0]).toMatchObject({ status: "completed", durationSeconds: 61 });
+  });
+
+  it("refuses 911, premium and Caribbean numbers with a spoken explanation", async () => {
+    for (const [to, says] of [["911", "can't call 911"], ["+19005551234", "Premium"], ["+18765551234", "outside the US"], ["12345", "isn't a complete"]]) {
+      const res = await twilioPost("/webhooks/voice/outbound", { CallSid: `CAx${to}`, To: to });
+      expect(res.text).not.toContain("<Dial");
+      expect(res.text).toContain(says);
+    }
+    expect(await store.listCalls()).toHaveLength(0);
+  });
+
+  it("offers a dial check for the keypad", async () => {
+    const auth = await authed();
+    expect((await request(app).get("/api/dial-check?number=3125550100").set(auth)).body).toEqual({ ok: true, number: "+13125550100" });
+    expect((await request(app).get("/api/dial-check?number=911").set(auth)).body.reason).toBe("emergency");
+  });
+});
+
+describe("milestone 4: texts", () => {
+  it("receives texts with pictures, threads them, counts unread and proxies media", async () => {
+    const res = await twilioPost("/webhooks/messaging/inbound", {
+      MessageSid: "SMin1", From: "+13125550100", To: "+15550001111", Body: "Dinner at 7?", NumMedia: "1",
+      MediaUrl0: "https://api.twilio.com/media/ME1", MediaContentType0: "image/jpeg",
+    });
+    expect(res.status).toBe(200);
+    expect(res.text).toContain("<Response/>");
+    // Twilio retries are ignored
+    await twilioPost("/webhooks/messaging/inbound", { MessageSid: "SMin1", From: "+13125550100", To: "+15550001111", Body: "Dinner at 7?" });
+
+    const auth = await authed();
+    const threads = (await request(app).get("/api/threads").set(auth)).body.threads;
+    expect(threads).toHaveLength(1);
+    expect(threads[0]).toMatchObject({ otherNumber: "+13125550100", unreadCount: 1 });
+    expect(threads[0].lastMessage).toMatchObject({ body: "Dinner at 7?", mediaCount: 1 });
+    expect((await request(app).get("/api/summary").set(auth)).body.unreadTexts).toBe(1);
+
+    const thread = (await request(app).get("/api/threads/+13125550100").set(auth)).body;
+    expect(thread.messages[0].attachments[0].path).toMatch(/^\/api\/messages\/.+\/media\/0$/);
+    expect(JSON.stringify(thread)).not.toContain("api.twilio.com");
+
+    await request(app).post("/api/threads/+13125550100/read").set(auth);
+    expect((await request(app).get("/api/summary").set(auth)).body.unreadTexts).toBe(0);
+  });
+
+  it("sends texts and pictures from the house number and tracks delivery", async () => {
+    const auth = await authed();
+    const png = Buffer.from("fake-image").toString("base64");
+    const res = await request(app).post("/api/threads/3125550100/messages").set(auth)
+      .send({ body: "On my way", attachments: [{ contentType: "image/png", dataBase64: png }] });
+    expect(res.status).toBe(201);
+    expect(res.body).toMatchObject({ direction: "outbound", body: "On my way", status: "queued" });
+    expect(provider.sent[0]).toMatchObject({ from: "+15550001111", to: "+13125550100", body: "On my way" });
+    const publicUrl = provider.sent[0].mediaUrls[0];
+    expect(publicUrl).toMatch(new RegExp(`^${BASE}/public/media/`));
+    const media = await request(app).get(publicUrl.slice(BASE.length));
+    expect(media.status).toBe(200);
+    expect(media.type).toBe("image/png");
+
+    await twilioPost("/webhooks/messaging/status", { MessageSid: "SM1", MessageStatus: "delivered" });
+    const thread = (await request(app).get("/api/threads/+13125550100").set(auth)).body;
+    expect(thread.messages[0].status).toBe("delivered");
+  });
+
+  it("validates outgoing texts", async () => {
+    const auth = await authed();
+    expect((await request(app).post("/api/threads/3125550100/messages").set(auth).send({ body: "  " })).status).toBe(400);
+    expect((await request(app).post("/api/threads/911/messages").set(auth).send({ body: "help" })).status).toBe(400);
+    const pdf = await request(app).post("/api/threads/3125550100/messages").set(auth)
+      .send({ body: "x", attachments: [{ contentType: "application/pdf", dataBase64: "AAAA" }] });
+    expect(pdf.status).toBe(400);
+  });
+
+  it("pushes live events to the iPad", async () => {
+    const seen: string[] = [];
+    const off = events.subscribe((e) => seen.push(e.type));
+    await twilioPost("/webhooks/messaging/inbound", { MessageSid: "SMin9", From: "+13125550100", To: "+15550001111", Body: "hi" });
+    await twilioPost("/webhooks/voice/inbound", { CallSid: "CAev", From: "+13125550100", To: "+15550001111" });
+    off();
+    expect(seen).toEqual(["message.received", "call.updated"]);
+  });
+});
+
+describe("milestone 5: onboarding", () => {
+  it("buys a house number only with explicit cost confirmation", async () => {
+    store = new Store(await openDatabase("file::memory:"), { defaults: {} });
+    app = createApp(cfg, store, provider, events);
+    const auth = await authed();
+    expect((await request(app).get("/api/household").set(auth)).body.sharedNumber).toBeNull();
+    expect((await request(app).get("/api/numbers/available?areaCode=217").set(auth)).body.numbers[0].number).toBe("+15557770000");
+    expect((await request(app).post("/api/numbers/purchase").set(auth).send({ number: "+15557770000" })).status).toBe(400);
+    expect(provider.purchased).toHaveLength(0);
+    const ok = await request(app).post("/api/numbers/purchase").set(auth).send({ number: "+15557770000", confirmCost: true });
+    expect(ok.status).toBe(201);
+    expect(ok.body.sharedNumber).toBe("+15557770000");
+    const again = await request(app).post("/api/numbers/purchase").set(auth).send({ number: "+15557770001", confirmCost: true });
+    expect(again.status).toBe(409);
+  });
+
+  it("forwarding test passes with attribution when the carrier forwards back", async () => {
+    const auth = await authed();
+    const m = await store.addMember({ name: "David", cellNumber: "+15552220000", carrier: "att" });
+    const start = await request(app).post(`/api/members/${m.id}/forwarding-test`).set(auth);
+    expect(start.status).toBe(201);
+    expect(provider.placed[0]).toEqual(expect.objectContaining({ from: "+15550001111", to: "+15552220000" }));
+
+    const inbound = await twilioPost("/webhooks/voice/inbound", { CallSid: "CAfwd", From: "+15550001111", To: "+15550001111", ForwardedFrom: "+15552220000" });
+    expect(inbound.text).toContain("Forwarding is working");
+    expect(inbound.text).not.toContain("<Dial");
+    expect(await store.listCalls()).toHaveLength(0); // tests don't clutter the call log
+
+    // The forwarded leg connecting fires test-answered; the test has already passed.
+    await twilioPost("/webhooks/voice/test-answered", { CallSid: "CAtest1", CallStatus: "in-progress" });
+    const t = (await request(app).get(`/api/forwarding-tests/${start.body.id}`).set(auth)).body;
+    expect(t).toMatchObject({ status: "passed", attribution: "forwarded" });
+  });
+
+  it("forwarding test passes but flags missing attribution", async () => {
+    const auth = await authed();
+    const m = await store.addMember({ name: "David", cellNumber: "+15552220000", carrier: "verizon" });
+    const start = await request(app).post(`/api/members/${m.id}/forwarding-test`).set(auth);
+    await twilioPost("/webhooks/voice/inbound", { CallSid: "CAfwd2", From: "+15550001111", To: "+15550001111" });
+    const t = (await request(app).get(`/api/forwarding-tests/${start.body.id}`).set(auth)).body;
+    expect(t).toMatchObject({ status: "passed", attribution: "unidentified" });
+    expect(t.detail).toMatch(/dedicated number/);
+  });
+
+  it("forwarding test fails clearly when the member answers or nothing forwards", async () => {
+    const auth = await authed();
+    const m = await store.addMember({ name: "David", cellNumber: "+15552220000", carrier: "att" });
+    const a = await request(app).post(`/api/members/${m.id}/forwarding-test`).set(auth);
+    const answered = await twilioPost("/webhooks/voice/test-answered", { CallSid: "CAtest1", CallStatus: "in-progress" });
+    expect(answered.text).toContain("Please don't answer");
+    expect((await store.getForwardingTest(a.body.id))?.status).toBe("failed");
+
+    const b = await request(app).post(`/api/members/${m.id}/forwarding-test`).set(auth);
+    await twilioPost("/webhooks/voice/test-status", { CallSid: "CAtest2", CallStatus: "no-answer" });
+    const t = await store.getForwardingTest(b.body.id);
+    expect(t).toMatchObject({ status: "failed" });
+    expect(t?.detail).toMatch(/forward if no answer/);
+  });
+
+  it("sends a test text to a member", async () => {
+    const auth = await authed();
+    const m = await store.addMember({ name: "David", cellNumber: "+15552220000" });
+    expect((await request(app).post(`/api/members/${m.id}/test-text`).set(auth)).status).toBe(201);
+    expect(provider.sent[0].to).toBe("+15552220000");
+  });
+
+  it("stores member photos and presence", async () => {
+    const auth = await authed();
+    const m = await store.addMember({ name: "David", cellNumber: "+15552220000" });
+    const jpg = Buffer.from("jpegbytes");
+    expect((await request(app).put(`/api/members/${m.id}/photo`).set(auth).send({ contentType: "image/jpeg", dataBase64: jpg.toString("base64") })).status).toBe(204);
+    const photo = await request(app).get(`/api/members/${m.id}/photo`).set(auth).buffer(true).parse((res, cb) => {
+      const chunks: Buffer[] = []; res.on("data", (c: Buffer) => chunks.push(c)); res.on("end", () => cb(null, Buffer.concat(chunks)));
+    });
+    expect(Buffer.compare(photo.body, jpg)).toBe(0);
+    const patched = await request(app).patch(`/api/members/${m.id}`).set(auth).send({ isHome: false });
+    expect(patched.body).toMatchObject({ isHome: false, hasPhoto: true });
+  });
+
+  it("records onboarding completion and household settings", async () => {
+    const auth = await authed();
+    const res = await request(app).patch("/api/household").set(auth).send({ householdName: "Kim", timezone: "America/Chicago", onboardingComplete: true });
+    expect(res.body).toMatchObject({ householdName: "Kim", timezone: "America/Chicago", onboardingComplete: true });
+    expect((await request(app).patch("/api/household").set(auth).send({ timezone: "Mars/Base" })).status).toBe(400);
+  });
+});
+
+describe("milestone 6: Do Not Disturb and Home Mode", async () => {
+  const { isQuietNow, DEFAULT_DND } = await import("../src/dnd.js");
+
+  it("computes quiet hours across midnight in the household time zone", () => {
+    const dnd = { ...DEFAULT_DND, enabled: true, start: "22:00", end: "07:00" };
+    // 23:30 and 06:00 Chicago time (UTC-6 in December) are quiet; noon is not.
+    expect(isQuietNow(dnd, "America/Chicago", new Date("2026-12-11T05:30:00Z"))).toBe(true);
+    expect(isQuietNow(dnd, "America/Chicago", new Date("2026-12-11T12:00:00Z"))).toBe(true);
+    expect(isQuietNow(dnd, "America/Chicago", new Date("2026-12-11T18:00:00Z"))).toBe(false);
+    expect(isQuietNow({ ...dnd, enabled: false }, "America/Chicago", new Date("2026-12-11T05:30:00Z"))).toBe(false);
+    const until = { ...DEFAULT_DND, quietUntil: "2026-12-11T19:00:00Z" };
+    expect(isQuietNow(until, "America/Chicago", new Date("2026-12-11T18:00:00Z"))).toBe(true);
+  });
+
+  async function quietAllDay() {
+    await store.updateSettings({ dnd: { ...DEFAULT_DND, enabled: true, start: "00:00", end: "00:00" } });
+  }
+
+  it("sends calls to voicemail during quiet hours", async () => {
+    await quietAllDay();
+    const res = await twilioPost("/webhooks/voice/inbound", { CallSid: "CAq1", From: "+13125550100", To: "+15550001111" });
+    expect(res.text).not.toContain("<Dial");
+    expect(res.text).toContain("<Record");
+    expect((await store.listCalls())[0].note).toBe("dnd");
+  });
+
+  it("lets favorites and repeated callers through", async () => {
+    await quietAllDay();
+    const auth = await authed();
+    await request(app).put("/api/favorites").set(auth).send({ favorites: [{ number: "(312) 555-0199", name: "Mom" }] });
+    const fav = await twilioPost("/webhooks/voice/inbound", { CallSid: "CAq2", From: "+13125550199", To: "+15550001111" });
+    expect(fav.text).toContain("<Dial");
+
+    const first = await twilioPost("/webhooks/voice/inbound", { CallSid: "CAq3", From: "+13125550123", To: "+15550001111" });
+    expect(first.text).not.toContain("<Dial");
+    const second = await twilioPost("/webhooks/voice/inbound", { CallSid: "CAq4", From: "+13125550123", To: "+15550001111" });
+    expect(second.text).toContain("<Dial");
+  });
+
+  it("summarizes missed calls, unread texts and new voicemail, and clears missed calls when seen", async () => {
+    const auth = await authed();
+    await twilioPost("/webhooks/voice/inbound", { CallSid: "CAs1", From: "+13125550100", To: "+15550001111" });
+    await twilioPost("/webhooks/voice/dial-complete", { CallSid: "CAs1", DialCallStatus: "no-answer" });
+    await twilioPost("/webhooks/voice/recording-status", { CallSid: "CAs1", RecordingSid: "REs1", RecordingStatus: "completed", RecordingUrl: "https://x/RE", RecordingDuration: "4" });
+    await twilioPost("/webhooks/messaging/inbound", { MessageSid: "SMs1", From: "+13125550100", To: "+15550001111", Body: "hi" });
+    expect((await request(app).get("/api/summary").set(auth)).body).toMatchObject({ missedCalls: 1, unreadTexts: 1, newVoicemails: 1, quietNow: false });
+    await request(app).post("/api/calls/seen").set(auth);
+    await request(app).post("/api/voicemails/REs1/listened").set(auth);
+    expect((await request(app).get("/api/summary").set(auth)).body).toMatchObject({ missedCalls: 0, newVoicemails: 0 });
+  });
+});
+
+describe("database migrations", () => {
+  it("upgrades a milestone-2 database in place", async () => {
+    const { createClient } = await import("@libsql/client");
+    const { mkdtempSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const path = `${mkdtempSync(`${tmpdir()}/away-`)}/old.db`;
+    const old = createClient({ url: `file:${path}` });
+    await old.execute("CREATE TABLE members (id TEXT PRIMARY KEY, name TEXT NOT NULL, cell_number TEXT NOT NULL UNIQUE, dedicated_number TEXT UNIQUE, carrier TEXT, rings_ipad INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL)");
+    await old.execute("INSERT INTO members VALUES ('m1', 'Old', '+15551112222', NULL, NULL, 1, '2026-01-01')");
+    await old.execute("CREATE TABLE calls (sid TEXT PRIMARY KEY, direction TEXT NOT NULL, from_number TEXT, to_number TEXT, forwarded_from TEXT, member_id TEXT, attribution TEXT NOT NULL, status TEXT NOT NULL, started_at TEXT NOT NULL, ended_at TEXT, duration_seconds INTEGER)");
+    old.close();
+    const upgraded = new Store(await openDatabase(`file:${path}`));
+    expect((await upgraded.listMembers())[0]).toMatchObject({ name: "Old", isHome: true, hasPhoto: false });
+    await upgraded.recordCallStart({ sid: "CA1", direction: "inbound", from: null, to: null, forwardedFrom: null, memberId: null, attribution: "direct", note: "x" });
+    expect((await upgraded.listCalls())[0].note).toBe("x");
   });
 });

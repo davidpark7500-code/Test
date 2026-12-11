@@ -1,7 +1,6 @@
 import { createApp } from "./app.js";
 import { configProblems, loadConfig } from "./config.js";
-import { openDatabase } from "./db.js";
-import { Store } from "./store.js";
+import { openStore } from "./context.js";
 import { createTelephonyProvider } from "./telephony/index.js";
 
 const cfg = loadConfig();
@@ -12,8 +11,8 @@ if (problems.length) {
   for (const p of problems) console.warn("   - " + p);
 }
 
-const db = await openDatabase(cfg.databaseUrl, cfg.databaseAuthToken);
-const app = createApp(cfg, new Store(db, { maxMembers: cfg.maxMembers, sharedNumber: cfg.sharedNumber }), provider);
+const store = await openStore(cfg);
+const app = createApp(cfg, store, provider);
 app.listen(cfg.port, () => {
   console.log(`Away server (${provider.name}) listening on http://localhost:${cfg.port}`);
   if (cfg.publicBaseUrl) console.log(`Incoming-call webhook: POST ${cfg.publicBaseUrl}/webhooks/voice/inbound`);

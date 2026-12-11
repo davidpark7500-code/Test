@@ -13,7 +13,9 @@ export interface Config {
   householdName: string;
   /** Household size limit (default 6). */
   maxMembers: number;
-  /** The shared household number, E.164, e.g. +15551234567. Owned by whichever provider is active. */
+  /** IANA time zone for quiet hours, e.g. America/Chicago. Changeable in the app. */
+  timezone: string;
+  /** Initial shared household number, E.164. Once set or bought in the app, the app's value wins. */
   sharedNumber: string;
 
   /** Twilio settings, used when provider = "twilio". Other providers get their own block. */
@@ -70,6 +72,7 @@ export function loadConfig(overrides: Partial<Config> = {}): Config {
     publicBaseUrl: str("PUBLIC_BASE_URL").replace(/\/+$/, ""),
     householdName: str("HOUSEHOLD_NAME", "our"),
     maxMembers: int("MAX_MEMBERS", 6),
+    timezone: str("HOUSEHOLD_TIMEZONE", "America/New_York"),
     sharedNumber: str("SHARED_PHONE_NUMBER", str("TWILIO_PHONE_NUMBER")),
     twilio: {
       accountSid: str("TWILIO_ACCOUNT_SID"),
@@ -95,7 +98,7 @@ export function loadConfig(overrides: Partial<Config> = {}): Config {
 /** Provider-independent problems. Provider-specific checks live in each TelephonyProvider. */
 export function configProblems(cfg: Config): string[] {
   const problems: string[] = [];
-  if (!/^\+1\d{10}$/.test(cfg.sharedNumber)) problems.push("The shared number must be a US number in E.164 form, e.g. +15551234567.");
+  if (cfg.sharedNumber && !/^\+1\d{10}$/.test(cfg.sharedNumber)) problems.push("SHARED_PHONE_NUMBER must be a US number in E.164 form, e.g. +15551234567 (or leave it empty and buy one in the app).");
   if (!/^https:\/\//.test(cfg.publicBaseUrl)) problems.push("PUBLIC_BASE_URL must be your public https URL (e.g. your ngrok URL).");
   return problems;
 }

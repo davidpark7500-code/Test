@@ -6,12 +6,11 @@
  *   npm run member -- remove <id>
  */
 import { loadConfig } from "../config.js";
-import { openDatabase } from "../db.js";
 import { forwardingGuide, parseCarrier } from "../carriers.js";
-import { Store } from "../store.js";
+import { openStore } from "../context.js";
 
 const cfg = loadConfig();
-const store = new Store(await openDatabase(cfg.databaseUrl, cfg.databaseAuthToken), { maxMembers: cfg.maxMembers, sharedNumber: cfg.sharedNumber });
+const store = await openStore(cfg);
 const [cmd, ...rest] = process.argv.slice(2);
 
 function flag(name: string): string | undefined {
@@ -36,7 +35,9 @@ switch (cmd) {
     if (!m) { console.error("No member with that name or id. Try: npm run member -- list"); process.exit(1); }
     const carrier = parseCarrier(m.carrier);
     if (!carrier) { console.error(`Set ${m.name}'s carrier first (remove and re-add with --carrier att|verizon|tmobile).`); process.exit(1); }
-    const g = forwardingGuide(carrier, m.dedicatedNumber ?? cfg.sharedNumber, {
+    const house = (await store.getSettings()).sharedNumber;
+    if (!house && !m.dedicatedNumber) { console.error("Set up the house number first (in the app, or SHARED_PHONE_NUMBER)."); process.exit(1); }
+    const g = forwardingGuide(carrier, (m.dedicatedNumber ?? house)!, {
       ringDelaySeconds: flag("ring") ? Number(flag("ring")) : undefined,
       iPadRingSeconds: cfg.ringTimeoutSeconds,
     });
