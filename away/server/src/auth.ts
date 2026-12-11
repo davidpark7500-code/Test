@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
-import twilio from "twilio";
 import type { Config } from "./config.js";
 import type { Store } from "./store.js";
+import type { TelephonyProvider } from "./telephony/index.js";
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
@@ -26,21 +26,17 @@ export function requireDevice(store: Store) {
 }
 
 /**
- * Rejects webhook requests that aren't signed by Twilio.
- * Twilio signs the full public URL it called, so we rebuild it from PUBLIC_BASE_URL
+ * Rejects webhook requests that weren't signed by the telephony provider.
+ * Providers sign the full public URL they called, so we rebuild it from PUBLIC_BASE_URL
  * (behind ngrok, req.protocol/host would be the local ones and never match).
  */
-export function requireTwilioSignature(cfg: Config) {
+export function requireProviderSignature(cfg: Config, provider: TelephonyProvider) {
   return (req: Request, res: Response, next: NextFunction) => {
-    if (!cfg.validateTwilioSignatures) return next();
-    const signature = req.get("x-twilio-signature") ?? "";
-    const url = cfg.publicBaseUrl + req.originalUrl;
-    const params = (req.body ?? {}) as Record<string, string>;
-    const ok = signature !== "" && twilio.validateRequest(cfg.twilio.authToken, signature, url, params);
-    if (!ok) {
-      console.warn(`[twilio] rejected unsigned/invalid webhook ${req.method} ${req.originalUrl}. ` +
-        `If this is a real Twilio request, check PUBLIC_BASE_URL (${cfg.publicBaseUrl}) matches the URL configured in Twilio.`);
-      return res.status(403).type("text/plain").send("Invalid Twilio signature");
+    if (!cfg.validateWebhookSignatures) return next();
+    if (!provider.verifyWebhook(req, cfg.publicBaseUrl + req.originalUrl)) {
+      console.warn(`[${provider.name}] rejected unsigned/invalid webhook ${req.method} ${req.originalUrl}. ` +
+        `If this is a real ${provider.name} request, check PUBLIC_BASE_URL (${cfg.publicBaseUrl}) matches the URL configured with the provider.`);
+      return res.status(403).type("text/plain").send("Invalid webhook signature");
     }
     next();
   };

@@ -19,7 +19,7 @@ enum APIError: LocalizedError {
     }
 }
 
-/// Talks to the Away server. Holds no Twilio credentials, only this iPad's device token.
+/// Talks to the Away server. Holds no provider credentials, only this iPad's device token.
 struct APIClient {
     let baseURL: URL
     let deviceToken: String?
@@ -41,7 +41,7 @@ struct APIClient {
         try await send("POST", "/api/pair", body: ["code": code, "deviceName": deviceName], authenticated: false)
     }
 
-    func voiceToken() async throws -> VoiceTokenResponse { try await send("POST", "/api/token") }
+    func voiceCredentials() async throws -> VoiceCredentials { try await send("POST", "/api/token") }
     func household() async throws -> Household { try await send("GET", "/api/household") }
     func calls(limit: Int = 50) async throws -> [CallLogEntry] {
         let r: CallsResponse = try await send("GET", "/api/calls?limit=\(limit)")

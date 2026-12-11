@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Connects this iPad to your Away server. The server holds all Twilio credentials;
+/// Connects this iPad to your Away server. The server holds all phone-provider credentials;
 /// the iPad only gets a revocable device token.
 struct PairingView: View {
     @EnvironmentObject private var model: AppModel

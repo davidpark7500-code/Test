@@ -18,7 +18,7 @@ struct AwayApp: App {
             // A kitchen iPad should never dim or lock while the app is open.
             UIApplication.shared.isIdleTimerDisabled = (phase == .active)
             if phase == .active {
-                appDelegate.model.callManager.registerWithTwilio()
+                appDelegate.model.callManager.registerForCalls()
                 Task { await appDelegate.model.refresh() }
             }
         }

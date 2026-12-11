@@ -5,7 +5,7 @@
  */
 import twilio from "twilio";
 import { configProblems, loadConfig } from "../config.js";
-import { createVoiceAccessToken } from "../token.js";
+import { TwilioProvider } from "../telephony/twilio.js";
 
 const cfg = loadConfig();
 let failed = false;
@@ -13,7 +13,7 @@ const ok = (m: string) => console.log(`  ✅ ${m}`);
 const bad = (m: string) => { failed = true; console.log(`  ❌ ${m}`); };
 
 console.log("\nConfig");
-const problems = configProblems(cfg);
+const problems = [...configProblems(cfg), ...new TwilioProvider(cfg).configProblems()];
 if (problems.length) problems.forEach(bad); else ok("All required environment variables present");
 
 const client = twilio(cfg.twilio.apiKeySid, cfg.twilio.apiKeySecret, { accountSid: cfg.twilio.accountSid });
@@ -27,12 +27,12 @@ try {
 
 console.log("\nShared number");
 try {
-  const nums = await client.incomingPhoneNumbers.list({ phoneNumber: cfg.twilio.phoneNumber, limit: 1 });
+  const nums = await client.incomingPhoneNumbers.list({ phoneNumber: cfg.sharedNumber, limit: 1 });
   const num = nums[0];
-  if (!num) bad(`${cfg.twilio.phoneNumber} is not a number on this account`);
+  if (!num) bad(`${cfg.sharedNumber} is not a number on this account`);
   else {
     ok(`${num.phoneNumber} found (voice: ${num.capabilities.voice}, sms: ${num.capabilities.sms})`);
-    const want = `${cfg.publicBaseUrl}/twilio/voice/inbound`;
+    const want = `${cfg.publicBaseUrl}/webhooks/voice/inbound`;
     if (num.voiceUrl === want && num.voiceMethod === "POST") ok(`Voice webhook → ${want}`);
     else bad(`Voice webhook is "${num.voiceUrl}" (${num.voiceMethod}); expected POST ${want}. Run: npm run twilio:configure`);
   }
@@ -48,7 +48,7 @@ try {
 }
 
 console.log("\nAccess token");
-try { createVoiceAccessToken(cfg); ok("Can mint Voice access tokens"); } catch (e) { bad((e as Error).message); }
+try { new TwilioProvider(cfg).issueClientCredentials(); ok("Can mint Voice access tokens"); } catch (e) { bad((e as Error).message); }
 
 console.log(failed ? "\nSome checks failed.\n" : "\nAll checks passed.\n");
 process.exit(failed ? 1 : 0);

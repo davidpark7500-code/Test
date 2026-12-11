@@ -2,13 +2,13 @@ import { Router, type NextFunction, type Request, type Response } from "express"
 import { rateLimit, requireDevice } from "../auth.js";
 import type { Config } from "../config.js";
 import { ValidationError, type Store } from "../store.js";
-import { createVoiceAccessToken } from "../token.js";
+import type { TelephonyProvider } from "../telephony/index.js";
 
 type Handler = (req: Request, res: Response, next: NextFunction) => Promise<unknown>;
 const wrap = (fn: Handler) => (req: Request, res: Response, next: NextFunction) => fn(req, res, next).catch(next);
 
 /** JSON API used by the iPad app. Everything except /pair requires a paired device token. */
-export function apiRouter(cfg: Config, store: Store): Router {
+export function apiRouter(cfg: Config, store: Store, provider: TelephonyProvider): Router {
   const r = Router();
 
   // Pair a new iPad with a one-time code printed by `npm run pair`.
@@ -24,13 +24,14 @@ export function apiRouter(cfg: Config, store: Store): Router {
 
   r.get("/me", (req, res) => { res.json({ device: req.device }); });
 
-  // Twilio Access Token for the Voice SDK (incoming calls now, outgoing in milestone 3).
-  r.post("/token", (_req, res) => { res.json(createVoiceAccessToken(cfg)); });
+  // Short-lived credentials for the provider's voice SDK on the iPad.
+  r.post("/token", (_req, res) => { res.json(provider.issueClientCredentials()); });
 
   r.get("/household", wrap(async (_req, res) => {
     res.json({
       householdName: cfg.householdName,
-      sharedNumber: cfg.twilio.phoneNumber || null,
+      provider: provider.name,
+      sharedNumber: cfg.sharedNumber || null,
       ringTimeoutSeconds: cfg.ringTimeoutSeconds,
       members: await store.listMembers(),
     });
@@ -53,7 +54,7 @@ export function apiRouter(cfg: Config, store: Store): Router {
 
   r.get("/voicemails", wrap(async (req, res) => {
     const vms = await store.listVoicemails(Number(req.query.limit ?? 50));
-    // Never hand Twilio media URLs to the app: it plays through our authenticated proxy below.
+    // Never hand provider media URLs to the app: it plays through our authenticated proxy below.
     res.json({ voicemails: vms.map(({ recordingUrl: _omit, ...v }) => ({ ...v, audioPath: `/api/voicemails/${v.id}/audio` })) });
   }));
 
@@ -62,12 +63,11 @@ export function apiRouter(cfg: Config, store: Store): Router {
     res.sendStatus(204);
   }));
 
-  // Streams the recording from Twilio using server-side credentials.
+  // Streams the recording from the provider using server-side credentials.
   r.get("/voicemails/:id/audio", wrap(async (req, res) => {
     const vm = await store.getVoicemail(String(req.params.id));
     if (!vm) return res.status(404).json({ error: "not_found" });
-    const auth = Buffer.from(`${cfg.twilio.apiKeySid}:${cfg.twilio.apiKeySecret}`).toString("base64");
-    const upstream = await fetch(`${vm.recordingUrl}.mp3`, { headers: { Authorization: `Basic ${auth}` } });
+    const upstream = await provider.fetchRecording(vm.recordingUrl);
     if (!upstream.ok || !upstream.body) return res.status(502).json({ error: "recording_unavailable" });
     res.type("audio/mpeg");
     const len = upstream.headers.get("content-length");

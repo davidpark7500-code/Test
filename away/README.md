@@ -4,22 +4,29 @@ A shared, always-on iPad that rings for the household's calls while everyone's p
 
 ## What it can and can't do (read this first)
 
-iOS does not let any app take calls or texts sent to someone's existing cell number. Away works around that with a **shared cloud phone number** (Twilio):
+iOS does not let any app take calls or texts sent to someone's existing cell number. Away works around that with a **shared cloud phone number** from a telephony provider (Twilio today; the code isn't tied to it, see [Providers and alternatives](docs/providers.md)):
 
 - **Calls**: each person turns on *conditional call forwarding* on their own cell ("forward if no answer" and "forward if unreachable") to the house number. If their phone isn't answered, the call goes to the house number and rings the iPad. Their phone still rings first, for the carrier's no-answer delay (usually 15-30 seconds).
 - **Texts**: texts sent to a person's cell number **still go only to their phone**. Away can't receive them. Away has its own inbox for texts sent to the house number (milestone 4).
 - **Voicemail**: if nobody answers the iPad, the caller gets the house voicemail, not the person's carrier voicemail.
-- **Who was it for?** Away shows whose phone forwarded the call when the carrier passes that information (Twilio's `ForwardedFrom`). US carriers don't always send it. When it's missing the call shows as "House number". See *Reliable attribution* below.
+- **Who was it for?** Away shows whose phone forwarded the call when the carrier passes that information (e.g. Twilio's `ForwardedFrom`). US carriers don't always send it. When it's missing the call shows as "House number". See *Reliable attribution* below.
 
 ## Repository layout
 
 ```
 away/
-  server/   Node + TypeScript. Issues Twilio access tokens, serves TwiML, receives webhooks, stores call log & voicemail metadata.
-  ios/      SwiftUI iPad app (iOS 17+). Twilio Voice SDK + CallKit + PushKit. Project generated with XcodeGen.
+  server/   Node + TypeScript. Issues voice credentials, answers call webhooks, stores call log & voicemail metadata.
+    src/telephony/       provider adapters (twilio.ts) behind one TelephonyProvider interface
+  ios/      SwiftUI iPad app (iOS 17+). CallKit + PushKit. Project generated with XcodeGen.
+    Away/Services/Voice/ CallManager (provider-neutral) + TwilioVoiceProvider behind a VoiceProvider protocol
+  docs/     providers.md: provider comparison and no-code alternatives
 ```
 
-All Twilio credentials live in `server/.env`. The iPad holds only a device token issued at pairing, which it uses to fetch 12-hour Twilio access tokens from the server.
+All provider credentials live in `server/.env`. The iPad holds only a device token issued at pairing, which it uses to fetch 12-hour voice credentials from the server. The server tells the iPad which provider is active, so switching providers needs no app settings.
+
+## Not locked to Twilio
+
+Twilio is the first provider, not the only one. See [docs/providers.md](docs/providers.md) for the comparison (Telnyx, Plivo, Vonage, SignalWire) and the no-code alternatives worth trying first (Apple's built-in relay, Quo, Google Voice, Ooma). The shared number can be ported between providers.
 
 ## Milestones
 
@@ -40,7 +47,7 @@ All Twilio credentials live in `server/.env`. The iPad holds only a device token
 
 | Thing | Cost | Why |
 |---|---|---|
-| Twilio account (upgraded from trial) | Pay as you go. A US local number is about $1.15/month; inbound calls to the app and voicemail recording/transcription are billed per minute | The house number, calls, voicemail |
+| Twilio account (upgraded from trial), the current provider | Pay as you go. A US local number is about $1.15/month; inbound calls to the app and voicemail recording/transcription are billed per minute | The house number, calls, voicemail |
 | Apple Developer Program | $99/year | **Required.** VoIP push notifications (how the iPad rings when the app is in the background) only work with a paid account |
 | A Mac with Xcode 16+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`) | Free | Building the app |
 | A physical iPad on iPadOS 17+ | n/a | VoIP push and CallKit don't work in the Simulator |
@@ -84,12 +91,12 @@ Tip: claim the free static domain in the ngrok dashboard (`ngrok http --url=your
 
 ```bash
 npm run dev                # starts the server and prints any missing config
-npm run twilio:configure   # points the number's "A call comes in" webhook at PUBLIC_BASE_URL/twilio/voice/inbound
+npm run twilio:configure   # points the number's "A call comes in" webhook at PUBLIC_BASE_URL/webhooks/voice/inbound
 npm run twilio:check       # checks credentials, number, webhook and push credential without spending money
 npm test                   # unit + webhook tests, no Twilio account needed
 ```
 
-To set the webhook by hand: Console → Phone Numbers → your number → Voice configuration → *A call comes in* → Webhook, `https://<your-ngrok>/twilio/voice/inbound`, HTTP POST.
+To set the webhook by hand: Console → Phone Numbers → your number → Voice configuration → *A call comes in* → Webhook, `https://<your-ngrok>/webhooks/voice/inbound`, HTTP POST.
 
 Add household members (the in-app version comes in milestone 5):
 
@@ -136,13 +143,13 @@ Codes vary by plan; check with your carrier if one doesn't confirm. While forwar
 
 ## Reliable attribution
 
-If `ForwardedFrom` turns out to be missing on your carriers, the reliable fix is **one extra Twilio number per member**: each person forwards to their own number, and the server knows whose call it is from which number was dialed. It costs about $1.15/month per number. The server already supports it (`npm run member -- add "Samantha" +1555… --dedicated +1555…`, then point that number's webhook at the same URL). Away won't buy extra numbers without asking.
+If `ForwardedFrom` turns out to be missing on your carriers, the reliable fix is **one extra Twilio number per member**: each person forwards to their own number, and the server knows whose call it is from which number was dialed. It costs about $1-1.15/month per number, depending on provider. The server already supports it (`npm run member -- add "Samantha" +1555… --dedicated +1555…`, then point that number's webhook at the same URL). Away won't buy extra numbers without asking.
 
 ## Privacy
 
 - Calls are never recorded. Only voicemail is recorded, and only after the ring timeout and a spoken notice to the caller.
-- Twilio recording URLs never reach the iPad; it plays voicemail through the server, which fetches it with server-side credentials.
-- Every Twilio webhook is checked against Twilio's signature; unsigned requests get a 403.
+- Provider recording URLs never reach the iPad; it plays voicemail through the server, which fetches it with server-side credentials.
+- Every provider webhook is checked against the provider's signature; unsigned requests get a 403.
 - Pairing codes are single-use, expire after 10 minutes, and are rate limited. Device tokens are stored hashed on the server and in the iPad's Keychain.
 
 ## Hosting

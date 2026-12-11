@@ -26,7 +26,7 @@ struct DashboardView: View {
                         Text(PhoneFormat.display(number) ?? number).font(Theme.title).foregroundStyle(Theme.textPrimary)
                     }
                 }
-                RegistrationBadge(state: calls.registration) { calls.registerWithTwilio() }
+                RegistrationBadge(state: calls.registration) { calls.registerForCalls() }
                 if let error = model.lastError {
                     Text(error).font(Theme.caption).foregroundStyle(Theme.warning)
                 }

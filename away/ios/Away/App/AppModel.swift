@@ -21,13 +21,13 @@ final class AppModel: ObservableObject {
             serverURL = url
         }
         isPaired = serverURL != nil && Keychain.get(Self.deviceTokenKey) != nil
-        callManager.tokenProvider = { [weak self] in
+        callManager.credentialsProvider = { [weak self] in
             guard let self else { throw APIError.notPaired }
-            return try await self.api().voiceToken().token
+            return try await self.api().voiceCredentials()
         }
         callManager.onCallEnded = { [weak self] in
             Task { @MainActor in
-                // Give the server a moment to receive Twilio's final status callback.
+                // Give the server a moment to receive the provider's final status callback.
                 try? await Task.sleep(for: .seconds(2))
                 await self?.refresh()
             }

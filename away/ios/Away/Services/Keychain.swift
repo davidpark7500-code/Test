@@ -1,8 +1,8 @@
 import Foundation
 import Security
 
-/// Stores the device token issued at pairing. Not a Twilio credential: it only lets this iPad
-/// ask our own server for short-lived Twilio access tokens, and can be revoked server-side.
+/// Stores the device token issued at pairing. Not a phone-provider credential: it only lets this iPad
+/// ask our own server for short-lived voice credentials, and can be revoked server-side.
 enum Keychain {
     private static let service = "away.device"
 

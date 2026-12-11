@@ -11,6 +11,7 @@ struct Member: Codable, Identifiable, Hashable {
 
 struct Household: Codable {
     let householdName: String
+    let provider: String
     let sharedNumber: String?
     let ringTimeoutSeconds: Int
     let members: [Member]
@@ -39,10 +40,17 @@ struct CallLogEntry: Codable, Identifiable, Hashable {
 }
 
 struct PairResponse: Codable { let deviceId: String; let deviceToken: String }
-struct VoiceTokenResponse: Codable { let token: String; let identity: String; let expiresInSeconds: Int }
+/// Short-lived credentials for the active provider's voice SDK, from POST /api/token.
+struct VoiceCredentials: Codable, Equatable {
+    let provider: String
+    let token: String
+    let identity: String
+    let expiresInSeconds: Int
+}
 struct CallsResponse: Codable { let calls: [CallLogEntry] }
 
-/// What the iPad knows about a ringing call. Built from Twilio custom parameters set by the server.
+/// What the iPad knows about a ringing call. Built from the custom parameters the server attaches
+/// to the call invite (same keys for every provider).
 struct IncomingCallInfo: Identifiable, Equatable {
     let id: UUID
     let callSid: String
