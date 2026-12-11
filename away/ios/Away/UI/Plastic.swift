@@ -4,7 +4,7 @@ import SwiftUI
 /// Each part ships as two gray layers: `shade` (multiplied by the color) and `gloss`
 /// (white highlights on top). See design-tools/recolor.py.
 struct PlasticImage: View {
-    enum Part: String { case plate, key, handset }
+    enum Part: String { case plate, key, handset, handsetBack = "handsetback" }
     let part: Part
     let color: Plastic
     let sheen: Sheen
@@ -63,23 +63,28 @@ struct PlasticKeyStyle: ButtonStyle {
     }
 }
 
-/// The handset in its cradle. Tapping it is the same as "pick up".
+/// The handset. Hung up (idle or ringing) it rests in the cradle facing the wall, so you
+/// see its smooth back, like a real wall phone. Off hook (dialing or on a call) it turns
+/// to face you and lifts out of the cradle. Tapping it picks up or hangs up.
 struct HandsetView: View {
     let finish: Finish
-    var lifted = false
+    var offHook = false
 
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 52)
                 .fill(.black.opacity(0.16))
                 .shadow(color: .black.opacity(0.4), radius: 5, y: 4)
-            PlasticImage(part: .handset, color: finish.keys, sheen: finish.sheen)
+            PlasticImage(part: offHook ? .handset : .handsetBack, color: finish.keys, sheen: finish.sheen)
                 .padding(.vertical, 8)
-                .shadow(color: .black.opacity(0.35), radius: 10, y: 8)
-                .rotationEffect(.degrees(lifted ? -8 : 0), anchor: .top)
-                .offset(x: lifted ? -18 : 0)
+                .shadow(color: .black.opacity(offHook ? 0.45 : 0.35), radius: offHook ? 18 : 10, y: offHook ? 18 : 8)
+                .rotationEffect(.degrees(offHook ? -9 : 0), anchor: .top)
+                .offset(x: offHook ? -26 : 0, y: offHook ? 8 : 0)
+                .animation(.spring(response: 0.35, dampingFraction: 0.8), value: offHook)
         }
         .frame(width: 112)
+        .accessibilityElement()
+        .accessibilityLabel(offHook ? "Handset, off the hook. Tap to hang up." : "Handset, hung up. Tap to pick up.")
     }
 }
 

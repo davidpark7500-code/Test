@@ -15,7 +15,7 @@ PALETTE = {  # diffuse color of each plastic at mid-tone
     "black": "#2B2927", "white": "#F2F0EA", "almond": "#E2D3B4", "red": "#B3222A",
     "teal": "#5EA69E", "cream": "#EFE5CF", "walnut": "#6E4B2F",
 }
-SIZES = {"plate": 1600, "key": 480, "handset": 420}  # output width in px
+SIZES = {"plate": 1600, "key": 480, "handset": 420, "handsetback": 420}  # output width in px
 
 def hexrgb(h): return np.array([int(h[i:i+2], 16) for i in (1, 3, 5)], float) / 255
 
@@ -58,8 +58,8 @@ def layers(src, out):
     colorMultiply) and a white `gloss` layer drawn on top. color*shade, then white at
     `gloss` alpha, equals tint() above for any color, so the app needs no per-color art."""
     import json
-    scale = {"plate": 2, "key": 3, "handset": 3}
-    widths = {"plate": 1600, "key": 312, "handset": 420}
+    scale = {"plate": 2, "key": 3, "handset": 3, "handsetback": 3}
+    widths = {"plate": 1600, "key": 312, "handset": 420, "handsetback": 420}
     for part in scale:
         for sheen in ("gloss", "satin"):
             lum, alpha = cutout(os.path.join(src, f"{part}-{sheen}.png"))

@@ -42,10 +42,20 @@ function ipad(o){
     <div class="slot" style="left:940px;top:706px;width:196px;height:56px;color:${bl}"><span style="opacity:.6">Loud</span><span style="opacity:.6">Quiet</span></div>
     ${key(q?1036:944,708,96,52,`<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:20px;font-weight:600">${q?'Quiet':'Loud'}</div>`)}`;
   const hs=(lift)=>`<div class="cradle" style="left:1034px;top:52px;width:112px;height:460px"></div>
-    <img class="handset" src="parts/handset-${sh}-${keyc}.png" style="left:1028px;top:${lift?40:66}px;width:124px;height:auto;${lift?'transform:rotate(-8deg) translate(-18px,0);':''}">`;
+    <img class="handset" src="parts/${lift?'handset':'handsetback'}-${sh}-${keyc}.png" style="left:1028px;top:${lift?40:66}px;width:124px;height:auto;${lift?'transform:rotate(-9deg) translate(-26px,8px);filter:drop-shadow(0 18px 18px rgba(0,0,0,.45));':''}">`;
   const card=`<div class="card" style="left:820px;top:584px;width:316px;height:82px"><div class="k">House line</div><div class="num">(415) 555-0142</div></div>`;
   let inner='';
-  if(o.screen==='call'){
+  if(o.screen==='oncall'){
+    inner=`<div class="well" style="left:44px;top:44px;width:980px;height:448px"></div>
+    <div class="glass" style="left:52px;top:52px;width:964px;height:432px;padding:40px 48px">
+     <div class="t43" style="color:#8FD19E;display:flex;align-items:center;gap:18px"><span class="lamp" style="background:radial-gradient(circle at 38% 32%,#E8FFEC,#5CC277 45%,#2C7A42);box-shadow:0 0 14px 4px rgba(92,194,119,.5)"></span>On a call for Samantha</div>
+     <div class="disp" style="font-size:140px;font-weight:500;line-height:1;margin-top:24px">Mom</div>
+     <div class="disp" style="font-size:57px;color:#BDB6AA;margin-top:24px">2:14</div></div>
+    ${key(52,508,300,154,`<span class="t24 soft">Microphone</span><span class="t43">Mute</span>`)}
+    ${key(376,508,300,154,`<span class="t24 soft">On</span><span class="t43">Speaker</span>`)}
+    ${key(700,508,316,154,`<span class="t24 soft">Or put the handset back</span><span class="t43">Hang up</span>`,o.answer||'cream')}
+    ${lines('Samantha')}${ringer(false)}${hs(true)}`;
+  } else if(o.screen==='call'){
     inner=`<div class="well" style="left:44px;top:44px;width:980px;height:448px"></div>
     <div class="glass" style="left:52px;top:52px;width:964px;height:432px;padding:40px 48px">
      <div class="t43" style="color:#F4AC3E;display:flex;align-items:center;gap:18px"><span class="lamp amber"></span>For Samantha</div>
@@ -80,6 +90,8 @@ const all=[];
 for(const c of ['almond','white','black','red','teal']) for(const sh of ['gloss','satin']) for(const t of ['solid','two']){
   all.push({id:`home-${c}-${sh}-${t}`,body:c,keys:t==='two'?TWO[c]:c,sheen:sh});
 }
+all.push({id:'oncall-red-gloss-two',screen:'oncall',body:'red',keys:'cream',sheen:'gloss',answer:'cream'});
+all.push({id:'oncall-teal-satin-two',screen:'oncall',body:'teal',keys:'cream',sheen:'satin',answer:'cream'});
 all.push({id:'call-red-gloss-two',screen:'call',body:'red',keys:'cream',sheen:'gloss',answer:'cream'});
 all.push({id:'call-teal-satin-two',screen:'call',body:'teal',keys:'cream',sheen:'satin',answer:'cream'});
 all.push({id:'call-black-gloss-solid',screen:'call',body:'black',sheen:'gloss',answer:'almond'});
