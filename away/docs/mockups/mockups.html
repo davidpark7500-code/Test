@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Away mockups</title>
+<style>
+:root{--bg:#000;--surface:#1c1c1c;--side:#0f0f0f;--t1:#fff;--t2:#b8b8b8;--green:#33c759;--red:#f23b36;--amber:#ffc233}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#333;font-family:"Inter",system-ui,sans-serif;color:var(--t1);padding:20px;display:flex;flex-direction:column;gap:20px;align-items:center}
+.ipad{width:1194px;height:834px;background:var(--bg);position:relative;overflow:hidden;display:flex}
+.side{width:132px;background:var(--side);display:flex;flex-direction:column;align-items:center;padding:24px 0;gap:10px;border-right:1px solid var(--surface)}
+.tab{width:112px;height:96px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--t2);font-weight:600;font-size:17px;position:relative}
+.tab.sel{background:var(--surface);color:var(--green)}
+.tab svg{width:32px;height:32px}
+.badge{position:absolute;top:10px;right:22px;background:var(--red);color:#fff;font-size:16px;font-weight:700;border-radius:20px;padding:1px 7px}
+.spacer{flex:1}
+.main{flex:1;padding:48px;display:flex;flex-direction:column;gap:32px;min-width:0}
+.clock{font-size:150px;font-weight:600;letter-spacing:-4px;line-height:1}
+.date{font-size:40px;font-weight:700;color:var(--t2)}
+.h{font-size:30px;font-weight:600}
+.cap{font-size:20px;font-weight:500;color:var(--t2)}
+.body{font-size:24px;color:var(--t2)}
+.title{font-size:40px;font-weight:700}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:40px;background:var(--surface);font-size:30px;font-weight:600}
+.reg{display:flex;align-items:center;gap:12px;padding:12px 20px;border-radius:18px;background:var(--surface)}
+.dot{width:18px;height:18px;border-radius:50%;background:var(--green)}
+.av{border-radius:50%;background:#2a2a2a;display:flex;align-items:center;justify-content:center;font-weight:700;position:relative}
+.tiles{display:flex;gap:24px}
+.tile{flex:1;background:var(--surface);border-radius:26px;padding:26px;display:flex;flex-direction:column;gap:10px}
+.tile .n{font-size:64px;font-weight:700}
+.tile svg{width:34px;height:34px}
+.row{display:flex;align-items:center}
+.btnc{border-radius:50%;display:flex;align-items:center;justify-content:center}
+.btnc svg{color:#fff}
+.bubble{padding:12px 18px;border-radius:22px;font-size:24px;max-width:520px}
+.code{font-family:"DejaVu Sans Mono",monospace;font-size:40px;font-weight:700}
+.step{display:flex;align-items:center;gap:20px;padding:18px;border-radius:18px;background:var(--surface)}
+.num{width:48px;height:48px;border-radius:50%;background:var(--green);color:#000;font-size:30px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none}
+.big{display:inline-flex;align-items:center;gap:12px;padding:0 28px;min-height:72px;border-radius:18px;background:var(--green);color:#000;font-size:30px;font-weight:600}
+.key{width:118px;height:118px;border-radius:50%;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.key b{font-size:46px;font-weight:500}.key i{font-style:normal;font-size:14px;font-weight:600;color:var(--t2);height:16px}
+.label{position:absolute;top:-1px;left:50%;transform:translateX(-50%);background:#ff2d95;color:#fff;font:600 13px Inter;padding:3px 10px;border-radius:0 0 8px 8px;z-index:9}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="phone" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></symbol>
+ <symbol id="down" viewBox="0 0 24 24"><path fill="currentColor" d="M12 9c-1.6 0-3.1.3-4.6.7v3.1c0 .4-.2.7-.6.9-1 .5-1.9 1.1-2.7 1.8-.2.2-.4.3-.7.3s-.5-.1-.7-.3L.3 13.1A1 1 0 0 1 0 12.4c0-.3.1-.5.3-.7A17 17 0 0 1 12 7c4.5 0 8.6 1.8 11.7 4.7.2.2.3.4.3.7s-.1.5-.3.7l-2.5 2.5c-.2.2-.4.3-.7.3s-.5-.1-.7-.3c-.8-.7-1.7-1.3-2.7-1.8-.3-.2-.6-.5-.6-.9V9.7C15.1 9.3 13.6 9 12 9z"/></symbol>
+ <symbol id="house" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></symbol>
+ <symbol id="msg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 2.3 1.2 4.4 3.2 5.9-.2 1.6-1 3-2.2 4.1 2.3 0 4.3-.9 5.7-2.1 1 .3 2.1.4 3.3.4 5.5 0 10-3.6 10-8.2S17.5 3 12 3z"/></symbol>
+ <symbol id="tape" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" d="M6 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm12 0a4 4 0 1 1 0-8 4 4 0 0 1 0 8zM6 16h12"/></symbol>
+ <symbol id="grid" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="5" r="2.3"/><circle cx="12" cy="5" r="2.3"/><circle cx="19" cy="5" r="2.3"/><circle cx="5" cy="12" r="2.3"/><circle cx="12" cy="12" r="2.3"/><circle cx="19" cy="12" r="2.3"/><circle cx="5" cy="19" r="2.3"/><circle cx="12" cy="19" r="2.3"/><circle cx="19" cy="19" r="2.3"/></g></symbol>
+ <symbol id="gear" viewBox="0 0 24 24"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.7c-.6.3-1.2.6-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></symbol>
+ <symbol id="bell" viewBox="0 0 24 24"><path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.5-2.5h-5A2.5 2.5 0 0 0 12 22zm7-5v-6a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v6l-2 2v.5h18V19z"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4v16l13-8z"/></symbol>
+ <symbol id="mic" viewBox="0 0 24 24"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v7a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1a7 7 0 0 0 6-6.9z"/></symbol>
+ <symbol id="spk" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></symbol>
+ <symbol id="up" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M12 20V5m-7 7 7-7 7 7"/></symbol>
+ <symbol id="photo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 6h14v12H3zM7 3h14v12M3 15l4-4 4 4 2-2 4 4"/></symbol>
+ <symbol id="del" viewBox="0 0 24 24"><path fill="currentColor" d="M22 4H8l-7 8 7 8h14zM18 14.6 16.6 16 14 13.4 11.4 16 10 14.6 12.6 12 10 9.4 11.4 8 14 10.6 16.6 8 18 9.4 15.4 12z"/></symbol>
+</svg>
+
+<template id="sidebar"></template>
+<script>
+function side(sel, b={}){const t=[["home","Home","house"],["calls","Calls","phone"],["messages","Texts","msg"],["voicemail","Voicemail","tape"],["keypad","Keypad","grid"]];
+let h='<div class="side">';for(const[k,l,i]of t)h+=`<div class="tab ${k==sel?'sel':''}"><svg><use href="#${i}"/></svg>${l}${b[k]?`<span class="badge">${b[k]}</span>`:''}</div>`;
+return h+`<div class="spacer"></div><div class="tab ${sel=='settings'?'sel':''}"><svg><use href="#gear"/></svg>Settings</div></div>`}
+const B={calls:2,messages:3,voicemail:1};
+function av(n,s,c='#2a2a2a',dim=false){return `<div class="av" style="width:${s}px;height:${s}px;font-size:${s*.45}px;background:${c};opacity:${dim?.35:1}">${n[0]}</div>`}
+</script>
+
+<!-- 1 HOME -->
+<div class="ipad" id="home"><script>document.write(side('home',B))</script>
+<div class="main">
+ <div class="row" style="align-items:flex-start;justify-content:space-between">
+  <div><div class="clock">7:42</div><div class="date">Thursday, December 11</div></div>
+  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:16px">
+   <div class="pill"><svg width="28" height="28"><use href="#bell"/></svg>Ringing on</div>
+   <div class="reg"><div class="dot"></div><div class="h">Ready for calls</div></div>
+   <div class="cap" style="font-size:30px;font-weight:600">House number&nbsp; (555) 000-1111</div>
+  </div>
+ </div>
+ <div><div class="h" style="color:var(--t2);margin-bottom:14px">Who's home</div>
+  <div class="row" style="gap:28px">
+   <script>
+   for(const[n,c,h]of[["Samantha","#5b4a8a",1],["David","#2d6a8f",1],["Mia","#8a5a2d",0],["Leo","#3d7a4a",1]]){
+    document.write(`<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="position:relative">${av(n,104,c,!h)}<div style="position:absolute;right:0;bottom:0;width:26px;height:26px;border-radius:50%;background:${h?'var(--green)':'#666'};border:4px solid #000"></div></div><div class="h" style="color:${h?'#fff':'var(--t2)'}">${n}</div><div class="cap">${h?'Home':'Away'}</div></div>`)}
+   </script>
+  </div></div>
+ <div class="tiles">
+  <div class="tile"><svg style="color:var(--red)"><use href="#phone"/></svg><div class="n" style="color:var(--red)">2</div><div class="h" style="color:var(--t2)">Missed calls</div></div>
+  <div class="tile"><svg style="color:var(--green)"><use href="#msg"/></svg><div class="n" style="color:var(--green)">3</div><div class="h" style="color:var(--t2)">Unread texts</div></div>
+  <div class="tile"><svg style="color:var(--amber)"><use href="#tape"/></svg><div class="n" style="color:var(--amber)">1</div><div class="h" style="color:var(--t2)">New voicemail</div></div>
+ </div>
+</div></div>
+
+<!-- 2 INCOMING -->
+<div class="ipad" id="incoming" style="flex-direction:column;align-items:center">
+ <div class="spacer"></div>
+ <div class="title" style="color:var(--green);background:rgba(51,199,89,.15);padding:12px 36px;border-radius:50px">For Samantha</div>
+ <div style="font-size:96px;font-weight:700;margin-top:28px">Mom</div>
+ <div class="h" style="color:var(--t2);margin-top:8px">Incoming call</div>
+ <div class="spacer"></div>
+ <div class="row" style="gap:220px;margin-bottom:70px">
+  <div style="display:flex;flex-direction:column;align-items:center;gap:14px"><div class="btnc" style="width:170px;height:170px;background:var(--red)"><svg width="65" height="65"><use href="#down"/></svg></div><div class="h">Decline</div></div>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:14px"><div class="btnc" style="width:170px;height:170px;background:var(--green)"><svg width="65" height="65"><use href="#phone"/></svg></div><div class="h">Answer</div></div>
+ </div>
+</div>
+
+<!-- 3 TEXTS -->
+<div class="ipad" id="texts"><script>document.write(side('messages',B))</script>
+ <div style="width:380px;border-right:1px solid var(--surface);display:flex;flex-direction:column">
+  <div style="padding:20px 20px 10px" class="title">Texts</div>
+  <div style="padding:16px;background:var(--surface);font-size:17px;font-weight:500;color:var(--t2)">Only texts sent to the house number show up here. Texts to your own cell number stay on your phone.</div>
+  <script>
+  for(const[n,p,t,u,s]of[["Grandma","Can someone call me back about Sunday?","2 min ago",1,1],["Coach Rivera","Practice moved to 5:30 tomorrow","1 hr ago",1,0],["(555) 214-9087","Photo","3 hr ago",1,0],["Dr. Patel's office","You: Thanks, see you then","Yesterday",0,0]])
+   document.write(`<div style="display:flex;gap:14px;align-items:center;padding:14px 20px;${s?'background:#2c2c2e':''}"><div style="width:14px;height:14px;border-radius:50%;background:${u?'var(--green)':'transparent'};flex:none"></div><div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between"><span style="font-size:24px;font-weight:600">${n}</span><span style="font-size:16px;color:var(--t2)">${t}</span></div><div style="font-size:19px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p}</div></div></div>`)
+  </script>
+ </div>
+ <div style="flex:1;display:flex;flex-direction:column">
+  <div class="row" style="padding:24px;justify-content:space-between"><div class="title">Grandma</div><div class="big" style="min-height:56px;font-size:26px"><svg width="24" height="24"><use href="#phone"/></svg>Call</div></div>
+  <div style="flex:1;padding:0 24px;display:flex;flex-direction:column;gap:10px;justify-content:flex-end">
+   <div><div class="bubble" style="background:var(--surface);display:inline-block">Is everyone still coming Sunday?</div><div style="font-size:15px;color:var(--t2);margin-top:4px">6:58 PM</div></div>
+   <div style="align-self:flex-end;text-align:right"><div class="bubble" style="background:var(--green);color:#000;display:inline-block">Yes! We'll bring dessert 🍰</div><div style="font-size:15px;color:var(--t2);margin-top:4px">7:03 PM · Delivered</div></div>
+   <div><div class="bubble" style="background:var(--surface);display:inline-block">Can someone call me back about Sunday?</div><div style="font-size:15px;color:var(--t2);margin-top:4px">7:40 PM</div></div>
+  </div>
+  <div class="row" style="padding:24px;gap:14px">
+   <svg width="30" height="30" style="color:var(--t2);margin:0 15px"><use href="#photo"/></svg>
+   <div style="flex:1;background:var(--surface);border-radius:18px;padding:14px;font-size:24px;color:#666">Text message</div>
+   <div class="btnc" style="width:60px;height:60px;background:var(--green)"><svg width="28" height="28" style="color:#000"><use href="#up"/></svg></div>
+  </div>
+ </div>
+</div>
+
+<!-- 4 FORWARDING SETUP -->
+<div class="ipad" id="forwarding">
+ <div style="width:300px;background:var(--side);padding:36px;display:flex;flex-direction:column;gap:18px">
+  <div class="h" style="margin-bottom:12px">Set up Away</div>
+  <script>["Welcome","Household","House number","People","Forwarding","Texts","Done"].forEach((s,i)=>document.write(`<div style="font-size:24px;display:flex;gap:14px;align-items:center;color:${i==4?'#fff':'var(--t2)'}"><span style="color:${i<=4?'var(--green)':'var(--t2)'}">${i<4?'✔':(i==4?'◉':'○')}</span>${s}</div>`))</script>
+ </div>
+ <div style="flex:1;padding:32px 40px;display:flex;flex-direction:column;gap:22px;overflow:hidden">
+  <div class="row" style="background:var(--surface);border-radius:10px;padding:3px">
+   <script>["David","Samantha","Mia","Leo"].forEach((n,i)=>document.write(`<div style="flex:1;text-align:center;padding:8px;border-radius:8px;font-size:18px;font-weight:600;${i==0?'background:#636366':''}">${n}</div>`))</script>
+  </div>
+  <div class="row" style="gap:18px"><script>document.write(av("David",72,"#2d6a8f"))</script><div><div class="title">Forward David's calls</div><div class="cap">AT&amp;T · (555) 222-0000</div></div></div>
+  <div class="body">On David's phone, open the Phone app keypad, dial each code below and press Call. Wait for the confirmation before the next one.</div>
+  <div class="body" style="color:#fff">Ring David's phone for <span style="color:#0a84ff">15 seconds ⌄</span> before the iPad</div>
+  <div class="h">Turn on</div>
+  <div class="step"><div class="num">1</div><div><div class="cap">If you don't answer</div><div class="code">**61*15550001111**15#</div></div></div>
+  <div class="step"><div class="num">2</div><div><div class="cap">If your phone is off or has no signal</div><div class="code">**62*15550001111#</div></div></div>
+  <div class="step"><div class="num">3</div><div><div class="cap">If you're on another call</div><div class="code">**67*15550001111#</div></div></div>
+  <div class="cap" style="color:var(--amber)">⚠ AT&amp;T doesn't publish these codes officially. They're the standard ones for its network and usually work; the test below confirms it.</div>
+ </div>
+</div>
+
+<!-- 5 KEYPAD -->
+<div class="ipad" id="keypad"><script>document.write(side('keypad',B))</script>
+ <div class="main" style="flex-direction:row;gap:48px;padding:30px 40px">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:16px">
+   <div style="font-size:52px;font-weight:600;height:64px">(555) 214-90</div>
+   <div style="display:grid;grid-template-columns:repeat(3,118px);gap:16px 26px">
+    <script>[["1",""],["2","ABC"],["3","DEF"],["4","GHI"],["5","JKL"],["6","MNO"],["7","PQRS"],["8","TUV"],["9","WXYZ"],["*",""],["0","+"],["#",""]].forEach(([d,l])=>document.write(`<div class="key"><b>${d}</b><i>${l}</i></div>`))</script>
+    <div></div><div class="key" style="background:var(--green)"><svg width="46" height="46"><use href="#phone"/></svg></div><div class="key" style="background:none"><svg width="40" height="40" style="color:var(--t2)"><use href="#del"/></svg></div>
+   </div>
+   <div class="cap">Calls go out from the house number (555) 000-1111.</div>
+  </div>
+  <div style="width:360px;display:flex;flex-direction:column;gap:12px">
+   <div class="h" style="color:var(--t2)">Favorites</div>
+   <script>[["Grandma","(555) 301-4455"],["Mom","(555) 777-1234"],["Dr. Patel","(555) 410-2200"],["Leo's school","(555) 820-1000"]].forEach(([n,p])=>document.write(`<div class="row" style="padding:18px;border-radius:18px;background:var(--surface);justify-content:space-between"><div><div class="h">${n}</div><div class="cap">${p}</div></div><svg width="30" height="30" style="color:var(--green)"><use href="#phone"/></svg></div>`))</script>
+  </div>
+ </div>
+</div>
+
+<!-- 6 VOICEMAIL -->
+<div class="ipad" id="voicemail"><script>document.write(side('voicemail',B))</script>
+ <div class="main" style="padding:40px;gap:16px">
+  <div class="title">Voicemail</div>
+  <script>[["Dr. Patel's office","For Samantha · 12 min ago · 0:34","“Hi Samantha, this is Dr. Patel's office confirming your appointment Friday at 10. Call us back if you need to reschedule.”",1],["(555) 214-9087","House number · 2 hr ago · 0:12","“Hey, it's Chris from next door, your package ended up on our porch.”",0],["Coach Rivera","For Leo · Yesterday · 0:21","“Practice is moved to 5:30 tomorrow because of the field.”",0]].forEach(([n,s,t,nw])=>document.write(`<div style="background:var(--surface);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:12px"><div class="row" style="gap:18px"><div style="width:14px;height:14px;border-radius:50%;background:${nw?'var(--amber)':'transparent'}"></div><div style="flex:1"><div class="h">${n}</div><div class="cap">${s}</div></div><div class="btnc" style="width:72px;height:72px;background:var(--green)"><svg width="28" height="28" style="color:#000"><use href="#play"/></svg></div><div class="btnc" style="width:72px;height:72px;background:#333"><svg width="26" height="26"><use href="#phone"/></svg></div></div><div style="font-size:24px;padding-left:32px">${t}</div></div>`))</script>
+ </div>
+</div>
+</body></html>
