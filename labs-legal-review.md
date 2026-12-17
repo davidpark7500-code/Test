@@ -86,14 +86,17 @@ Extra questions for the attorney:
 
 ## 8. At-home bloodwork through Valdura (Harbor+ perk)
 
-Facts as of December 2026, from valdura.health:
-- Valdura Longevity Panel: $229 retail, or $154 with a Valdura membership ($79/month). Not included in any membership.
-- 23 results: ApoB, Lp(a), lipid panel, A1c, albumin, ALP, ALT, GGT, creatinine, uric acid, ferritin, vitamin D, B12, hs-CRP, TSH, free T3, total testosterone, SHBG, DHEA-S, plus calculated free T, TG/HDL, LDL and eGFR.
-- Valdura Health LLC says it is not a HIPAA covered entity, does not practice medicine, and refers clinical questions to the member's own clinician. Results go to the member's Valdura account.
+Facts as of December 2026, from valdura.health and avellumhealth.com:
+- Valdura is owned by Avellum Health Group, which also owns Avellum Health (a telehealth peptide shop) and Precision Pharma.
+- Two at-home panels, same kit, sold through Avellum with a partner discount:
+  - Longevity Panel: $154 (reg. $229). ApoB, Lp(a), lipids, A1c, liver, kidney, ferritin, vitamin D, B12, hs-CRP, TSH, free T3, total testosterone, SHBG, DHEA-S.
+  - Hormone + Longevity Panel: $189 (reg. $329). Adds estradiol, FSH, LH, prolactin, free T4, cystatin C, hematocrit, hemoglobin, and PSA (men) or progesterone (women). Drops Lp(a), ALT and B12.
+- Not available in New York, New Jersey, Rhode Island or Connecticut. HSA/FSA eligible.
+- Valdura Health LLC says it is not a HIPAA covered entity and does not practice medicine. Results go to the member's Valdura account.
 
 Points for Tyler and the attorney:
-1. **It is not TRT monitoring.** It has no CBC or hematocrit, no PSA and no estradiol, so it cannot replace the Quest labs in the TRT program. The app says so on the perk tile.
-2. **Results stay with Valdura, not Harbor.** That keeps lab data off Harbor's systems, which helps with HIPAA and BAAs. But if a patient texts results to Tyler and he acts on them, they become part of his care and he is responsible for reviewing them, including abnormal values.
-3. **Another material connection.** If Tyler or the distributor earns anything from Valdura sales, the disclosure must say so. The app disclosure now names Valdura as a separate company.
-4. **Price.** The Harbor+ member price is not confirmed. Do not advertise "included" or a discount amount until Valdura or Amway confirms it in writing.
-5. **State limits.** Some states restrict direct-to-consumer lab testing (for example New York). Confirm Valdura ships to Kansas and Missouri patients (likely, unverified).
+1. **Avellum competes with Harbor.** Avellum's shop sells compounded semaglutide ($244/mo) and tirzepatide ($274/mo) through OpenLoop Health clinicians, and promotes "$10 off your first prescription month" after a panel. Sending Harbor patients there exposes them to a competing GLP-1 offer. The app links only to the panel product page, but the site menu is one tap away. Ask for a Valdura-only order link.
+2. **The Hormone + Longevity Panel covers the main TRT safety markers** (hematocrit, PSA, estradiol). Whether it can replace Quest for TRT monitoring is Tyler's clinical call: CLIA lab, at-home capillary samples and results outside his chart. Until he decides, the app tells TRT and GLP-1 patients to ask him first.
+3. **Results stay with Valdura, not Harbor.** That keeps lab data off Harbor's systems. But if a patient texts results to Tyler and he acts on them, he is responsible for reviewing them, including abnormal values.
+4. **Another material connection.** If Tyler or the distributor earns anything from panel sales, the disclosure must say so. The app disclosure names Valdura and Avellum as separate companies.
+5. **Price.** The $154/$189 prices need the partner discount connected to the buyer's Avellum account. Confirm in writing that Harbor+ members get them.
