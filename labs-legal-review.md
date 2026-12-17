@@ -50,6 +50,22 @@ Choose one before launch: (a) a review workflow where Tyler is notified and sign
 - Google Play requires a health apps declaration and a privacy policy that matches.
 - Neither store allows health data to be used for advertising. [Certain]
 
+## 7. Harbor+ through Amway, with a commission to Tyler
+
+Plan as of Dec 2026: patients join Harbor+ ($20/month) as an Amway membership, separate from the app, and Tyler earns a commission on memberships and products.
+
+- **Disclosure.** When someone recommends products they're paid for, the FTC Endorsement Guides require the payment to be disclosed clearly. [Certain] The app shows this disclosure on every Harbor+ offer (`VIP.disclosure` in `src/config.js`). The attorney should approve the wording.
+- **Ethics guidance.** The AMA's guidance on selling health products in a medical office says: disclose the financial interest, only offer products that serve the patient's needs, don't make purchases a condition of care, and tell patients they can buy elsewhere. [Likely] It's written for physicians; a nursing board would likely apply the same standard. The app already says Harbor+ is "never required for treatment."
+- **State law.** Kansas and Missouri nursing rules on exploiting patients for financial gain, and state fee-splitting or kickback laws, may apply even without Medicare or Medicaid. [Guessing on the specifics]
+- **Patient data.** Patient information must not go to Amway or a distributor to sell memberships unless the patient gives written permission. If HIPAA applies, that's marketing and may count as a sale of PHI, which has stricter rules. [Certain, if HIPAA applies] The app sends a join request only as a text the patient chooses to send to Tyler.
+- **AI stays neutral.** Ask AI and the goal plan are told never to recommend brands, products or the membership, and the safety check blocks replies that do (`supabase/functions/api/guardrails.js`).
+- **Amway's rules.** Get Amway's compliance approval for the app, the product language, and how its name is used. [Likely]
+
+Extra questions for the attorney:
+7. Can Tyler take a commission on products he recommends to his own patients in Kansas and Missouri, and what disclosure does that require?
+8. Does an Amway membership sold through a clinic's app raise fee-splitting or anti-kickback concerns without federal payors?
+9. Is the disclosure wording in the app enough?
+
 ## Options
 
 | | What it is | Cost | Risk |
