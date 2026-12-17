@@ -82,3 +82,18 @@ Extra questions for the attorney:
 4. How long must uploaded labs be kept if they inform care (Kansas and Missouri record-retention rules)? [Guessing on the specific periods]
 5. Washington and other state health-data consent requirements for out-of-state weight loss patients.
 6. Final privacy policy, terms and Notice of Privacy Practices for the app (the current pages are placeholders).
+
+
+## 8. At-home bloodwork through Valdura (Harbor+ perk)
+
+Facts as of December 2026, from valdura.health:
+- Valdura Longevity Panel: $229 retail, or $154 with a Valdura membership ($79/month). Not included in any membership.
+- 23 results: ApoB, Lp(a), lipid panel, A1c, albumin, ALP, ALT, GGT, creatinine, uric acid, ferritin, vitamin D, B12, hs-CRP, TSH, free T3, total testosterone, SHBG, DHEA-S, plus calculated free T, TG/HDL, LDL and eGFR.
+- Valdura Health LLC says it is not a HIPAA covered entity, does not practice medicine, and refers clinical questions to the member's own clinician. Results go to the member's Valdura account.
+
+Points for Tyler and the attorney:
+1. **It is not TRT monitoring.** It has no CBC or hematocrit, no PSA and no estradiol, so it cannot replace the Quest labs in the TRT program. The app says so on the perk tile.
+2. **Results stay with Valdura, not Harbor.** That keeps lab data off Harbor's systems, which helps with HIPAA and BAAs. But if a patient texts results to Tyler and he acts on them, they become part of his care and he is responsible for reviewing them, including abnormal values.
+3. **Another material connection.** If Tyler or the distributor earns anything from Valdura sales, the disclosure must say so. The app disclosure now names Valdura as a separate company.
+4. **Price.** The Harbor+ member price is not confirmed. Do not advertise "included" or a discount amount until Valdura or Amway confirms it in writing.
+5. **State limits.** Some states restrict direct-to-consumer lab testing (for example New York). Confirm Valdura ships to Kansas and Missouri patients (likely, unverified).
