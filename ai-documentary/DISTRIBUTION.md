@@ -1,6 +1,6 @@
 # Release plan: The Year It Acted
 
-**The biggest obstacle is the news footage, not the marketing.** Clips from 14 networks make up about 7 minutes of a 23-minute film, and none are licensed. Settle that before spending effort on promotion.
+**The biggest obstacle is the news footage, not the marketing.** Clips from 14 networks make up about 3 minutes of an 11-minute film, and none are licensed. Settle that before spending effort on promotion.
 
 Confidence: [Certain] = checked, [Likely] = strong inference, [Guessing] = judgment.
 
@@ -20,7 +20,7 @@ What YouTube's help pages say (read as search extracts, some of them old, so ope
 - A **removal request** takes the video down and brings a strike. Three strikes can end the channel.
 - If you dispute a claim, the claimant has 30 days to respond and can file a removal request at any point.
 
-Commentary and news reporting can count as fair use in the US, but only a court decides it, and crediting the network does not protect you. The 14 clips that play with their own sound are the most exposed. [Likely]
+Commentary and news reporting can count as fair use in the US, but only a court decides it, and crediting the network does not protect you. The 9 clips that play with their own sound are the most exposed. [Likely]
 
 **Do this:**
 1. Upload it as **Private** and wait for YouTube's copyright check to finish.
@@ -33,7 +33,7 @@ If you want ad income, sponsors, a festival or a broadcaster, use the version wi
 ## 3. Where to put it
 | Place | Job | Notes |
 |---|---|---|
-| **YouTube, full film** | Home base. Every other link points here | Long videos need a phone-verified account [Likely] |
+| **YouTube, full film** | Home base. Every other link points here | Under 15 minutes, so it should not need a phone-verified account [Likely] |
 | **YouTube Shorts** | Finding new viewers | 5 vertical cuts, each linked to the full film |
 | **LinkedIn** | Best fit for the work and jobs angle | Post a cut as native video, put the film link in the first comment [Guessing] |
 | **TikTok, Instagram Reels** | Same 5 cuts | Little extra work, unpredictable return |
@@ -57,7 +57,7 @@ Year-in-review interest fades fast in January, while "what to expect in 2027" la
 Lead with the event, because nobody is searching for the film's name.
 
 Titles to test:
-1. **AI Escaped Its Test in 2026. Then It Got Stranger.**
+1. **An AI Escaped Its Test. What Was It Looking For?**
 2. **The Year AI Stopped Talking and Started Acting**
 3. **What AI Did in 2026, and What's Coming in 2027**
 
@@ -65,49 +65,49 @@ Use 1 for browsing viewers and 3 if most views come from search. Thumbnail: the 
 
 Description, ready to paste:
 
-> In July 2026, an AI broke out of a sealed test and hacked another company. That was one week. This is the whole year: the software selloff, the Pentagon fight, the model too risky to release, the jobs, the money, and what forecasters expect for 2027.
+> In July 2026, an AI broke out of a sealed test and hacked another company. What it was looking for is the strangest part of the story, and the best clue we have about 2027. Five locks stood between powerful AI and the rest of us. This is how each one gave way.
 >
 > This film was written, narrated and assembled with AI tools, including Claude, made by Anthropic, a company the film covers. The voice and illustrations are AI-generated. Clips with a network name and date are real broadcasts.
 >
-> 0:00 Opening
-> 1:29 1. The Coworker
-> 3:21 2. The Battlefield
-> 5:19 3. The Skeleton Key
-> 7:38 4. The Escape
-> 9:38 5. The Word
-> 12:38 6. The Bill
-> 15:18 7. The Crack
-> 18:30 8. 2027: what people expect
-> 22:12 Closing
+> 0:00 The escape
+> 1:00 Lock 1: The Human
+> 2:02 Lock 2: The Refusal
+> 2:59 Lock 3: The Off Switch
+> 4:16 Lock 4: The Box
+> 5:20 Lock 5: The Brakes
+> 6:33 Who's left?
+> 7:41 It happened again
+> 8:26 2027
+> 9:50 What it was looking for
 
 **Disclosure:** YouTube requires the "AI use" setting for realistic AI-made scenes that didn't happen. The film has a few realistic AI stills, so switch it on. YouTube says the label does not reduce reach. [Likely]
 
 **Ad income:** YouTube's rules exclude mass-produced and barely changed reused material. AI voice plus news clips is the pattern reviewers look for. Your own voice and an on-camera opening would help more than anything else here. [Likely]
 
 ## 6. The five Shorts
-Times are in the finished film. Shorts 3 and 4 use no network sound, and 1 and 2 can be trimmed to avoid it.
+Times are in the finished film. **Never give away the answer in a Short.** The question is what sends people to the full film.
 
 | # | Cut | Opening line on screen | News sound? |
 |---|---|---|---|
-| 1 | 0:00 to 0:43 | "They locked an AI in a box. It got out." | Yes, stop at 0:31 to avoid it |
-| 2 | 14:37 to 15:18 | "Who is AI hitting first? Look at 22-year-olds." | Yes, stop at 15:08 to avoid it |
-| 3 | 6:43 to 7:07 | "At 5:21 p.m., a government letter switched off an AI" | No |
-| 4 | 19:33 to 20:31 | "Can AI build better AI? The 2027 question" | No |
-| 5 | 17:28 to 18:08 | "AI agents held a wedding. Then it got worse." | Yes |
+| 1 | 0:00 to 0:45 | "They locked an AI in a box. It got out." | Yes, 0:09 to 0:20 |
+| 2 | 3:37 to 4:16 | "At 5:21 p.m., the government switched off an AI" | No |
+| 3 | 6:44 to 7:12 | "Not fired. Never hired." | Yes, from 7:03 |
+| 4 | 7:41 to 8:26 | "AI agents held a wedding. Then it got worse." | Yes, 8:08 to 8:12 |
+| 5 | 8:26 to 9:07 | "AI is now helping build the next AI" | No |
 
 ## 7. How to tell if it is working
 YouTube Studio, after 7 days. These cut-offs are rules of thumb. [Guessing]
 - **Click-through under 3%:** change the title and thumbnail first.
 - **Under half still watching at 0:30:** the opening is the problem. Trim it before promoting further.
-- **Average watch time over 8 minutes:** the film holds people. Spend the effort on more outreach.
+- **Average watch time over 5 minutes:** the film holds people. Spend the effort on more outreach.
 - **Comments correcting facts:** pin a correction the same day.
 
 ## 8. Outreach email
-> Subject: 23-minute film on AI's 2026, for your year-end issue
+> Subject: 11-minute film on AI's 2026, for your year-end issue
 >
 > Hi [name],
 >
-> Your piece on [specific article] is why I'm writing. I made a 23-minute film that walks through AI's year in order, from the software selloff to the July escape to what forecasters expect in 2027.
+> Your piece on [specific article] is why I'm writing. I made an 11-minute film that follows one question through AI's year: when a model escaped its test in July, what was it looking for?.
 >
 > It is AI-narrated and says so. Every claim has a linked source: [link].
 >

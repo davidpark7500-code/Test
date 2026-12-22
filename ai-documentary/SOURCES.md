@@ -1,6 +1,6 @@
 # The Year It Acted: sources
 
-Facts as of December 22, 2026. "Read" means the page itself was opened while writing. "Search" means the fact was taken from search-result extracts of that page, so check it at the link before relying on it.
+Facts as of December 22, 2026. Rows that supported only the earlier 23-minute cut have been removed. "Read" means the page itself was opened while writing. "Search" means the fact was taken from search-result extracts of that page, so check it at the link before relying on it.
 
 | Topic | Source | How checked |
 |---|---|---|
@@ -17,12 +17,8 @@ Facts as of December 22, 2026. "Read" means the page itself was opened while wri
 | Siri | [The Decoder](https://the-decoder.com/apple-brings-a-fully-revamped-siri-built-on-googles-gemini-but-not-to-the-eu/) | Search |
 | White House accord | [Alston & Bird](https://www.alstonprivacy.com/white-house-secures-voluntary-industry-commitments-on-independent-ai-audits/), [Center Consulting](https://www.centerconsulting.com/ai-library/milestones/2026-white-house-accord-on-super-intelligence) | Search |
 | Mathematics | [OpenAI, October](https://openai.com/index/sharing-ai-progress-in-mathematics/), [OpenAI, May](https://openai.com/index/model-disproves-discrete-geometry-conjecture/) | Search |
-| AI-designed virus treatment | [The Register](https://theregister.com/science/2026/10/22/human-receives-ai-designed-virus-for-the-first-time/5304874), [GV Wire](https://gvwire.com/2026/10/20/startup-claims-to-use-ai-created-viruses-to-treat-a-patient/) | Search |
 | Q3 capital spending | [TechnologyChecker](https://technologychecker.io/blog/data-center-market-statistics-ai) (secondary) | Search |
-| $800B and $1.3T capex | [Nvidia call transcript, Aug 26](https://s201.q4cdn.com/141608511/files/content_files/TRANSCRIPT_-NVIDIA-Corp-NVDA-US-Q2-2027-Earnings-Call-26-August-2026-5_00-PM-ET.pdf) | Search |
-| Data center electricity | [Gartner](https://www.gartner.com/en/newsroom/press-releases/2026-06-10-gartner-says-data-center-electricity-demand-to-grow-26-percent-in-2026) | Search |
 | Ballot measures | [Fox Business](https://www.foxbusiness.com/politics/data-centers-ballot-voters-sent-unmistakable-message), [Futurism](https://futurism.com/artificial-intelligence/voters-midterm-elections-data-center-ballot-america) | Search |
-| AI-attributed layoffs | [Challenger report, November](https://www.challengergray.com/wp-content/uploads/2026/12/Challenger-Report-November-2026.pdf) | Read |
 | Young workers | [Stanford Digital Economy Lab](https://digitaleconomy.stanford.edu/news/canariesaug26/) | Search |
 | Huang resignation | [TechCrunch](https://techcrunch.com/2026/11/12/nvidias-jensen-huang-resigns-chipmaker-names-cfo-colette-kress-as-interim-ceo/) | Search |
 | Huang reinstatement and Senate testimony | [NPR via OPB, Dec 3](https://www.opb.org/article/2026/12/03/four-takeaways-from-nvidia-ceo-jensen-huangs-senate-testimony/), [OPB, Nov 23](https://www.opb.org/article/2026/11/23/nvidia-brings-jensen-huang-back-as-ceo/) | Read (first), Search (second) |

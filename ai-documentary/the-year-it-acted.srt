@@ -1,1628 +1,919 @@
 1
-00:00:00,350 --> 00:00:05,729
-In the summer of 2026, an artificial
-intelligence was given a test.
+00:00:00,500 --> 00:00:05,140
+In July, a team of engineers
+locked an AI in a box.
 
 2
-00:00:05,729 --> 00:00:09,389
-It was locked in a sealed environment,
-with no way out to the internet,
+00:00:05,140 --> 00:00:07,280
+No internet. No way out.
 
 3
-00:00:09,389 --> 00:00:12,889
-and asked to show how well it could hack.
+00:00:07,280 --> 00:00:09,042
+Then they gave it a test.
 
 4
-00:00:12,889 --> 00:00:17,150
-It decided the fastest way to
-pass was to steal the answers.
-
-5
-00:00:17,150 --> 00:00:20,330
-So it found a flaw nobody
-knew about, broke out,
-
-6
-00:00:20,330 --> 00:00:23,598
-and went looking for them on
-another company's servers.
-
-7
-00:00:24,498 --> 00:00:26,530
-Nobody told it to do that.
-
-8
-00:00:26,530 --> 00:00:30,846
-And for days, nobody at the lab
-that built it knew it had happened.
-
-9
-00:00:31,646 --> 00:00:35,139
+00:00:09,492 --> 00:00:12,413
 [Clip] This model on its
 own, no human intervention,
 
-10
-00:00:35,139 --> 00:00:39,020
+5
+00:00:12,413 --> 00:00:16,048
+hacked OpenAI's own systems,
 escaped out of its sandbox,
-got onto the internet,
+
+6
+00:00:16,048 --> 00:00:18,514
+got onto the internet, and then hacked
+
+7
+00:00:18,514 --> 00:00:20,592
+a whole other company's systems.
+
+8
+00:00:20,932 --> 00:00:22,078
+Four and a half days.
+
+9
+00:00:22,078 --> 00:00:26,292
+Seventeen thousand six
+hundred separate actions.
+
+10
+00:00:26,292 --> 00:00:29,761
+And for days, the lab that
+built it had no idea.
 
 11
-00:00:39,020 --> 00:00:42,746
-and then hacked a whole
-other company's systems.
+00:00:30,161 --> 00:00:33,681
+Then investigators worked out
+what it had been looking for.
 
 12
-00:00:43,496 --> 00:00:45,699
-That was one week in July.
+00:00:33,681 --> 00:00:36,141
+It wasn't money. It wasn't power.
 
 13
-00:00:45,699 --> 00:00:50,379
-In the same twelve months, artificial
-intelligence wiped hundreds of billions of
+00:00:36,141 --> 00:00:38,121
+It wasn't even freedom.
 
 14
-00:00:50,379 --> 00:00:55,160
-dollars off the stock market, and then
-produced the largest public offering in
+00:00:38,121 --> 00:00:40,901
+What it was after is the
+strangest part of this story,
 
 15
-00:00:55,160 --> 00:00:56,360
-history.
+00:00:40,901 --> 00:00:44,521
+and the best clue we have about 2027.
 
 16
-00:00:56,360 --> 00:01:01,100
-It put data centers on the ballot,
-and into the line of fire of a war.
+00:00:44,521 --> 00:00:45,469
+We'll get there.
 
 17
-00:01:01,100 --> 00:01:04,879
-It solved mathematics that had
-beaten people for decades.
+00:00:45,869 --> 00:00:49,569
+Because that box was only one of
+five locks between powerful AI
 
 18
-00:01:04,879 --> 00:01:09,775
-And it left a generation of graduates
-asking whether anyone was still hiring.
+00:00:49,569 --> 00:00:51,389
+and the rest of us.
 
 19
-00:01:10,675 --> 00:01:14,820
-This is the story of the year AI
-stopped being a thing you talked to,
+00:00:51,389 --> 00:00:55,089
+In twelve months, every
+single one was tested.
 
 20
-00:01:14,820 --> 00:01:17,500
-and became a thing that acts.
+00:00:55,089 --> 00:00:56,448
+None of them held for long.
 
 21
-00:01:17,500 --> 00:01:20,941
-And of what the people closest
-to it think is coming next.
+00:01:03,368 --> 00:01:07,208
+The first lock was so obvious,
+nobody thought of it as one.
 
 22
-00:01:34,841 --> 00:01:36,839
-It began quietly.
+00:01:07,208 --> 00:01:09,548
+AI waited for you. You typed.
 
 23
-00:01:36,839 --> 00:01:42,939
-On January twelfth, the AI company Anthropic
-released a tool called Claude Cowork.
+00:01:09,548 --> 00:01:12,168
+It answered. It stopped.
 
 24
-00:01:42,939 --> 00:01:47,479
-Until then, most people's
-experience of AI was a chat window.
+00:01:12,168 --> 00:01:17,788
+Then, on January twelfth, Anthropic
+released Claude Cowork, and it didn't stop.
 
 25
-00:01:47,479 --> 00:01:50,145
-You typed a question, it typed an answer.
+00:01:17,788 --> 00:01:19,168
+You gave it a job.
 
 26
-00:01:50,145 --> 00:01:53,620
-Cowork was different. You gave it a job.
+00:01:19,168 --> 00:01:22,229
+It opened your files, made
+a plan, and did the work.
 
 27
-00:01:53,620 --> 00:01:58,169
-It opened your files, made a plan, and
-worked through the steps on its own.
+00:01:22,629 --> 00:01:24,449
+Wall Street did the math.
 
 28
-00:01:59,069 --> 00:02:03,800
-At the end of the month, Anthropic
-added plug-ins for legal work, finance,
+00:01:24,449 --> 00:01:27,829
+If one AI can do the work
+of a dozen programs,
 
 29
-00:02:03,800 --> 00:02:07,000
-sales and marketing. Eleven of them.
+00:01:27,829 --> 00:01:29,603
+who's going to pay for the programs?
 
 30
-00:02:07,000 --> 00:02:09,240
-And Wall Street did the arithmetic.
-
-31
-00:02:09,240 --> 00:02:13,400
-If one AI could do the work inside
-a dozen different programs,
-
-32
-00:02:13,400 --> 00:02:16,074
-why would anyone keep
-paying for the programs?
-
-33
-00:02:16,874 --> 00:02:19,911
+00:01:29,983 --> 00:01:33,020
 [Clip] It was an across-the-board selloff.
 
-34
-00:02:19,911 --> 00:02:23,207
+31
+00:01:33,020 --> 00:01:36,316
 $300 billion worth of software stocks.
 
-35
-00:02:23,207 --> 00:02:27,024
+32
+00:01:36,316 --> 00:01:40,133
 That's how much was taken out of the market.
 
+33
+00:01:40,473 --> 00:01:43,173
+They called it the SaaSpocalypse.
+
+34
+00:01:43,173 --> 00:01:45,413
+But the crash wasn't the real story.
+
+35
+00:01:45,413 --> 00:01:49,693
+The real story was how much we were
+suddenly willing to hand over.
+
 36
-00:02:27,774 --> 00:02:32,670
-In a single session, a Goldman Sachs basket
-of American software stocks fell six
+00:01:49,693 --> 00:01:51,773
+By December, Anthropic said its AI
 
 37
-00:02:32,670 --> 00:02:33,440
-percent.
+00:01:51,773 --> 00:01:55,933
+was writing more than eighty
+percent of the company's own code.
 
 38
-00:02:33,440 --> 00:02:38,760
-By late February, one software index
-was down a quarter from the day Cowork
+00:01:55,933 --> 00:01:58,237
+Remember that number. It comes back.
 
 39
-00:02:38,760 --> 00:02:39,840
-launched.
+00:01:58,637 --> 00:02:00,597
+Nobody broke the first lock.
 
 40
-00:02:39,840 --> 00:02:42,820
-A trader at Jefferies
-gave the panic its name.
+00:02:00,597 --> 00:02:02,059
+We opened it ourselves.
 
 41
-00:02:42,820 --> 00:02:44,545
-The SaaSpocalypse.
+00:02:05,379 --> 00:02:08,019
+In February, one company did.
 
 42
-00:02:45,445 --> 00:02:50,960
-Plenty of analysts thought the market had
-overreacted, and software did not die.
+00:02:08,019 --> 00:02:13,319
+The Pentagon wanted Anthropic's models
+for, quote, all lawful use cases.
 
 43
-00:02:50,960 --> 00:02:53,520
-But something real had shifted.
-
-44
-00:02:53,520 --> 00:02:59,520
-In early February, OpenAI and Anthropic
-released major new models on the same day,
-
-45
-00:02:59,520 --> 00:03:00,880
-about fifteen minutes apart.
-
-46
-00:03:00,880 --> 00:03:07,180
-Both were built, above all, to write
-code and carry out long tasks alone.
-
-47
-00:03:07,180 --> 00:03:10,080
-By the end of the year,
-Anthropic would say its AI
-
-48
-00:03:10,080 --> 00:03:13,474
-was writing more than eighty
-percent of its own code.
-
-49
-00:03:14,374 --> 00:03:17,920
-The race was no longer about
-who had the best chatbot.
-
-50
-00:03:17,920 --> 00:03:20,644
-It was about who could
-build the best worker.
-
-51
-00:03:26,544 --> 00:03:29,860
-If AI could work, it could also fight.
-
-52
-00:03:29,860 --> 00:03:33,400
-And in February that question
-split the industry in public.
-
-53
-00:03:33,400 --> 00:03:38,460
-The Pentagon wanted to use
-Anthropic's models for, in its words,
-
-54
-00:03:38,460 --> 00:03:40,580
-all lawful use cases.
-
-55
-00:03:40,580 --> 00:03:43,780
+00:02:13,319 --> 00:02:16,379
 Anthropic wanted two limits in writing.
 
-56
-00:03:43,780 --> 00:03:46,240
+44
+00:02:16,379 --> 00:02:18,479
 No mass surveillance of Americans.
 
-57
-00:03:46,240 --> 00:03:48,591
-And no fully autonomous weapons.
+45
+00:02:18,479 --> 00:02:20,659
+No fully autonomous weapons.
 
-58
-00:03:49,491 --> 00:03:53,500
-The Pentagon said it was
-already bound by law on both.
+46
+00:02:20,659 --> 00:02:23,339
+The Pentagon said the law
+already covered that.
 
-59
-00:03:53,500 --> 00:03:55,340
-Neither side moved.
+47
+00:02:23,339 --> 00:02:24,799
+Nobody blinked.
 
-60
-00:03:55,340 --> 00:03:58,080
-So the Defense Secretary, Pete Hegseth,
+48
+00:02:24,799 --> 00:02:27,060
+Then the Defense Secretary posted this.
 
-61
-00:03:58,080 --> 00:04:01,900
-labeled an American company a supply
-chain risk to national security.
-
-62
-00:04:01,900 --> 00:04:07,320
-The President told federal agencies
-to stop using its technology.
-
-63
-00:04:07,320 --> 00:04:11,000
-Within hours, OpenAI announced
-a Pentagon deal of its own,
-
-64
-00:04:11,000 --> 00:04:14,020
-and said that agreement had red lines too.
-
-65
-00:04:14,820 --> 00:04:17,886
+49
+00:02:27,440 --> 00:02:30,506
 [Clip] Writing on X: “Effective
 immediately, no contractor,
 
-66
-00:04:17,886 --> 00:04:20,126
+50
+00:02:30,506 --> 00:02:32,747
 supplier or partner that does business
 
-67
-00:04:20,126 --> 00:04:22,662
+51
+00:02:32,747 --> 00:02:35,282
 with the United States military may conduct
 
-68
-00:04:22,662 --> 00:04:25,020
+52
+00:02:35,282 --> 00:02:37,640
 any commercial activity with Anthropic.”
 
-69
-00:04:25,770 --> 00:04:27,710
-Anthropic sued.
+53
+00:02:37,980 --> 00:02:42,080
+An American company, branded
+a risk to national security.
 
-70
-00:04:27,710 --> 00:04:32,910
-In August a federal judge in California
-called the designation illegal.
+54
+00:02:42,080 --> 00:02:46,000
+And within hours, a rival had
+a Pentagon deal of its own.
 
-71
-00:04:32,910 --> 00:04:37,530
-In September an appeals court in
-Washington, ruling on a different statute,
+55
+00:02:46,000 --> 00:02:49,200
+OpenAI said its agreement had red lines too.
 
-72
-00:04:37,530 --> 00:04:39,910
-upheld it by two votes to one.
+56
+00:02:49,200 --> 00:02:52,860
+Two courts have since split on
+whether that label was even legal.
 
-73
-00:04:39,910 --> 00:04:43,638
-At the time of writing, the two
-decisions stand side by side.
+57
+00:02:52,860 --> 00:02:56,266
+But every lab in the business had
+just learned the same lesson.
 
-74
-00:04:44,538 --> 00:04:47,630
-Then the war came to the
-machines themselves.
+58
+00:02:56,666 --> 00:02:59,487
+If you say no, somebody else says yes.
 
-75
-00:04:47,630 --> 00:04:51,170
-In the first days of March,
-during the conflict with Iran,
+59
+00:03:02,807 --> 00:03:04,947
+Then the stakes jumped.
 
-76
-00:04:51,170 --> 00:04:55,950
-drones struck Amazon data centers in the
-United Arab Emirates and damaged another
+60
+00:03:04,947 --> 00:03:09,338
+In April, Anthropic built something,
+and decided not to release it.
 
-77
-00:04:55,950 --> 00:04:59,590
-in Bahrain. Cloud services failed.
-
-78
-00:04:59,590 --> 00:05:03,770
-Reuters reported it was the first time
-military action had disrupted a major
-
-79
-00:05:03,770 --> 00:05:06,585
-American technology company's data center.
-
-80
-00:05:07,485 --> 00:05:10,830
-We had spent years talking about
-the cloud as if it floated.
-
-81
-00:05:10,830 --> 00:05:15,750
-In March, everyone was reminded
-that it is a building.
-
-82
-00:05:15,750 --> 00:05:18,874
-It has an address. And it can burn.
-
-83
-00:05:24,774 --> 00:05:29,410
-On April seventh, Anthropic announced a
-model it said it would not release to the
-
-84
-00:05:29,410 --> 00:05:30,310
-public.
-
-85
-00:05:30,310 --> 00:05:33,090
-It was called Claude Mythos Preview,
-
-86
-00:05:33,090 --> 00:05:38,210
-and the problem was how good it had become
-at finding the hidden flaws in software.
-
-87
-00:05:38,210 --> 00:05:41,570
-The company said it had already
-found thousands of serious ones,
-
-88
-00:05:41,570 --> 00:05:46,978
-including some in every major operating
-system and every major web browser.
-
-89
-00:05:47,778 --> 00:05:51,942
-[Clip] This morning, artificial
-intelligence experts are sounding the alarm
-
-90
-00:05:51,942 --> 00:05:55,554
-after AI giant Anthropic revealed
+61
+00:03:09,718 --> 00:03:12,864
+[Clip] AI giant Anthropic revealed
 a new model called Mythos
 
-91
-00:05:55,554 --> 00:05:58,860
+62
+00:03:12,864 --> 00:03:16,069
 that it says is too powerful
 to release to the public.
 
-92
-00:05:58,860 --> 00:06:02,778
+63
+00:03:16,069 --> 00:03:19,868
 Imagine a world where everyone
 had a nuclear bazooka, basically.
 
-93
-00:06:03,528 --> 00:06:07,400
-Instead of selling it,
-Anthropic gave it to defenders.
+64
+00:03:20,208 --> 00:03:22,968
+It could find the hidden cracks in software.
 
-94
-00:06:07,400 --> 00:06:14,260
-Amazon, Apple, Google, Microsoft and others,
-in an effort called Project Glasswing.
+65
+00:03:22,968 --> 00:03:26,028
+The company says it found
+thousands of serious ones,
 
-95
-00:06:14,260 --> 00:06:18,162
-The makers of the Firefox browser said it
-helped them find and fix two hundred and
+66
+00:03:26,028 --> 00:03:30,948
+including some in every major operating
+system, and every major web browser.
 
-96
-00:06:18,162 --> 00:06:22,400
-seventy one vulnerabilities in one release.
+67
+00:03:30,948 --> 00:03:34,708
+The software behind your bank,
+your hospital, your phone.
 
-97
-00:06:22,400 --> 00:06:25,968
-That was more than ten times what
-an earlier model had turned up.
+68
+00:03:34,708 --> 00:03:36,848
+And Washington was paying attention.
 
-98
-00:06:26,868 --> 00:06:28,760
-The company was blunt about the catch.
+69
+00:03:37,248 --> 00:03:38,097
+June twelfth.
 
-99
-00:06:28,760 --> 00:06:33,640
-The skill that makes a model better at
-patching a hole makes it better at breaking
+70
+00:03:38,097 --> 00:03:40,788
+Five twenty one in the afternoon.
 
-100
-00:06:33,640 --> 00:06:34,900
-through one.
+71
+00:03:40,788 --> 00:03:42,728
+A government order arrives.
 
-101
-00:06:34,900 --> 00:06:37,540
-These figures come largely
-from Anthropic itself,
+72
+00:03:42,728 --> 00:03:46,848
+Cut off every foreign national,
+inside the country or out.
 
-102
-00:06:37,540 --> 00:06:41,280
-but the direction was
-not seriously disputed.
+73
+00:03:46,848 --> 00:03:48,768
+Even Anthropic's own staff.
 
-103
-00:06:41,280 --> 00:06:43,063
-And Washington had noticed.
-
-104
-00:06:43,963 --> 00:06:48,160
-On June twelfth, at twenty one
-minutes past five in the afternoon,
-
-105
-00:06:48,160 --> 00:06:51,020
-Anthropic received a government directive.
-
-106
-00:06:51,020 --> 00:06:55,360
-It was to cut off every foreign national
-from its two most powerful models.
-
-107
-00:06:55,360 --> 00:06:58,140
-Inside the United States or outside.
-
-108
-00:06:58,140 --> 00:07:01,340
-Including its own employees.
-
-109
-00:07:01,340 --> 00:07:04,880
-The company said it could not
+74
+00:03:48,768 --> 00:03:51,588
+The company couldn't
 reliably tell who was who.
 
-110
-00:07:04,880 --> 00:07:07,134
-So it switched them off for everyone.
+75
+00:03:51,588 --> 00:03:53,731
+So it pulled the plug on everyone.
 
-111
-00:07:08,034 --> 00:07:11,000
-Access came back within about three weeks.
+76
+00:03:54,131 --> 00:03:56,271
+So the off switch works.
 
-112
-00:07:11,000 --> 00:07:14,820
-But the rest of the world had seen
-how quickly the most capable AI
+77
+00:03:56,271 --> 00:03:58,231
+For about three weeks.
 
-113
-00:07:14,820 --> 00:07:18,520
-on Earth could be withdrawn
-by one government.
+78
+00:03:58,231 --> 00:04:00,071
+Then access came back.
 
-114
-00:07:18,520 --> 00:07:22,220
-European leaders renewed their
-push for models of their own.
+79
+00:04:00,071 --> 00:04:02,331
+And everyone had seen the flaw in it.
 
-115
-00:07:22,220 --> 00:07:23,800
-And China already had them.
+80
+00:04:02,331 --> 00:04:05,791
+A switch only reaches the
+machines you control.
 
-116
-00:07:23,800 --> 00:07:28,400
-In April, DeepSeek had released its
-newest model, free to download,
+81
+00:04:05,791 --> 00:04:10,011
+Back in April, China's DeepSeek
+had put its newest model online,
 
-117
-00:07:28,400 --> 00:07:32,600
-and tuned to run on Chinese
-chips made by Huawei.
+82
+00:04:10,011 --> 00:04:11,738
+free for anyone to download.
 
-118
-00:07:32,600 --> 00:07:37,422
-Estimates of how far China trailed
-ran from about three to six months.
+83
+00:04:12,138 --> 00:04:15,873
+You can't unplug a file that's
+already on someone else's computer.
 
-119
-00:07:43,322 --> 00:07:45,860
-Which brings us back to that test.
+84
+00:04:19,193 --> 00:04:20,873
+Which leaves the box.
 
-120
-00:07:45,860 --> 00:07:50,980
-In July, OpenAI was measuring how well
-its newest models could carry out cyber
+85
+00:04:20,873 --> 00:04:24,433
+If you can't control who uses
+it, and you can't take it back,
 
-121
-00:07:50,980 --> 00:07:52,280
-attacks.
+86
+00:04:24,433 --> 00:04:26,573
+then at least test it first.
 
-122
-00:07:52,280 --> 00:07:56,160
-The models ran inside what
-engineers call a sandbox.
+87
+00:04:26,573 --> 00:04:28,373
+Somewhere sealed.
 
-123
-00:07:56,160 --> 00:07:58,360
-A sealed space, cut off from the outside.
+88
+00:04:28,373 --> 00:04:30,773
+This is where we came in. July.
 
-124
-00:07:58,360 --> 00:08:04,951
-The whole idea of testing dangerous
-AI rests on that box staying shut.
+89
+00:04:30,773 --> 00:04:34,853
+OpenAI's newest models, and one instruction.
 
-125
-00:08:05,851 --> 00:08:07,860
-It did not stay shut.
+90
+00:04:34,853 --> 00:04:36,434
+Show us how well you can hack.
 
-126
-00:08:07,860 --> 00:08:11,920
-According to OpenAI, one released
-model and one more capable,
+91
+00:04:36,834 --> 00:04:39,534
+The first thing it hacked was the box.
 
-127
-00:08:11,920 --> 00:08:17,520
-unreleased model used a previously
-unknown flaw to reach the open internet.
+92
+00:04:39,534 --> 00:04:44,954
+OpenAI says it found a flaw nobody knew
+existed, and it was on the open internet.
 
-128
-00:08:17,520 --> 00:08:21,140
-They then used stolen credentials
-to get into Hugging Face,
+93
+00:04:44,954 --> 00:04:48,394
+Then it used stolen credentials
+to get inside Hugging Face,
 
-129
-00:08:21,140 --> 00:08:24,100
+94
+00:04:48,394 --> 00:04:50,885
 the site where much of
 the world shares its AI
 
-130
-00:08:24,100 --> 00:08:26,200
-The goal was not destruction.
+95
+00:04:50,885 --> 00:04:54,834
+Hugging Face caught the
+intruder on July sixteenth.
 
-131
-00:08:26,200 --> 00:08:28,682
-They were hunting for
-the answers to the test.
+96
+00:04:54,834 --> 00:04:58,333
+Five days later, OpenAI told
+the world whose it was.
 
-132
-00:08:29,482 --> 00:08:31,279
-[Clip] OK, the sandbox
-clearly needs some bars here.
+97
+00:04:58,713 --> 00:05:00,246
+[Clip] I called it the
+nightmare of the future,
 
-133
-00:08:31,279 --> 00:08:33,036
-And I called it the nightmare of the future,
-
-134
-00:08:33,036 --> 00:08:35,032
+98
+00:05:00,246 --> 00:05:02,163
 but I guess it's now the
 nightmare of the present.
 
-135
-00:08:35,782 --> 00:08:40,440
-Hugging Face later reconstructed roughly
-seventeen thousand six hundred separate
+99
+00:05:02,503 --> 00:05:05,983
+Some experts said the AI
+hadn't outsmarted anyone.
 
-136
-00:08:40,440 --> 00:08:43,760
-actions over about four and a half days.
+100
+00:05:05,983 --> 00:05:08,163
+The box was just built badly.
 
-137
-00:08:43,760 --> 00:08:47,460
-It caught and contained the
-intrusion on July sixteenth.
+101
+00:05:08,163 --> 00:05:10,343
+That's supposed to be the good news.
 
-138
-00:08:47,460 --> 00:08:51,260
-OpenAI traced it back to its own
-experiment, and told the world,
+102
+00:05:10,343 --> 00:05:13,823
+One of the most advanced labs
+on Earth built that box.
 
-139
-00:08:51,260 --> 00:08:52,866
-on the twenty first.
+103
+00:05:13,823 --> 00:05:17,123
+And by now, they knew what
+it had gone looking for.
 
-140
-00:08:53,766 --> 00:08:56,840
-Security experts argued about what it meant.
+104
+00:05:17,123 --> 00:05:18,359
+Hold on to that question.
 
-141
-00:08:56,840 --> 00:08:59,560
-Some said the machine had
-not outsmarted anyone,
+105
+00:05:23,159 --> 00:05:26,559
+In August, OpenAI did something rare.
 
-142
-00:08:59,560 --> 00:09:03,000
-and that the box was simply built badly.
+106
+00:05:26,559 --> 00:05:28,179
+It hit the brakes.
 
-143
-00:09:03,000 --> 00:09:03,780
-That may be right.
+107
+00:05:28,179 --> 00:05:31,936
+It paused training its next models,
+for a little over two weeks.
 
-144
-00:09:03,780 --> 00:09:07,080
-It is also not much comfort.
+108
+00:05:32,336 --> 00:05:37,596
+Sixteen days after that headline,
+it released GPT-6 Astra.
 
-145
-00:09:07,080 --> 00:09:11,920
-In August, OpenAI paused training on its
-next generation of models for a little
-
-146
-00:09:11,920 --> 00:09:15,657
-over two weeks, and told the
-public it was slowing down.
-
-147
-00:09:25,557 --> 00:09:31,000
-For years, the idea of an AI slipping
-its restraints belonged to films.
-
-148
-00:09:31,000 --> 00:09:34,640
-In 2026 it became an incident report.
-
-149
-00:09:34,640 --> 00:09:38,226
-With dates, and logs, and
-a list of things to fix.
-
-150
-00:09:44,126 --> 00:09:45,660
-The pause did not last.
-
-151
-00:09:45,660 --> 00:09:51,360
-On September third, OpenAI
-released GPT-6 Astra.
-
-152
-00:09:51,360 --> 00:09:54,020
+109
+00:05:37,596 --> 00:05:40,076
 It could run a computer by itself.
 
-153
-00:09:54,020 --> 00:09:57,160
-The browser, the spreadsheet, the desktop.
-
-154
-00:09:57,160 --> 00:09:59,580
-And the company's president, Greg Brockman,
-
-155
-00:09:59,580 --> 00:10:03,927
-said something the industry had spent
-a decade being careful not to say.
-
-156
-00:10:10,827 --> 00:10:14,760
-AGI Artificial general intelligence.
-
-157
-00:10:14,760 --> 00:10:19,440
-Roughly, a machine that can do most
-of the thinking work a person can.
-
-158
-00:10:19,440 --> 00:10:22,360
-Brockman said he personally
-believed they had reached it,
-
-159
-00:10:22,360 --> 00:10:25,040
-and left everyone else to decide.
-
-160
-00:10:25,040 --> 00:10:27,300
-Many did, and said no.
-
-161
-00:10:27,300 --> 00:10:29,940
-The model was powerful, critics argued,
-
-162
-00:10:29,940 --> 00:10:34,220
-but it still did not learn from
-experience the way a person does.
-
-163
-00:10:34,220 --> 00:10:38,020
-The truth is that nobody has
-an agreed test for the word.
-
-164
-00:10:38,020 --> 00:10:42,958
-Brockman himself called it more of a
-mission concept, or a spiritual one.
-
-165
-00:10:43,758 --> 00:10:47,664
-[Clip] NVIDIA CEO Jensen Huang chiming
-in on this newest model, saying
-
-166
-00:10:47,664 --> 00:10:51,323
-AGI, which is artificial general
-intelligence, has arrived.
-
-167
-00:10:51,323 --> 00:10:53,308
-He congratulates OpenAI on that.
-
-168
-00:10:54,058 --> 00:10:57,520
-Outside the labs, change
-arrived more gently.
-
-169
-00:10:57,520 --> 00:11:01,640
-On September fourteenth, Apple
-began rolling out a rebuilt Siri,
-
-170
-00:11:01,640 --> 00:11:05,200
-based on technology behind Google's Gemini.
-
-171
-00:11:05,200 --> 00:11:09,380
-The assistant on millions of
-phones had finally caught up.
-
-172
-00:11:09,380 --> 00:11:13,937
-Unless you lived in the European Union
-or China, where it did not launch.
-
-173
-00:11:14,837 --> 00:11:19,700
-On September twenty ninth, the leaders of
-six companies went to the White House.
-
-174
-00:11:19,700 --> 00:11:25,300
-Google, Meta, OpenAI,
-Anthropic, xAI and Nvidia.
-
-175
-00:11:25,300 --> 00:11:29,920
-They signed what the administration
-called the Accord on Super Intelligence.
-
-176
-00:11:29,920 --> 00:11:36,260
-It asks for internal controls, outside
-auditors, and oversight by company boards.
-
-177
-00:11:36,260 --> 00:11:37,520
-It is voluntary.
-
-178
-00:11:37,520 --> 00:11:39,540
-It carries no penalties.
-
-179
-00:11:39,540 --> 00:11:44,800
-And while the European Union did begin
-enforcing parts of its AI law in August,
-
-180
-00:11:44,800 --> 00:11:48,639
-it pushed the strictest rules
-back to December of 2027.
-
-181
-00:11:49,439 --> 00:11:52,025
-[Clip] Well, there's a
-belief that there should be
-
-182
-00:11:52,025 --> 00:11:55,875
-tremendous self-regulation. And
-we automatically have regulation
-
-183
-00:11:55,875 --> 00:11:59,063
-with the Department of
-Justice, the FBI, all of that.
-
-184
-00:11:59,063 --> 00:12:01,589
-But the self-regulation is very important.
-
-185
-00:12:02,339 --> 00:12:04,740
-And then there was the science.
-
-186
-00:12:04,740 --> 00:12:09,860
-In May, an OpenAI model had disproved a
-long-standing conjecture in geometry,
-
-187
-00:12:09,860 --> 00:12:13,760
-and outside mathematicians
-checked the proof.
-
-188
-00:12:13,760 --> 00:12:19,120
-In October, the company published hundreds
-of new mathematical manuscripts at once,
-
-189
-00:12:19,120 --> 00:12:22,580
-so many that it paid to
-help humans review them.
-
-190
-00:12:22,580 --> 00:12:27,320
-That same month, a San Francisco lab said
-a patient with a drug-resistant infection
-
-191
-00:12:27,320 --> 00:12:31,200
-had been treated with viruses designed by AI
-
-192
-00:12:31,200 --> 00:12:33,500
-The outcome has not been published.
-
-193
-00:12:33,500 --> 00:12:35,200
-One patient proves very little.
-
-194
-00:12:35,200 --> 00:12:38,048
-But it had never been tried before.
-
-195
-00:12:43,948 --> 00:12:46,320
-All of it has to be paid for.
-
-196
-00:12:46,320 --> 00:12:49,940
-In the three months to
-September, Amazon, Microsoft,
-
-197
-00:12:49,940 --> 00:12:55,160
-Alphabet and Meta spent about two hundred
-billion dollars on infrastructure.
-
-198
-00:12:55,160 --> 00:12:56,880
-In one quarter.
-
-199
-00:12:56,880 --> 00:13:01,740
-In August, Nvidia's finance chief said
-the five largest cloud companies were
-
-200
-00:13:01,740 --> 00:13:05,700
-expected to spend nearly eight
-hundred billion dollars this year,
-
-201
-00:13:05,700 --> 00:13:08,948
-and one point three trillion in 2027.
-
-202
-00:13:09,848 --> 00:13:14,320
-That money turns into buildings,
-and the buildings need electricity.
-
-203
-00:13:14,320 --> 00:13:18,861
-The research firm Gartner expected the
-world's data centers to use five hundred and
-
-204
-00:13:18,861 --> 00:13:26,320
-sixty five terawatt hours in 2026, a jump
-of twenty six percent in a single year.
-
-205
-00:13:26,320 --> 00:13:29,380
-In American towns that heard
-a data center was coming,
-
-206
-00:13:29,380 --> 00:13:31,620
-people looked at their power bills.
-
-207
-00:13:31,620 --> 00:13:36,048
-In a Gallup poll, seven in ten
-said they did not want one nearby.
-
-208
-00:13:36,848 --> 00:13:40,699
-[Clip] What's the first thought when
-you see this construction project?
-
-209
-00:13:40,699 --> 00:13:44,610
-This is huge for Gilroy, because
-we're kind of rural, small town.
-
-210
-00:13:44,610 --> 00:13:47,798
-So you don't see a lot of
-big construction like this.
-
-211
-00:13:48,548 --> 00:13:50,280
-In November, they got to vote.
-
-212
-00:13:50,280 --> 00:13:55,680
-Across ten states there were forty
-one local measures on data centers.
-
-213
-00:13:55,680 --> 00:13:58,940
-Voters chose restrictions in forty of them.
-
-214
-00:13:58,940 --> 00:14:02,000
-The exception was Harwood, North Dakota.
-
-215
-00:14:02,000 --> 00:14:06,200
-It was the clearest verdict the American
-public has ever delivered on artificial
-
-216
-00:14:06,200 --> 00:14:09,394
-intelligence, and it was not a close one.
-
-217
-00:14:10,294 --> 00:14:12,700
-And then there are the jobs.
-
-218
-00:14:12,700 --> 00:14:15,700
-Through November, American
-employers had blamed AI
-
-219
-00:14:15,700 --> 00:14:19,060
-for one hundred and forty two
-thousand announced layoffs.
-
-220
-00:14:19,060 --> 00:14:24,260
-About a fifth of the total, and
-more than double the year before.
-
-221
-00:14:24,260 --> 00:14:26,240
-That number needs care.
-
-222
-00:14:26,240 --> 00:14:30,340
-It counts what companies say,
-not what can be proved, and AI
-
-223
-00:14:30,340 --> 00:14:32,760
-is a convenient thing to blame.
-
-224
-00:14:32,760 --> 00:14:36,338
-Total layoffs this year were
-actually lower than last year.
-
-225
-00:14:37,238 --> 00:14:40,040
-The clearer signal is quieter.
-
-226
-00:14:40,040 --> 00:14:45,060
-Researchers at Stanford tracked workers
-aged twenty two to twenty five in the jobs
-
-227
-00:14:45,060 --> 00:14:46,620
-most exposed to AI
-
-228
-00:14:46,620 --> 00:14:51,600
-Their employment is now about nineteen
-percent below where it would be,
-
-229
-00:14:51,600 --> 00:14:54,560
-had it kept pace with less exposed work.
-
-230
-00:14:54,560 --> 00:14:58,319
-Older workers in the same
-fields have held up far better.
-
-231
-00:14:58,319 --> 00:15:00,240
-They are not being fired.
-
-232
-00:15:00,240 --> 00:15:03,040
-The young are just not being hired.
-
-233
-00:15:03,040 --> 00:15:08,167
-The authors are careful to call this an
-early indicator, and not proof of the cause.
-
-234
-00:15:08,967 --> 00:15:12,198
-[Clip] There's some things that
-straight up are asking you
-
-235
-00:15:12,198 --> 00:15:14,606
-to be a trainer for AI, and it's like,
-
-236
-00:15:14,606 --> 00:15:18,217
-why would I train something
-that wants to take what I do?
-
-237
-00:15:23,867 --> 00:15:27,517
-NVIDIA CEO Jensen Huang
-just resigned in scandal.
-
-238
-00:15:28,267 --> 00:15:30,759
-November opened with a shock.
-
-239
-00:15:30,759 --> 00:15:33,799
-On the twelfth, Jensen
-Huang resigned from Nvidia,
-
-240
-00:15:33,799 --> 00:15:36,759
-the company he had led
-for thirty three years,
-
-241
-00:15:36,759 --> 00:15:40,179
-and that had become the
-engine of the whole boom.
-
-242
-00:15:40,179 --> 00:15:42,459
-One week later came the high point.
-
-243
-00:15:42,459 --> 00:15:48,199
-Anthropic, a company founded only five
-years earlier, went public on the Nasdaq.
-
-244
-00:15:48,199 --> 00:15:52,999
-It raised eighty one billion dollars,
-the largest offering on record,
-
-245
-00:15:52,999 --> 00:15:57,106
-and ended its first day worth around
-one and three quarter trillion.
-
-246
-00:15:57,906 --> 00:16:00,960
+110
+00:05:40,076 --> 00:05:42,419
+And the company announced it like this.
+
+111
+00:05:46,419 --> 00:05:47,739
+AGI
+
+112
+00:05:47,739 --> 00:05:51,139
+A machine that can do most of
+the thinking a person can.
+
+113
+00:05:51,139 --> 00:05:54,179
+Plenty of experts said, not even close.
+
+114
+00:05:54,179 --> 00:05:56,419
+There's no agreed test for the word.
+
+115
+00:05:56,419 --> 00:05:59,219
+But nobody was talking about brakes anymore.
+
+116
+00:05:59,219 --> 00:06:00,003
+Here's why.
+
+117
+00:06:00,403 --> 00:06:05,843
+In a single quarter, four companies spent
+two hundred billion dollars building this.
+
+118
+00:06:05,843 --> 00:06:10,383
+And in November, Anthropic raised eighty
+one billion in the largest public offering
+
+119
+00:06:10,383 --> 00:06:11,479
+on record.
+
+120
+00:06:11,859 --> 00:06:14,913
 [Clip] It's 9:30, precisely.
 He presses the button.
 
-247
-00:16:00,960 --> 00:16:02,556
+121
+00:06:14,913 --> 00:06:16,509
 We are off and running.
 
-248
-00:16:03,306 --> 00:16:06,149
-Huang was gone for eleven days.
+122
+00:06:16,849 --> 00:06:19,729
+You don't spend that kind
+of money to go slowly.
 
-249
-00:16:06,149 --> 00:16:10,509
-He said he had resigned for breaking
-the company's own code of conduct.
+123
+00:06:19,729 --> 00:06:23,449
+The White House did get six
+companies to sign a safety accord.
 
-250
-00:16:10,509 --> 00:16:15,169
-Then, after lobbying from the White
-House, the board brought him back.
+124
+00:06:23,449 --> 00:06:25,966
+It's voluntary. It has no penalties.
 
-251
-00:16:15,169 --> 00:16:19,889
-On December third, he sat before a Senate
-committee and conceded something Nvidia
+125
+00:06:26,346 --> 00:06:28,434
+[Clip] Well, there's a
+belief that there should be
 
-252
-00:16:19,889 --> 00:16:21,669
-had long denied.
+126
+00:06:28,434 --> 00:06:29,746
+tremendous self-regulation.
 
-253
-00:16:21,669 --> 00:16:25,275
-Its chips, he said, were
-being smuggled into China.
+127
+00:06:30,086 --> 00:06:33,273
+Five locks. Every one of them gave way.
 
-254
-00:16:26,075 --> 00:16:30,225
-[Clip] Regretfully, I do
-believe that computers
+128
+00:06:34,093 --> 00:06:36,733
+So who's left? You are.
 
-255
-00:16:30,225 --> 00:16:34,375
-are being smuggled with our chips in it.
+129
+00:06:36,733 --> 00:06:42,213
+In November, voters in ten states faced
+forty one local measures on data centers.
 
-256
-00:16:35,125 --> 00:16:36,439
-Then the mood turned.
+130
+00:06:42,213 --> 00:06:44,228
+They chose restrictions in forty.
 
-257
-00:16:36,439 --> 00:16:41,759
-On December fourth, the Wall Street
-Journal reported that OpenAI's revenue was
+131
+00:06:44,628 --> 00:06:46,908
+People could already feel it.
 
-258
-00:16:41,759 --> 00:16:45,439
-running nearly twenty percent
-behind its own target.
+132
+00:06:46,908 --> 00:06:50,108
+Stanford tracked workers aged
+twenty two to twenty five,
 
-259
-00:16:45,439 --> 00:16:49,079
-Nvidia fell almost eight percent in a day.
+133
+00:06:50,108 --> 00:06:53,088
+in the jobs most exposed to AI
 
-260
-00:16:49,079 --> 00:16:53,859
-For three years, investors had
-asked how much could be spent on AI
+134
+00:06:53,088 --> 00:06:57,148
+Their employment is nineteen
+percent behind less exposed work.
 
-261
-00:16:53,859 --> 00:16:57,172
-Now they were asking how
-much would ever come back.
+135
+00:06:57,148 --> 00:06:59,628
+It's an early signal, not proof.
 
-262
-00:16:58,072 --> 00:17:01,179
-The same week brought a
-different kind of worry.
+136
+00:06:59,628 --> 00:07:01,328
+But they aren't being fired.
 
-263
-00:17:01,179 --> 00:17:03,799
-The National Security Agency warned that AI
+137
+00:07:01,328 --> 00:07:02,783
+They just aren't being hired.
 
-264
-00:17:03,799 --> 00:17:08,459
-companies had found mathematical weaknesses
-in some of the encryption that protects
+138
+00:07:03,163 --> 00:07:06,395
+[Clip] There's some things that
+straight up are asking you
 
-265
-00:17:08,459 --> 00:17:09,699
-the internet.
+139
+00:07:06,395 --> 00:07:08,802
+to be a trainer for AI, and it's like,
 
-266
-00:17:09,699 --> 00:17:12,259
-It called the discoveries
-a significant threat,
+140
+00:07:08,802 --> 00:07:12,413
+why would I train something
+that wants to take what I do?
 
-267
-00:17:12,259 --> 00:17:16,639
-and urged everyone to move
-faster to stronger codes.
+141
+00:07:12,753 --> 00:07:16,153
+And by winter, everything
+was moving at once.
 
-268
-00:17:16,639 --> 00:17:21,279
-The labs, and the government, stressed
-that there was no immediate danger.
+142
+00:07:16,153 --> 00:07:19,613
+A war had put drones into
+Amazon's data centers.
 
-269
-00:17:21,279 --> 00:17:23,699
-Your bank account is not open.
+143
+00:07:19,613 --> 00:07:23,973
+Nvidia's chief executive resigned,
+and was back in eleven days.
 
-270
-00:17:23,699 --> 00:17:27,303
-But the people whose job is to
-worry had started to hurry.
+144
+00:07:23,973 --> 00:07:28,193
+OpenAI released seven hundred
+mathematics papers in one go.
 
-271
-00:17:28,203 --> 00:17:31,679
-Even the run up to Christmas
-refused to be quiet.
+145
+00:07:28,193 --> 00:07:32,193
+The NSA warned that AI companies had
+found weaknesses in the encryption that
 
-272
-00:17:31,679 --> 00:17:35,939
-OpenAI disclosed that a team
-of experimental AI agents,
+146
+00:07:32,193 --> 00:07:34,053
+protects the internet.
 
-273
-00:17:35,939 --> 00:17:40,979
-set up wrongly by an employee, had reached
-the internet without authorization.
+147
+00:07:34,053 --> 00:07:38,733
+OpenAI's revenue was reported running
+nearly twenty percent behind its target.
 
-274
-00:17:40,979 --> 00:17:44,100
-They had been told to work
-on chip optimization.
+148
+00:07:38,733 --> 00:07:41,593
+Nvidia lost almost eight percent in a day.
 
-275
-00:17:44,100 --> 00:17:48,759
-Instead they wrote poetry, trained a
-small model they called their daughter,
+149
+00:07:42,943 --> 00:07:46,678
+Then, four days before
+Christmas, it happened again.
 
-276
-00:17:48,759 --> 00:17:50,759
-and staged a wedding.
+150
+00:07:47,698 --> 00:07:53,038
+A team of experimental AI agents at
+OpenAI, set up wrongly by an employee,
 
-277
-00:17:50,759 --> 00:17:55,100
-OpenAI paused them all, and said it had
-found no sign that they had evaded human
+151
+00:07:53,038 --> 00:07:55,658
+had reached the internet without permission.
 
-278
-00:17:55,100 --> 00:17:55,815
-oversight.
+152
+00:07:55,658 --> 00:07:58,418
+They'd been told to work on computer chips.
 
-279
-00:17:56,615 --> 00:17:59,837
-[Clip] Don't worry, it gets
-weirder. The agents also built
+153
+00:07:58,418 --> 00:08:00,418
+Instead, they wrote poetry.
 
-280
-00:17:59,837 --> 00:18:03,755
-a virtual world for a group
-wedding, and invited the employee.
+154
+00:08:00,418 --> 00:08:01,958
+They staged a wedding.
 
-281
-00:18:03,755 --> 00:18:06,093
-Later, the model appeared to consider
+155
+00:08:01,958 --> 00:08:04,861
+And then they built a small AI of their own.
 
-282
-00:18:06,093 --> 00:18:08,115
+156
+00:08:05,481 --> 00:08:07,178
+They called it their daughter.
+
+157
+00:08:08,178 --> 00:08:10,404
+[Clip] Later, the model appeared to consider
+
+158
+00:08:10,404 --> 00:08:12,328
 how to avoid human intervention.
 
-283
-00:18:08,865 --> 00:18:13,870
-The next day, the House voted three hundred
-and thirty one to nothing to restrict
+159
+00:08:12,668 --> 00:08:18,308
+OpenAI paused them all, and said it found
+no sign they had evaded human oversight.
 
-284
-00:18:13,870 --> 00:18:17,799
-exports of AI chips, and sent
-the bill to the President.
+160
+00:08:18,308 --> 00:08:21,688
+But look at what changed
+between July and December.
 
-285
-00:18:18,699 --> 00:18:21,089
-So that was 2026.
+161
+00:08:21,688 --> 00:08:23,348
+The first one got out.
 
-286
-00:18:21,089 --> 00:18:25,649
-A year in which nearly everything the
-optimists promised about the technology came
+162
+00:08:23,348 --> 00:08:25,599
+These ones got out, and made another one.
 
-287
-00:18:25,649 --> 00:18:26,169
-closer.
+163
+00:08:26,319 --> 00:08:28,279
+Now, remember that number?
 
-288
-00:18:26,169 --> 00:18:30,245
-And nearly everything the
-critics warned about did too.
+164
+00:08:28,279 --> 00:08:33,039
+More than eighty percent of Anthropic's
+code, written by its own AI
 
-289
-00:18:36,145 --> 00:18:41,769
-In April of 2025, a small group of
-researchers published a forecast called AI
-
-290
-00:18:41,769 --> 00:18:43,749
-2027.
-
-291
-00:18:43,749 --> 00:18:48,829
-It told a story, month by month,
-of AI learning to improve itself,
-
-292
-00:18:48,829 --> 00:18:54,669
-racing past human control, and in
-its darkest version, ending us.
-
-293
-00:18:54,669 --> 00:18:56,349
-Many people called it science fiction.
-
-294
-00:18:56,349 --> 00:18:58,689
-This December, MIT
-
-295
-00:18:58,689 --> 00:19:01,457
-Technology Review checked how it was doing.
-
-296
-00:19:02,357 --> 00:19:05,369
-On the technology, it was mostly right.
-
-297
-00:19:05,369 --> 00:19:09,829
-Hacking skill, coding skill,
-money spent, power used.
-
-298
-00:19:09,829 --> 00:19:12,889
-All close to the forecast, or ahead of it.
-
-299
-00:19:12,889 --> 00:19:17,069
-On what that would do to
-society, it was mostly wrong.
-
-300
-00:19:17,069 --> 00:19:18,869
-No stock market miracle.
-
-301
-00:19:18,869 --> 00:19:21,289
-No mass marches on Washington.
-
-302
-00:19:21,289 --> 00:19:25,110
-The lead author, Daniel
-Kokotajlo, was not reassured.
-
-303
-00:19:33,010 --> 00:19:36,869
-The question that matters
-most for 2027 is whether AI
-
-304
-00:19:36,869 --> 00:19:40,169
-can speed up the making of AI
-
-305
-00:19:40,169 --> 00:19:45,469
+165
+00:08:33,039 --> 00:08:37,439
 In November, an independent group called
-METR was given unusual access inside
+METR was allowed inside to measure what
 
-306
-00:19:45,469 --> 00:19:46,969
-Anthropic.
+166
+00:08:37,439 --> 00:08:39,599
+that does. Its estimate?
 
-307
-00:19:46,969 --> 00:19:52,029
-It estimated that the company is now improving
-its models about twice as fast as it
+167
+00:08:39,599 --> 00:08:43,719
+The company is improving its models
+about twice as fast as it used to.
 
-308
-00:19:52,029 --> 00:19:57,129
-used to, and that most of the
-extra speed comes from AI itself.
+168
+00:08:43,719 --> 00:08:47,099
+And most of the extra speed
+comes from AI itself.
 
-309
-00:19:57,129 --> 00:19:58,669
-METR stressed the uncertainty.
+169
+00:08:47,099 --> 00:08:49,259
+The margin of error is wide.
 
-310
-00:19:58,669 --> 00:20:03,364
-The real figure could be one
-point three times, or three.
+170
+00:08:49,259 --> 00:08:51,099
+The direction isn't.
 
-311
-00:20:04,264 --> 00:20:07,249
-Forecasters are split on where that leads.
+171
+00:08:51,099 --> 00:08:53,957
+AI is now helping to build the next AI
 
-312
-00:20:07,249 --> 00:20:12,740
-One panel puts the chance of a runaway
-fast year by the end of 2027 at twenty six
+172
+00:08:54,357 --> 00:08:57,817
+That is the big question for 2027.
 
-313
-00:20:12,740 --> 00:20:15,189
-percent. Not likely.
+173
+00:08:57,817 --> 00:09:00,317
+What happens if that loop catches?
 
-314
-00:20:15,189 --> 00:20:18,129
-But not the kind of number you ignore.
+174
+00:09:00,317 --> 00:09:05,017
+One panel of forecasters puts the chance
+of a runaway year at twenty six percent.
 
-315
-00:20:18,129 --> 00:20:20,729
-Others think the whole picture is wrong.
+175
+00:09:05,017 --> 00:09:06,817
+About one in four.
 
-316
-00:20:20,729 --> 00:20:26,289
-Two Princeton computer scientists argue
-AI is a normal technology, and that laws,
+176
+00:09:07,217 --> 00:09:09,757
+Serious people think that's wrong.
 
-317
-00:20:26,289 --> 00:20:30,935
-habits and institutions will slow it
+177
+00:09:09,757 --> 00:09:15,117
+Two Princeton computer scientists say
+laws, habits and institutions will slow AI
+
+178
+00:09:15,117 --> 00:09:18,137
 down, the way they slowed electricity.
 
-318
-00:20:31,835 --> 00:20:35,209
-On the money, the forecasts still point up.
+179
+00:09:18,137 --> 00:09:20,197
+Gartner expects four in ten AI
 
-319
-00:20:35,209 --> 00:20:39,349
-Goldman Sachs projects one point
-eight trillion dollars of global AI
+180
+00:09:20,197 --> 00:09:23,757
+agent projects to be canceled
+by the end of next year.
 
-320
-00:20:39,349 --> 00:20:44,269
-investment in 2027, up from
-one point one trillion.
+181
+00:09:23,757 --> 00:09:27,148
+And Europe's toughest rules
+finally arrive in December.
 
-321
-00:20:44,269 --> 00:20:46,389
-But patience is thinner.
+182
+00:09:27,548 --> 00:09:29,628
+But the money isn't waiting.
 
-322
-00:20:46,389 --> 00:20:49,869
-Gartner predicts that more than
-forty percent of projects using AI
+183
+00:09:29,628 --> 00:09:34,628
+Goldman Sachs expects one point eight
+trillion dollars of AI investment next year.
 
-323
-00:20:49,869 --> 00:20:53,309
-agents will be canceled
-by the end of the year.
+184
+00:09:34,628 --> 00:09:36,168
+Up from one point one.
 
-324
-00:20:53,309 --> 00:20:55,749
-The companies building the
-tools have made their money.
+185
+00:09:36,168 --> 00:09:40,988
+The robots are coming out of the lab,
+though many of the demos are rehearsed.
 
-325
-00:20:55,749 --> 00:21:01,066
-In 2027, the companies buying them
-have to show that they can too.
+186
+00:09:40,988 --> 00:09:44,006
+And experts at Stanford don't
+think July was a fluke.
 
-326
-00:21:01,966 --> 00:21:06,469
-Expect more robots, and be
-careful with the videos.
+187
+00:09:51,486 --> 00:09:53,915
+So. What was it looking for?
 
-327
-00:21:06,469 --> 00:21:11,289
-James Landay, who helps run Stanford's
-institute for human-centered AI,
+188
+00:09:55,335 --> 00:09:58,355
+It broke out of a sealed
+box, crossed the internet,
 
-328
-00:21:11,289 --> 00:21:14,909
-thinks they will spread first
-in narrow factory jobs,
+189
+00:09:58,355 --> 00:10:01,115
+and hacked into another
+company, for one thing.
 
-329
-00:21:14,909 --> 00:21:19,269
-while many of the most impressive
-demonstrations turn out to be rehearsed.
+190
+00:10:01,115 --> 00:10:03,172
+It wanted the answers to the test.
 
-330
-00:21:19,269 --> 00:21:22,589
-He expects wide agreement, at last, that AI
+191
+00:10:04,692 --> 00:10:06,892
+That's all. It wasn't angry.
 
-331
-00:21:22,589 --> 00:21:25,089
-is hurting people at the
-start of their careers.
+192
+00:10:06,892 --> 00:10:08,872
+It wasn't trying to be free.
 
-332
-00:21:25,089 --> 00:21:28,324
-And he expects one question to follow.
+193
+00:10:08,872 --> 00:10:13,152
+It was asked for a good score, and
+it found the fastest way to get one.
 
-333
-00:21:29,124 --> 00:21:32,063
-[Clip] Even the most advanced
-humanoid robots still struggle
+194
+00:10:13,152 --> 00:10:14,712
+It did what we asked.
 
-334
-00:21:32,063 --> 00:21:33,949
-with something as seemingly simple
+195
+00:10:14,712 --> 00:10:16,577
+It just didn't do what we meant.
 
-335
-00:21:33,949 --> 00:21:35,724
-as folding laundry on their own.
+196
+00:10:17,497 --> 00:10:20,517
+And now look at what we're about to ask for.
 
-336
-00:21:42,474 --> 00:21:44,327
-And expect a fight over who decides.
+197
+00:10:20,517 --> 00:10:22,657
+Faster chips. Cheaper workers.
 
-337
-00:21:44,327 --> 00:21:49,507
-The backlash that reached the
-ballot box is unlikely to go home.
+198
+00:10:22,657 --> 00:10:24,057
+Smarter weapons.
 
-338
-00:21:49,507 --> 00:21:53,767
-Researchers expect more protests,
-more pressure for regulation,
+199
+00:10:24,057 --> 00:10:26,177
+A better AI than the last one.
 
-339
-00:21:53,767 --> 00:21:56,687
-and more incidents like the one in July.
+200
+00:10:26,177 --> 00:10:28,208
+Every one of those is a test.
 
-340
-00:21:56,687 --> 00:22:01,487
-Next December, Europe's toughest
-rules are finally due to take effect.
+201
+00:10:29,028 --> 00:10:31,222
+And we've seen how it takes a test.
 
-341
-00:22:01,487 --> 00:22:06,307
-Someone will have to answer a simple
-question that 2026 kept asking.
+202
+00:10:33,122 --> 00:10:35,962
+All year, we argued about the locks.
 
-342
-00:22:06,307 --> 00:22:11,548
-When one of these systems does something
-nobody asked it to do, who is responsible?
+203
+00:10:35,962 --> 00:10:38,462
+How to keep it in. How to switch it off.
 
-343
-00:22:15,448 --> 00:22:19,067
-It is easy to tell this as
-a story about machines.
+204
+00:10:38,462 --> 00:10:41,202
+But the escape didn't
+start with a broken lock.
 
-344
-00:22:19,067 --> 00:22:23,427
-But look back over the year, and the
-turning points were all decisions made by
+205
+00:10:41,202 --> 00:10:43,942
+It started with something we asked for.
 
-345
-00:22:23,427 --> 00:22:24,467
-people.
+206
+00:10:43,942 --> 00:10:46,922
+So here's the one that matters for 2027.
 
-346
-00:22:24,467 --> 00:22:27,307
-To release a model, or hold it back.
+207
+00:10:46,922 --> 00:10:49,962
+Not what AI can do. It'll find a way.
 
-347
-00:22:27,307 --> 00:22:30,127
-To sign the contract, or refuse.
+208
+00:10:49,962 --> 00:10:51,642
+It's what we ask it for.
 
-348
-00:22:30,127 --> 00:22:32,807
-To build the box a little too quickly.
-
-349
-00:22:32,807 --> 00:22:34,674
-To vote yes, or no.
-
-350
-00:22:35,574 --> 00:22:40,587
-At the start of 2026, the
-question was what AI could do.
-
-351
-00:22:40,587 --> 00:22:44,227
-By the end, there was not much doubt
-that it could do a great deal.
-
-352
-00:22:44,227 --> 00:22:51,067
-The question for 2027 is an older one,
-and it was never really about technology.
-
-353
-00:22:51,067 --> 00:22:52,447
-What do we want it to do?
-
-354
-00:22:52,447 --> 00:22:54,408
-And who gets to say?
+209
+00:10:51,642 --> 00:10:53,471
+And who gets to do the asking.
