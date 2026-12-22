@@ -1,0 +1,21 @@
+#ABOUT THIS FILM
+Written, narrated and assembled with AI tools.
+The narrator is a synthetic voice. The music is AI-generated.
+Illustrations marked "AI-generated" do not show real events or people.
+Diagrams marked "schematic" show an idea, not measured data.
+
+#A DISCLOSURE
+This film was made with Claude, an AI system built by Anthropic.
+Anthropic is one of the companies the film covers.
+
+#REPORTING AND DATA
+OpenAI  ·  Hugging Face incident research by the Cloud Security Alliance
+TIME  ·  NPR  ·  Reuters  ·  Fortune  ·  Bloomberg  ·  CNN  ·  CNBC
+TechCrunch  ·  Axios  ·  Gizmodo  ·  Fox Business  ·  Yahoo Finance
+The Wall Street Journal  ·  The Washington Post  ·  The Register
+MIT Technology Review  ·  Stanford HAI  ·  Stanford Digital Economy Lab
+METR  ·  Gartner  ·  Gallup  ·  Challenger, Gray & Christmas
+Goldman Sachs, via Visual Capitalist  ·  Nvidia  ·  Anthropic
+
+#FACTS AS OF DECEMBER 22, 2026
+The full source list, with links, is published with the film.
