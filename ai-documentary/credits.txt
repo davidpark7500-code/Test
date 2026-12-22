@@ -1,8 +1,15 @@
 #ABOUT THIS FILM
 Written, narrated and assembled with AI tools.
 The narrator is a synthetic voice. The music is AI-generated.
-The pictures and paper cutouts are AI-generated. They do not show real events or people.
+Clips with a network name and date are real news broadcasts.
+All other pictures and cutouts are AI-generated and do not show real events.
 Diagrams marked "schematic" show an idea, not measured data.
+
+#NEWS FOOTAGE
+ABC News · ABC7 · BBC News · Bloomberg Television · CNBC · CNN · C-SPAN
+DW · Fox Business · Fox News · France 24 · KPIX · KTVU · NBC Bay Area
+Found through the Internet Archive TV News collection.
+The networks had no part in this film.
 
 #A DISCLOSURE
 This film was made with Claude, an AI system built by Anthropic.
