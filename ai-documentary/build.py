@@ -42,7 +42,7 @@ def bite(key):
     k,a,b,L=F.BITES[key];d=b-a;id="b_"+key.strip("<");w=f"{W}/bite/{id}.wav";os.makedirs(W+"/bite",exist_ok=True);af=f"afade=t=in:d=0.06,afade=t=out:st={d-.12}:d=0.12"
     cmd=["ffmpeg","-hide_banner","-y","-ss",str(a),"-t",str(d),"-i",f"{W}/news/{k}.mp4","-vn","-ac","1","-ar","48000"]
     m=json.loads(re.search(r"\{[^{}]*input_i[^{}]*\}",subprocess.run(cmd+["-af","highpass=f=90,loudnorm=I=-17:TP=-2:print_format=json","-f","null","-"],capture_output=True,text=True).stderr)[0])
-    subprocess.run(cmd+["-af",f"highpass=f=90,volume={min(18,-17-float(m['input_i'])):.2f}dB,alimiter=limit=0.8:level=0,"+af,w],check=True,capture_output=True)
+    subprocess.run(cmd+["-af",f"highpass=f=90,volume={min(18,-15-float(m['input_i'])):.2f}dB,alimiter=limit=0.8:level=0,"+af,w],check=True,capture_output=True)
     lead=.25;D=round(d+lead+.4,3);shots.append(dict(t="bite",w=1,t0=round(t,3),D=D,seg=id,cs=[cs(k,max(0,a-lead),D)]));nar.append((w,t+lead));c=t+lead;tot=sum(map(len,L))
     for l in L: e=c+d*len(l)/tot;subs.append([c,e,l,1]);c=e
     segs.append((id,t,D));t+=D
