@@ -10,7 +10,7 @@ CUE={"open1":["It decided"],"open2":["And for days"],"open3":["artificial intell
 "c4a":["The models ran"],"c4b":["The goal was"],"c4c":["It caught"],"c4d":None,"c5a":["It could run"],
 "c5b":["Brockman said he","The truth is"],"c5c":["The assistant on"],"c5d":["They signed","And while the European"],"c5e":["In October","That same month"],
 "c6a":["In August"],"c6b":["In American","In a Gallup"],"c6c":["there were forty one"],"c6d":["That number needs"],"c6e":["Older workers","The young are"],
-"c7a":["and that had become","One week later","It raised"],"c7b":["For three years"],"c7c":["It called"],"c8a":["It told a story","This December"],
+"c7a":["and that had become","One week later","It raised"],"c7a2":["On December third"],"c7b":["For three years"],"c7c":["It called"],"c7c2":["They had been","The next day"],"c8a":["It told a story","This December"],
 "c8c":["It estimated"],"c8d":["Others think"],"c8e":["But patience"],"c8f":["thinks they will spread"],
 "c8g":["says a single"],"c8h":["Next December","Someone will"],"end1":["To sign the contract","To vote"],"end2":["What do we want"]}
 def dur(p): return float(subprocess.check_output(["ffprobe","-v","0","-show_entries","format=duration","-of","csv=p=0",p]))

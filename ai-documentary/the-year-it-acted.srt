@@ -983,399 +983,475 @@ and ended its first day worth around
 one and three quarter trillion.
 
 215
-00:14:13,956 --> 00:14:15,269
-Then the mood turned.
+00:14:13,956 --> 00:14:16,800
+Huang was gone for eleven days.
 
 216
-00:14:15,269 --> 00:14:20,589
+00:14:16,800 --> 00:14:21,159
+He said he had resigned for breaking
+the company's own code of conduct.
+
+217
+00:14:21,159 --> 00:14:25,819
+Then, after lobbying from the White
+House, the board brought him back.
+
+218
+00:14:25,819 --> 00:14:30,540
+On December third, he sat before a Senate
+committee and conceded something Nvidia
+
+219
+00:14:30,540 --> 00:14:32,319
+had long denied.
+
+220
+00:14:32,319 --> 00:14:35,925
+Its chips, he said, were
+being smuggled into China.
+
+221
+00:14:36,825 --> 00:14:38,139
+Then the mood turned.
+
+222
+00:14:38,139 --> 00:14:43,459
 On December fourth, the Wall Street
 Journal reported that OpenAI's revenue was
 
-217
-00:14:20,589 --> 00:14:24,269
+223
+00:14:43,459 --> 00:14:47,139
 running nearly twenty percent
 behind its own target.
 
-218
-00:14:24,269 --> 00:14:27,909
+224
+00:14:47,139 --> 00:14:50,779
 Nvidia fell almost eight percent in a day.
 
-219
-00:14:27,909 --> 00:14:32,689
+225
+00:14:50,779 --> 00:14:55,559
 For three years, investors had
 asked how much could be spent on AI
 
-220
-00:14:32,689 --> 00:14:36,004
+226
+00:14:55,559 --> 00:14:58,872
 Now they were asking how
 much would ever come back.
 
-221
-00:14:36,904 --> 00:14:40,009
+227
+00:14:59,772 --> 00:15:02,879
 The same week brought a
 different kind of worry.
 
-222
-00:14:40,009 --> 00:14:42,629
+228
+00:15:02,879 --> 00:15:05,499
 The National Security Agency warned that AI
 
-223
-00:14:42,629 --> 00:14:47,289
+229
+00:15:05,499 --> 00:15:10,159
 companies had found mathematical weaknesses
 in some of the encryption that protects
 
-224
-00:14:47,289 --> 00:14:48,529
+230
+00:15:10,159 --> 00:15:11,399
 the internet.
 
-225
-00:14:48,529 --> 00:14:51,089
+231
+00:15:11,399 --> 00:15:13,959
 It called the discoveries
 a significant threat,
 
-226
-00:14:51,089 --> 00:14:55,469
+232
+00:15:13,959 --> 00:15:18,339
 and urged everyone to move
 faster to stronger codes.
 
-227
-00:14:55,469 --> 00:15:00,109
+233
+00:15:18,339 --> 00:15:22,979
 The labs, and the government, stressed
 that there was no immediate danger.
 
-228
-00:15:00,109 --> 00:15:02,529
+234
+00:15:22,979 --> 00:15:25,399
 Your bank account is not open.
 
-229
-00:15:02,529 --> 00:15:06,135
+235
+00:15:25,399 --> 00:15:29,003
 But the people whose job is to
 worry had started to hurry.
 
-230
-00:15:07,035 --> 00:15:09,449
+236
+00:15:29,903 --> 00:15:33,379
+Even the run up to Christmas
+refused to be quiet.
+
+237
+00:15:33,379 --> 00:15:37,639
+OpenAI disclosed that a team
+of experimental AI agents,
+
+238
+00:15:37,639 --> 00:15:42,679
+set up wrongly by an employee, had reached
+the internet without authorization.
+
+239
+00:15:42,679 --> 00:15:45,799
+They had been told to work
+on chip optimization.
+
+240
+00:15:45,799 --> 00:15:50,459
+Instead they wrote poetry, trained a
+small model they called their daughter,
+
+241
+00:15:50,459 --> 00:15:52,459
+and staged a wedding.
+
+242
+00:15:52,459 --> 00:15:56,799
+OpenAI paused them all, and said it had
+found no sign that they had evaded human
+
+243
+00:15:56,799 --> 00:15:57,889
+oversight.
+
+244
+00:15:57,889 --> 00:16:02,519
+The next day, the House voted three hundred
+and thirty one to nothing to restrict
+
+245
+00:16:02,519 --> 00:16:06,423
+exports of AI chips, and sent
+the bill to the President.
+
+246
+00:16:07,323 --> 00:16:09,739
 So that was 2026.
 
-231
-00:15:09,449 --> 00:15:14,009
+247
+00:16:09,739 --> 00:16:14,299
 A year in which nearly everything the
 optimists promised about the technology came
 
-232
-00:15:14,009 --> 00:15:14,529
+248
+00:16:14,299 --> 00:16:14,819
 closer.
 
-233
-00:15:14,529 --> 00:15:18,581
+249
+00:16:14,819 --> 00:16:18,869
 And nearly everything the
 critics warned about did too.
 
-234
-00:15:24,481 --> 00:15:30,129
+250
+00:16:24,769 --> 00:16:30,419
 In April of 2025, a small group of
 researchers published a forecast called AI
 
-235
-00:15:30,129 --> 00:15:32,109
+251
+00:16:30,419 --> 00:16:32,399
 2027.
 
-236
-00:15:32,109 --> 00:15:37,189
+252
+00:16:32,399 --> 00:16:37,479
 It told a story, month by month,
 of AI learning to improve itself,
 
-237
-00:15:37,189 --> 00:15:43,029
+253
+00:16:37,479 --> 00:16:43,319
 racing past human control, and in
 its darkest version, ending us.
 
-238
-00:15:43,029 --> 00:15:44,709
+254
+00:16:43,319 --> 00:16:44,999
 Many people called it science fiction.
 
-239
-00:15:44,709 --> 00:15:47,049
+255
+00:16:44,999 --> 00:16:47,339
 This December, MIT
 
-240
-00:15:47,049 --> 00:15:49,793
+256
+00:16:47,339 --> 00:16:50,081
 Technology Review checked how it was doing.
 
-241
-00:15:50,693 --> 00:15:53,729
+257
+00:16:50,981 --> 00:16:54,019
 On the technology, it was mostly right.
 
-242
-00:15:53,729 --> 00:15:58,189
+258
+00:16:54,019 --> 00:16:58,479
 Hacking skill, coding skill,
 money spent, power used.
 
-243
-00:15:58,189 --> 00:16:01,249
+259
+00:16:58,479 --> 00:17:01,539
 All close to the forecast, or ahead of it.
 
-244
-00:16:01,249 --> 00:16:05,429
+260
+00:17:01,539 --> 00:17:05,719
 On what that would do to
 society, it was mostly wrong.
 
-245
-00:16:05,429 --> 00:16:07,229
+261
+00:17:05,719 --> 00:17:07,519
 No stock market miracle.
 
-246
-00:16:07,229 --> 00:16:09,649
+262
+00:17:07,519 --> 00:17:09,939
 No mass marches on Washington.
 
-247
-00:16:09,649 --> 00:16:13,446
+263
+00:17:09,939 --> 00:17:13,734
 The lead author, Daniel
 Kokotajlo, was not reassured.
 
-248
-00:16:21,346 --> 00:16:25,229
+264
+00:17:21,634 --> 00:17:25,519
 The question that matters
 most for 2027 is whether AI
 
-249
-00:16:25,229 --> 00:16:28,529
+265
+00:17:25,519 --> 00:17:28,819
 can speed up the making of AI
 
-250
-00:16:28,529 --> 00:16:33,829
+266
+00:17:28,819 --> 00:17:34,119
 In November, an independent group called
 METR was given unusual access inside
 
-251
-00:16:33,829 --> 00:16:35,329
+267
+00:17:34,119 --> 00:17:35,619
 Anthropic.
 
-252
-00:16:35,329 --> 00:16:40,389
+268
+00:17:35,619 --> 00:17:40,679
 It estimated that the company is now improving
 its models about twice as fast as it
 
-253
-00:16:40,389 --> 00:16:45,489
+269
+00:17:40,679 --> 00:17:45,779
 used to, and that most of the
 extra speed comes from AI itself.
 
-254
-00:16:45,489 --> 00:16:47,029
+270
+00:17:45,779 --> 00:17:47,319
 METR stressed the uncertainty.
 
-255
-00:16:47,029 --> 00:16:51,700
+271
+00:17:47,319 --> 00:17:51,988
 The real figure could be one
 point three times, or three.
 
-256
-00:16:52,600 --> 00:16:55,609
+272
+00:17:52,888 --> 00:17:55,899
 Forecasters are split on where that leads.
 
-257
-00:16:55,609 --> 00:17:01,100
+273
+00:17:55,899 --> 00:18:01,390
 One panel puts the chance of a runaway
 fast year by the end of 2027 at twenty six
 
-258
-00:17:01,100 --> 00:17:03,549
+274
+00:18:01,390 --> 00:18:03,839
 percent. Not likely.
 
-259
-00:17:03,549 --> 00:17:06,489
+275
+00:18:03,839 --> 00:18:06,779
 But not the kind of number you ignore.
 
-260
-00:17:06,489 --> 00:17:09,089
+276
+00:18:06,779 --> 00:18:09,379
 Others think the whole picture is wrong.
 
-261
-00:17:09,089 --> 00:17:14,649
+277
+00:18:09,379 --> 00:18:14,939
 Two Princeton computer scientists argue
 AI is a normal technology, and that laws,
 
-262
-00:17:14,649 --> 00:17:19,271
+278
+00:18:14,939 --> 00:18:19,559
 habits and institutions will slow it
 down, the way they slowed electricity.
 
-263
-00:17:20,171 --> 00:17:23,569
+279
+00:18:20,459 --> 00:18:23,859
 On the money, the forecasts still point up.
 
-264
-00:17:23,569 --> 00:17:27,709
+280
+00:18:23,859 --> 00:18:27,999
 Goldman Sachs projects one point
 eight trillion dollars of global AI
 
-265
-00:17:27,709 --> 00:17:32,629
+281
+00:18:27,999 --> 00:18:32,919
 investment in 2027, up from
 one point one trillion.
 
-266
-00:17:32,629 --> 00:17:34,749
+282
+00:18:32,919 --> 00:18:35,039
 But patience is thinner.
 
-267
-00:17:34,749 --> 00:17:38,229
+283
+00:18:35,039 --> 00:18:38,519
 Gartner predicts that more than
 forty percent of projects using AI
 
-268
-00:17:38,229 --> 00:17:41,669
+284
+00:18:38,519 --> 00:18:41,959
 agents will be canceled
 by the end of the year.
 
-269
-00:17:41,669 --> 00:17:44,109
+285
+00:18:41,959 --> 00:18:44,399
 The companies building the
 tools have made their money.
 
-270
-00:17:44,109 --> 00:17:49,402
+286
+00:18:44,399 --> 00:18:49,690
 In 2027, the companies buying them
 have to show that they can too.
 
-271
-00:17:50,302 --> 00:17:54,829
+287
+00:18:50,590 --> 00:18:55,119
 Expect more robots, and be
 careful with the videos.
 
-272
-00:17:54,829 --> 00:17:59,649
+288
+00:18:55,119 --> 00:18:59,939
 James Landay, who helps run Stanford's
 institute for human-centered AI,
 
-273
-00:17:59,649 --> 00:18:03,269
+289
+00:18:59,939 --> 00:19:03,559
 thinks they will spread first
 in narrow factory jobs,
 
-274
-00:18:03,269 --> 00:18:07,629
+290
+00:19:03,559 --> 00:19:07,919
 while many of the most impressive
 demonstrations turn out to be rehearsed.
 
-275
-00:18:07,629 --> 00:18:10,949
+291
+00:19:07,919 --> 00:19:11,239
 He expects wide agreement, at last, that AI
 
-276
-00:18:10,949 --> 00:18:13,449
+292
+00:19:11,239 --> 00:19:13,739
 is hurting people at the
 start of their careers.
 
-277
-00:18:13,449 --> 00:18:16,660
+293
+00:19:13,739 --> 00:19:16,948
 And he expects one question to follow.
 
-278
-00:18:23,560 --> 00:18:26,949
+294
+00:19:23,848 --> 00:19:27,239
 In medicine, expect patience.
 
-279
-00:18:26,949 --> 00:18:31,329
+295
+00:19:27,239 --> 00:19:31,619
 Russ Altman, a doctor at Stanford
 who works on AI and drugs,
 
-280
-00:18:31,329 --> 00:18:36,429
+296
+00:19:31,619 --> 00:19:36,719
 says a single living cell is far
 harder to model than human language.
 
-281
-00:18:36,429 --> 00:18:41,689
+297
+00:19:36,719 --> 00:19:41,979
 He sees a wave of new companies,
 and slow, steady progress.
 
-282
-00:18:41,689 --> 00:18:43,752
+298
+00:19:41,979 --> 00:19:44,040
 Not a revolution by Christmas.
 
-283
-00:18:44,652 --> 00:18:46,529
+299
+00:19:44,940 --> 00:19:46,819
 And expect a fight over who decides.
 
-284
-00:18:46,529 --> 00:18:51,709
+300
+00:19:46,819 --> 00:19:51,999
 The backlash that reached the
 ballot box is unlikely to go home.
 
-285
-00:18:51,709 --> 00:18:55,969
+301
+00:19:51,999 --> 00:19:56,259
 Researchers expect more protests,
 more pressure for regulation,
 
-286
-00:18:55,969 --> 00:18:58,889
+302
+00:19:56,259 --> 00:19:59,179
 and more incidents like the one in July.
 
-287
-00:18:58,889 --> 00:19:03,689
+303
+00:19:59,179 --> 00:20:03,979
 Next December, Europe's toughest
 rules are finally due to take effect.
 
-288
-00:19:03,689 --> 00:19:08,509
+304
+00:20:03,979 --> 00:20:08,799
 Someone will have to answer a simple
 question that 2026 kept asking.
 
-289
-00:19:08,509 --> 00:19:13,726
+305
+00:20:08,799 --> 00:20:14,015
 When one of these systems does something
 nobody asked it to do, who is responsible?
 
-290
-00:19:17,626 --> 00:19:21,269
+306
+00:20:17,915 --> 00:20:21,559
 It is easy to tell this as
 a story about machines.
 
-291
-00:19:21,269 --> 00:19:25,629
+307
+00:20:21,559 --> 00:20:25,919
 But look back over the year, and the
 turning points were all decisions made by
 
-292
-00:19:25,629 --> 00:19:26,669
+308
+00:20:25,919 --> 00:20:26,959
 people.
 
-293
-00:19:26,669 --> 00:19:29,509
+309
+00:20:26,959 --> 00:20:29,799
 To release a model, or hold it back.
 
-294
-00:19:29,509 --> 00:19:32,329
+310
+00:20:29,799 --> 00:20:32,619
 To sign the contract, or refuse.
 
-295
-00:19:32,329 --> 00:19:35,009
+311
+00:20:32,619 --> 00:20:35,299
 To build the box a little too quickly.
 
-296
-00:19:35,009 --> 00:19:36,853
+312
+00:20:35,299 --> 00:20:37,141
 To vote yes, or no.
 
-297
-00:19:37,753 --> 00:19:42,789
+313
+00:20:38,041 --> 00:20:43,079
 At the start of 2026, the
 question was what AI could do.
 
-298
-00:19:42,789 --> 00:19:46,429
+314
+00:20:43,079 --> 00:20:46,719
 By the end, there was not much doubt
 that it could do a great deal.
 
-299
-00:19:46,429 --> 00:19:53,269
+315
+00:20:46,719 --> 00:20:53,559
 The question for 2027 is an older one,
 and it was never really about technology.
 
-300
-00:19:53,269 --> 00:19:54,649
+316
+00:20:53,559 --> 00:20:54,939
 What do we want it to do?
 
-301
-00:19:54,649 --> 00:19:56,587
+317
+00:20:54,939 --> 00:20:56,875
 And who gets to say?

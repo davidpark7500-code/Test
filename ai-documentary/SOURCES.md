@@ -25,6 +25,8 @@ Facts as of December 22, 2026. "Read" means the page itself was opened while wri
 | AI-attributed layoffs | [Challenger report, November](https://www.challengergray.com/wp-content/uploads/2026/12/Challenger-Report-November-2026.pdf) | Read |
 | Young workers | [Stanford Digital Economy Lab](https://digitaleconomy.stanford.edu/news/canariesaug26/) | Search |
 | Huang resignation | [TechCrunch](https://techcrunch.com/2026/11/12/nvidias-jensen-huang-resigns-chipmaker-names-cfo-colette-kress-as-interim-ceo/) | Search |
+| Huang reinstatement and Senate testimony | [NPR via OPB, Dec 3](https://www.opb.org/article/2026/12/03/four-takeaways-from-nvidia-ceo-jensen-huangs-senate-testimony/), [OPB, Nov 23](https://www.opb.org/article/2026/11/23/nvidia-brings-jensen-huang-back-as-ceo/) | Read (first), Search (second) |
+| OpenAI's halted agents, chip export vote | [Fox News live blog, Dec 21](https://www.foxnews.com/live-news/ai-news-openai-models-safety-12-21-26) | Read |
 | Anthropic IPO | [Yahoo Finance](https://ca.finance.yahoo.com/news/anthropic-raises-81-3-billion-123000699.html), [CNN](https://www.cnn.com/2026/11/19/business/live-news/anthropic-ipo) | Search |
 | December selloff | [WinBuzzer](https://winbuzzer.com/2026/12/04/ai-stocks-fall-as-openai-reportedly-trails-revenue-target-xcxwbn/), [Chip Dispatch](https://chipdispatch.com/articles/nvidia-falls-7-8-as-ai-selloff-erases-wall-street-s-week) (secondary reports of the WSJ story) | Search |
 | Encryption warning | [GV Wire](https://gvwire.com/2026/12/02/nsa-says-recent-discoveries-by-ai-firms-pose-significant-threat-to-encryption/), [Axios](https://www.axios.com/2026/12/05/openai-anthropic-odni-ai-encryption-fears) | Search |
@@ -34,4 +36,4 @@ Facts as of December 22, 2026. "Read" means the page itself was opened while wri
 | Goldman 2027 investment | [Visual Capitalist](https://www.visualcapitalist.com/prediction-consensus-what-experts-think-will-happen-in-2027/) | Read |
 | 40% of agent projects canceled | [Zarif Automates, citing Gartner](https://www.zarifautomates.com/blog/ai-predictions-2027-what-experts-are-saying) (secondary) | Search |
 
-Narration, music and the stills marked "AI-generated" were made with AI tools. The film was made with Claude, built by Anthropic, one of the companies it covers.
+Narration, music, stills and paper cutouts were made with AI tools. The film was made with Claude, built by Anthropic, one of the companies it covers.
