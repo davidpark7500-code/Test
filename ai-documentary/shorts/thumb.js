@@ -1,0 +1,4 @@
+// node shorts/thumb.js WORKDIR -> WORKDIR/sh/thumb_{a,b,c}.jpg (1920x1080)
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const W=process.argv[2],R=path.join(__dirname,'..');
+(async()=>{const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0];try{const d=fs.readFileSync(u=='/'?R+'/render.html':path.join(W,u));r.writeHead(200);r.end(d)}catch(e){r.writeHead(404);r.end()}}).listen(0);const br=await chromium.launch(),p=await br.newPage();p.on('pageerror',e=>console.error(e.message));await p.goto(`http://localhost:${srv.address().port}/`);await p.evaluate(()=>init());
+const code=fs.readFileSync(__dirname+'/thumbs_draw.js','utf8');for(const k of['a','b','c'])fs.writeFileSync(`${W}/sh/thumb_${k}.jpg`,Buffer.from(await p.evaluate(([c,k])=>{(0,eval)(c);thumb(k);return document.getElementById('c').toDataURL('image/jpeg',.95).slice(23)},[code,k]),'base64'));await br.close();srv.close()})();

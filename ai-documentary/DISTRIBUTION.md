@@ -61,7 +61,7 @@ Titles to test:
 2. **The Year AI Stopped Talking and Started Acting**
 3. **What AI Did in 2026, and What's Coming in 2027**
 
-Use 1 for browsing viewers and 3 if most views come from search. Thumbnail: the paper-cutout sealed box with one torn corner, and three words at most ("IT GOT OUT"). No network logos and no real person's face.
+Use 1 for browsing viewers and 3 if most views come from search. Thumbnail: use `thumbnail-a.jpg`, which reads best at phone size. `thumbnail-b.jpg` is the alternative if YouTube offers you a thumbnail test. Neither shows a network logo or a real person.
 
 Description, ready to paste:
 
@@ -85,15 +85,19 @@ Description, ready to paste:
 **Ad income:** YouTube's rules exclude mass-produced and barely changed reused material. AI voice plus news clips is the pattern reviewers look for. Your own voice and an on-camera opening would help more than anything else here. [Likely]
 
 ## 6. The five Shorts
-Times are in the finished film. **Never give away the answer in a Short.** The question is what sends people to the full film.
+Finished files are in `shorts/`: vertical 1080x1920, all under 50 seconds, with captions built in. Each keeps its opening line on screen and ends by sending people to the full film. None of them gives away the answer.
 
-| # | Cut | Opening line on screen | News sound? |
+| Post | File | Title | Broadcast clips |
 |---|---|---|---|
-| 1 | 0:00 to 0:45 | "They locked an AI in a box. It got out." | Yes, 0:09 to 0:20 |
-| 2 | 3:37 to 4:16 | "At 5:21 p.m., the government switched off an AI" | No |
-| 3 | 6:44 to 7:12 | "Not fired. Never hired." | Yes, from 7:03 |
-| 4 | 7:41 to 8:26 | "AI agents held a wedding. Then it got worse." | Yes, 8:08 to 8:12 |
-| 5 | 8:26 to 9:07 | "AI is now helping build the next AI" | No |
+| Dec 28 | `1-It-got-out.mp4` (0:48) | They locked an AI in a box. It got out. | CNN, with sound |
+| Dec 29 | `4-The-wedding.mp4` (0:47) | AI agents staged a wedding. Then they made another AI. | ABC and CNN, one with sound |
+| Dec 30 | `3-Never-hired.mp4` (0:29) | Not fired. Just never hired. | ABC7, one with sound |
+| Dec 31 | `2-The-off-switch.mp4` (0:42) | The government order that shut off an AI | KTVU and France 24, silent |
+| Jan 2 | `5-AI-builds-AI.mp4` (0:42) | AI is now helping build the next AI | None |
+
+- Set the full film as each Short's **related video**. Links in Shorts descriptions and comments are not clickable. [Likely]
+- **Short 5 has no broadcast footage**, so it is the safest one to run as an ad or on a channel you want to protect.
+- Upload each one as Private first, like the film.
 
 ## 7. How to tell if it is working
 YouTube Studio, after 7 days. These cut-offs are rules of thumb. [Guessing]

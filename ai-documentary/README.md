@@ -9,3 +9,5 @@ An 11-minute documentary on AI in 2026 and what people expect for 2027. It follo
 - `footage.py`: network, date and crop for each clip; `clips.py` cuts them into frames
 - `DISTRIBUTION.md`: release plan
 - `assets/`: narration, music, fonts, and the AI-generated stills, prints and cutouts
+- `shorts/`: five vertical shorts, and the code that makes them (`shorts.py` for timing, captions and sound, `vertical.js` for the layout, `shorts.js` to render)
+- `thumbnail-a.jpg`, `thumbnail-b.jpg`: YouTube thumbnails, drawn by `shorts/thumb.js`
